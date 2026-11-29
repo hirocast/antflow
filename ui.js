@@ -100,13 +100,20 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .af-clear-deco span:nth-child(2){top:0;right:-2px;font-size:12px;animation-delay:.55s}
 .af-clear-deco span:nth-child(3){bottom:4px;right:2px;font-size:11px;animation-delay:1.1s}
 .af-clear-ant{position:relative;z-index:2;max-width:94px;max-height:94px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(90,61,92,.24));transform-origin:50% 82%}
-.af-clear-stage.wide .af-clear-ant{max-width:106px;max-height:96px}
+.af-clear-stage.wide{width:108px}
+.af-clear-stage.wide .af-clear-ant{max-width:110px;max-height:96px}
 .af-clear-stage.sc-jump .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearJump 1.55s .45s ease-in-out infinite}
 .af-clear-stage.sc-cracker .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearCracker 1.75s .45s ease-in-out infinite}
 .af-clear-stage.sc-candy .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.4,.45,1) both,afClearCandy 2.2s .45s ease-in-out infinite}
 .af-clear-stage.sc-dance .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearDance 1.35s .45s ease-in-out infinite}
 .af-clear-stage.sc-trophy .af-clear-ant{animation:afClearIn .48s cubic-bezier(.22,1.55,.45,1) both,afClearTrophy 2s .48s ease-in-out infinite}
 .af-clear-stage.sc-queen .af-clear-ant{animation:afClearIn .48s cubic-bezier(.22,1.4,.45,1) both,afClearQueen 2.4s .48s ease-in-out infinite}
+.af-clear-stage.sc-feast .af-clear-ant{animation:afClearIn .48s cubic-bezier(.22,1.4,.45,1) both,afClearFeast 2.1s .48s ease-in-out infinite}
+.af-clear-stage.sc-picnic .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.45,.45,1) both,afClearPicnic 1.7s .45s ease-in-out infinite}
+.af-clear-stage.sc-tea .af-clear-ant{animation:afClearIn .48s cubic-bezier(.22,1.35,.45,1) both,afClearTea 2.6s .48s ease-in-out infinite}
+.af-clear-stage.sc-pyramid .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.55,.45,1) both,afClearPyramid 1.5s .45s ease-in-out infinite}
+.af-clear-stage.sc-parade .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearParade 1.25s .45s ease-in-out infinite}
+.af-clear-stage.sc-balloon .af-clear-ant{animation:afClearIn .5s cubic-bezier(.22,1.4,.45,1) both,afClearBalloon 2.7s .5s ease-in-out infinite}
 .af-clear-stage.hop .af-clear-ant{animation:afClearTapHop .44s cubic-bezier(.25,1.65,.45,1)!important}
 @keyframes afClearIn{0%{opacity:0;transform:scale(.45) translateY(18px) rotate(-8deg)}65%{opacity:1;transform:scale(1.08,.94) translateY(-6px) rotate(3deg)}100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
 @keyframes afClearJump{0%,100%{transform:translateY(0) scale(1,1) rotate(-1.5deg)}32%{transform:translateY(-10px) scale(.96,1.05) rotate(2deg)}58%{transform:translateY(1px) scale(1.05,.94) rotate(-1deg)}}
@@ -115,12 +122,18 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 @keyframes afClearDance{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.02,.97)}25%{transform:translateY(-8px) rotate(0deg) scale(.97,1.04)}50%{transform:translateY(0) rotate(4deg) scale(1.02,.97)}75%{transform:translateY(-8px) rotate(0deg) scale(.97,1.04)}}
 @keyframes afClearTrophy{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 6px 8px rgba(180,120,20,.32))}50%{transform:translateY(-7px) scale(1.04);filter:drop-shadow(0 8px 14px rgba(255,196,20,.55))}}
 @keyframes afClearQueen{0%,100%{transform:translateY(0) rotate(-1deg) scale(1)}50%{transform:translateY(-5px) rotate(1.2deg) scale(1.03)}}
+@keyframes afClearFeast{0%,100%{transform:translateY(0) scale(1,1) rotate(-.8deg)}35%{transform:translateY(-3px) scale(1.04,.96) rotate(1.2deg)}70%{transform:translateY(-5px) scale(.99,1.03) rotate(-.5deg)}}
+@keyframes afClearPicnic{0%,100%{transform:translateY(0) scale(1,1) rotate(-1.5deg)}25%{transform:translateY(-3px) scale(1.04,.95) rotate(1deg)}50%{transform:translateY(0) scale(.98,1.03) rotate(1.8deg)}75%{transform:translateY(-4px) scale(1.03,.96) rotate(-.8deg)}}
+@keyframes afClearTea{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}50%{transform:translateY(-5px) rotate(1.2deg) scale(1.025)}}
+@keyframes afClearPyramid{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(2px) scale(1.06,.92)}60%{transform:translateY(-10px) scale(.96,1.06)}82%{transform:translateY(0) scale(1.02,.98)}}
+@keyframes afClearParade{0%,100%{transform:translateY(0) translateX(-2px) rotate(-3deg)}25%{transform:translateY(-6px) translateX(0) rotate(0deg)}50%{transform:translateY(0) translateX(2px) rotate(3deg)}75%{transform:translateY(-6px) translateX(0) rotate(0deg)}}
+@keyframes afClearBalloon{0%,100%{transform:translateY(2px) rotate(-2.5deg)}50%{transform:translateY(-11px) rotate(3deg)}}
 @keyframes afClearTapHop{0%{transform:scale(1,1) translateY(0)}28%{transform:scale(1.12,.88) translateY(3px)}62%{transform:scale(.93,1.09) translateY(-15px) rotate(4deg)}100%{transform:scale(1,1) translateY(0)}}
 @keyframes afClearAura{0%{transform:scale(.88);opacity:.65}100%{transform:scale(1.12);opacity:1}}
 @keyframes afClearDeco{0%{transform:translateY(2px) scale(.84) rotate(-10deg);opacity:.65}100%{transform:translateY(-5px) scale(1.15) rotate(12deg);opacity:1}}
 .af-clear-titles{text-align:left;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .af-clear-tag{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:2px 8px;border-radius:999px;background:var(--sc-tag-bg,#fff2f7);border:1.5px solid var(--sc-tag-bd,#ffc2d8);color:var(--sc-tag-fg,#b83868);font-size:10px;font-weight:900;line-height:1.25;white-space:nowrap}
-@media (max-width:375px){.af-clear-head{gap:7px}.af-clear-stage{width:82px;height:82px}.af-clear-stage.wide{width:92px}.af-clear-ant{max-width:84px;max-height:84px}.af-clear-stage.wide .af-clear-ant{max-width:94px;max-height:86px}}
+@media (max-width:375px){.af-clear-head{gap:7px}.af-clear-stage{width:82px;height:82px}.af-clear-stage.wide{width:95px}.af-clear-ant{max-width:84px;max-height:84px}.af-clear-stage.wide .af-clear-ant{max-width:97px;max-height:86px}}
 @media (prefers-reduced-motion:reduce){.af-clear-stage .af-clear-ant,.af-clear-aura,.af-clear-deco span{animation:none!important}}
 .af-gacha-img{display:block;width:118px;height:auto;margin:0 auto 2px;filter:drop-shadow(0 6px 10px rgba(217,119,6,.28));animation:afHeroFloat 2.8s ease-in-out infinite}
 .queen-stage{position:relative;width:100%;max-width:296px;aspect-ratio:1/0.76;margin:0 auto 6px;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 5px 0 #d9b07a,0 8px 18px rgba(90,61,92,.18);cursor:pointer;background:#f8e8c8}
@@ -705,7 +718,7 @@ function handleTalkLikeClick(e) {
   const clearCard = $('#ov-clear .card');
   if (clearCard && $('#clearTitle') && $('#clearLv')) {
     const ch = document.createElement('div'); ch.className = 'af-clear-head';
-    ch.innerHTML = '<div class="af-clear-stage sc-jump" id="clearStage" role="button" tabindex="0" aria-label="よろこぶアリさん"><div class="af-clear-aura"></div><div class="af-clear-deco" id="clearDeco"><span>⭐</span><span>✦</span><span>🍬</span></div><img class="af-clear-ant" id="clearAntImg" src="assets/ant-clear.png?v=20261128l" alt="クリア！"></div><div class="af-clear-titles"></div>';
+    ch.innerHTML = '<div class="af-clear-stage sc-jump" id="clearStage" role="button" tabindex="0" aria-label="よろこぶアリさん"><div class="af-clear-aura"></div><div class="af-clear-deco" id="clearDeco"><span>⭐</span><span>✦</span><span>🍬</span></div><img class="af-clear-ant" id="clearAntImg" src="assets/ant-clear.png?v=20261128m" alt="クリア！"></div><div class="af-clear-titles"></div>';
     clearCard.insertBefore(ch, $('#clearTitle'));
     const ct = ch.querySelector('.af-clear-titles');
     ct.appendChild($('#clearTitle')); ct.appendChild($('#clearLv'));
@@ -717,9 +730,9 @@ function handleTalkLikeClick(e) {
       clearTimeout(stg._hopT);
       stg._hopT = setTimeout(() => stg.classList.remove('hop'), 460);
       const sc = G.curClearScene || CLEAR_SCENES[0];
-      if (sc && sc.id === 'cracker') Sound.boom();
-      else if (sc && sc.id === 'trophy') Sound.starPing(2);
-      else if (sc && sc.id === 'queen') Sound.albumIn();
+      if (sc && (sc.id === 'cracker' || sc.id === 'parade')) Sound.boom();
+      else if (sc && (sc.id === 'trophy' || sc.id === 'pyramid')) Sound.starPing(2);
+      else if (sc && (sc.id === 'queen' || sc.id === 'feast' || sc.id === 'tea')) Sound.albumIn();
       else Sound.starPing(Math.floor(Math.random() * 5));
       haptic(12);
       const r = stg.getBoundingClientRect();
@@ -1831,32 +1844,54 @@ const CLEAR_SCENES = [
   { id: 'candy', img: 'assets/ant-clear-candy.png', tag: '🍬 キャンディ山盛り！', deco: ['🍬', '💖', '✨'], aura: 'rgba(255,168,210,.46)', tagBg: '#fff2fa', tagBd: '#ffb8e0', tagFg: '#b52e78', wide: false, cols: ['#ff85b3', '#ffd166', '#72efdd', '#9bf6ff', '#cdb4db', '#ffadad'] },
   { id: 'dance', img: 'assets/ant-clear-dance.png', tag: '🎵 なかよしハイタッチ！', deco: ['🎵', '🎶', '⭐'], aura: 'rgba(114,225,186,.42)', tagBg: '#ecfdf5', tagBd: '#8ee6c2', tagFg: '#157f58', wide: true, cols: ['#5fcf9f', '#60b6ff', '#ffd23f', '#ff7aa6', '#b388ff'] },
   { id: 'trophy', img: 'assets/ant-clear-trophy.png', tag: '🏆 きらめきトロフィー！', deco: ['🏆', '✨', '⭐'], aura: 'rgba(255,212,59,.52)', tagBg: '#fff9db', tagBd: '#ffcf4a', tagFg: '#9e6300', wide: false, cols: ['#ffd700', '#ffe66d', '#ffb703', '#fff3b0', '#ff9f1c'] },
-  { id: 'queen', img: 'assets/ant-clear-queen.png', tag: '👑 女王さまのお祝い！', deco: ['👑', '🌸', '✨'], aura: 'rgba(255,160,192,.50)', tagBg: '#fff0f5', tagBd: '#ff9ec0', tagFg: '#ad235a', wide: true, cols: ['#ff8fab', '#ffb3c6', '#ffd700', '#ffe5ec', '#ff5c8a', '#ffe66d'] }
+  { id: 'queen', img: 'assets/ant-clear-queen.png', tag: '👑 女王さまのお祝い！', deco: ['👑', '🌸', '✨'], aura: 'rgba(255,160,192,.50)', tagBg: '#fff0f5', tagBd: '#ff9ec0', tagFg: '#ad235a', wide: true, cols: ['#ff8fab', '#ffb3c6', '#ffd700', '#ffe5ec', '#ff5c8a', '#ffe66d'] },
+  { id: 'feast', img: 'assets/ant-clear-feast.png', tag: '🍰 女王さまとみんなでごはん！', deco: ['🍰', '💖', '🍓'], aura: 'rgba(255,154,180,.50)', tagBg: '#fff1f5', tagBd: '#ffa8c4', tagFg: '#b8255f', wide: true, cols: ['#ff7aa6', '#ffb3c6', '#ffd166', '#80ed99', '#ff5d8f', '#fff0f3'] },
+  { id: 'picnic', img: 'assets/ant-clear-picnic.png', tag: '🍓 ありんこ隊もぐもぐタイム！', deco: ['🍓', '😋', '✨'], aura: 'rgba(255,176,140,.46)', tagBg: '#fff5ec', tagBd: '#ffc49b', tagFg: '#b84b18', wide: true, cols: ['#ff6b6b', '#ffd166', '#72efdd', '#ff99c8', '#a9def9', '#caffbf'] },
+  { id: 'tea', img: 'assets/ant-clear-tea.png', tag: '☕ 女王さまのお茶会！', deco: ['☕', '🌸', '✨'], aura: 'rgba(255,204,132,.48)', tagBg: '#fff8ec', tagBd: '#ffd599', tagFg: '#9e5a10', wide: true, cols: ['#ffd700', '#ffb3c6', '#ffe5b4', '#ff8fab', '#fff3b0'] },
+  { id: 'pyramid', img: 'assets/ant-clear-pyramid.png', tag: '🙌 わいわい組体操！', deco: ['🙌', '⭐', '🔥'], aura: 'rgba(255,184,77,.46)', tagBg: '#fff7e0', tagBd: '#ffca66', tagFg: '#b85c00', wide: true, cols: ['#ff9f1c', '#ffd23f', '#ff5c8a', '#5fcf9f', '#60b6ff'] },
+  { id: 'parade', img: 'assets/ant-clear-parade.png', tag: '🎺 ありんこ祝賀パレード！', deco: ['🎺', '🎵', '🚩'], aura: 'rgba(116,192,252,.44)', tagBg: '#eef7ff', tagBd: '#9cd0ff', tagFg: '#1b64b0', wide: true, cols: ['#4dabf7', '#ffd43b', '#ff6b6b', '#51cf66', '#cc5de8'] },
+  { id: 'balloon', img: 'assets/ant-clear-balloon.png', tag: '🎈 ふわふわ風船フライト！', deco: ['🎈', '✨', '💫'], aura: 'rgba(165,216,255,.46)', tagBg: '#f2f7ff', tagBd: '#b3d4ff', tagFg: '#2c5ca8', wide: false, cols: ['#ff85b3', '#74c0fc', '#ffe066', '#63e6be', '#d0bfff'] }
 ];
 let _clearScenesPreloaded = false;
 function preloadClearScenes() {
   if (_clearScenesPreloaded) return;
   _clearScenesPreloaded = true;
-  const v = window.AF_APP_VER || '20261128l';
-  CLEAR_SCENES.forEach(sc => { const im = new Image(); im.src = sc.img + '?v=' + v; });
+  if (navigator.connection && navigator.connection.saveData) return;
+  const v = window.AF_APP_VER || '20261128m';
+  CLEAR_SCENES.forEach((sc, i) => setTimeout(() => { const im = new Image(); im.src = sc.img + '?v=' + v; }, i * 180));
 }
 function pickClearScene(ctx) {
   const byId = id => CLEAR_SCENES.find(s => s.id === id) || CLEAR_SCENES[0];
-  if (ctx.leveled || ctx.queenStory) return byId('queen');
-  if (ctx.firstS3 && G.lastClearScene !== 'trophy') return byId('trophy');
+  const recent = Array.isArray(G.recentClearScenes) ? G.recentClearScenes : [];
   const last = G.lastClearScene || '';
+  if (ctx.leveled || ctx.queenStory) {
+    const royal = ['feast', 'queen', 'tea'].filter(id => id !== last);
+    const freshRoyal = royal.filter(id => recent.indexOf(id) < 0);
+    const pool = freshRoyal.length ? freshRoyal : royal;
+    return byId(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  if (ctx.firstS3 && last !== 'trophy') return byId('trophy');
   const weights = CLEAR_SCENES.map(sc => {
-    let w = sc.id === 'queen' ? 0.5 : (sc.id === 'trophy' ? 0.55 : (sc.id === 'jump' ? 1.15 : 1.0));
-    if (sc.id === 'trophy' && (ctx.stars === 3 || ctx.newBest)) w += 2.6;
-    if (sc.id === 'queen' && ctx.stars === 3) w += 0.7;
-    if (sc.id === 'cracker' && (ctx.streak >= 2 || ctx.first)) w += 2.4;
-    if (sc.id === 'candy' && (ctx.gold > 0 || ctx.food >= 70)) w += 2.4;
-    if (sc.id === 'dance' && (ctx.fevers > 0 || ctx.maxCombo >= 10)) w += 2.4;
-    if (sc.id === last) w = 0;
+    let w = (sc.id === 'queen' || sc.id === 'tea') ? 0.65 : (sc.id === 'trophy' ? 0.65 : (sc.id === 'feast' || sc.id === 'picnic' ? 1.25 : 1.0));
+    if (sc.id === 'feast' && (ctx.fedFood > 0 || ctx.food >= 40 || ctx.stars === 3)) w += 1.9;
+    if (sc.id === 'picnic' && (ctx.fedFood > 0 || ctx.food >= 30)) w += 1.8;
+    if (sc.id === 'tea' && (ctx.gold > 0 || ctx.stars === 3)) w += 1.8;
+    if (sc.id === 'trophy' && (ctx.stars === 3 || ctx.newBest)) w += 2.2;
+    if (sc.id === 'queen' && ctx.stars === 3) w += 0.9;
+    if (sc.id === 'cracker' && (ctx.streak >= 2 || ctx.first)) w += 1.9;
+    if (sc.id === 'candy' && (ctx.gold > 0 || ctx.food >= 60)) w += 1.9;
+    if (sc.id === 'dance' && (ctx.fevers > 0 || ctx.maxCombo >= 8)) w += 1.9;
+    if (sc.id === 'pyramid' && (ctx.maxCombo >= 8 || ctx.noAssist)) w += 1.8;
+    if (sc.id === 'parade' && (ctx.streak >= 2 || ctx.fevers > 0)) w += 1.9;
+    if (sc.id === 'balloon' && (ctx.first || ctx.stars === 3 || ctx.newBest)) w += 1.8;
+    if (recent.indexOf(sc.id) >= 0) w = 0;
     return { sc, w };
   });
-  const sum = weights.reduce((a, x) => a + x.w, 0);
-  if (sum <= 0) return CLEAR_SCENES[0];
+  let sum = weights.reduce((a, x) => a + x.w, 0);
+  if (sum <= 0) {
+    weights.forEach(x => { x.w = x.sc.id === last ? 0 : 1; });
+    sum = weights.reduce((a, x) => a + x.w, 0);
+  }
   let r = Math.random() * sum;
   for (let i = 0; i < weights.length; i++) {
     r -= weights[i].w;
@@ -1867,8 +1902,11 @@ function pickClearScene(ctx) {
 function applyClearScene(sc) {
   G.curClearScene = sc;
   G.lastClearScene = sc.id;
+  if (!Array.isArray(G.recentClearScenes)) G.recentClearScenes = [];
+  G.recentClearScenes.push(sc.id);
+  if (G.recentClearScenes.length > 4) G.recentClearScenes.shift();
   const stg = $('#clearStage'), img = $('#clearAntImg'), deco = $('#clearDeco'), tag = $('#clearSceneTag');
-  const v = window.AF_APP_VER || '20261128l';
+  const v = window.AF_APP_VER || '20261128m';
   if (img) { img.src = sc.img + '?v=' + v; img.alt = sc.tag; }
   if (stg) {
     stg.className = 'af-clear-stage sc-' + sc.id + (sc.wide ? ' wide' : '');
@@ -1901,11 +1939,31 @@ function playClearSceneFx(sc, tok) {
       }
       Sound.boom();
     }, dd * 1000));
-  } else if (sc.id === 'candy') {
-    Fx.rain(105, c);
+  } else if (sc.id === 'candy' || sc.id === 'picnic') {
+    Fx.rain(110, c);
     [0.18, 0.52, 0.92, 1.36].forEach((dd, i) => setTimeout(() => {
       if (!ok()) return;
-      Fx.burst(Fx.w * [0.28, 0.72, 0.5, 0.35][i], Fx.h * [0.24, 0.22, 0.18, 0.32][i], 42, 340, ['dot', 'star', 'conf'], c);
+      Fx.burst(Fx.w * [0.28, 0.72, 0.5, 0.36][i], Fx.h * [0.24, 0.22, 0.18, 0.32][i], 42, 340, ['dot', 'star', 'conf'], c);
+      if (i === 2) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'feast') {
+    Fx.rain(140, c);
+    [0.2, 0.55, 0.95, 1.4].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      const pts = [[0.5, 0.2], [0.24, 0.28], [0.76, 0.28], [0.5, 0.16]][i];
+      Fx.burst(Fx.w * pts[0], Fx.h * pts[1], i === 0 ? 54 : 42, 370, ['star', 'dot', 'conf'], c);
+      if (i === 0 || i === 3) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'tea') {
+    Fx.rain(125, c);
+    [0.24, 0.68, 1.15].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      if (i === 1) {
+        Fx.burst(Fx.w * 0.26, Fx.h * 0.24, 36, 330, ['star', 'dot'], c);
+        Fx.burst(Fx.w * 0.74, Fx.h * 0.24, 36, 330, ['star', 'dot'], c);
+      } else {
+        Fx.burst(Fx.w * 0.5, Fx.h * 0.2, 48, 350, ['star', 'conf', 'dot'], c);
+      }
       if (i === 2) Sound.boom();
     }, dd * 1000));
   } else if (sc.id === 'dance') {
@@ -1915,6 +1973,39 @@ function playClearSceneFx(sc, tok) {
       const x = Fx.w * (i % 2 === 0 ? 0.24 : 0.76);
       Fx.burst(i === 4 ? Fx.w * 0.5 : x, Fx.h * (0.18 + (i % 3) * 0.08), 38, 360, ['star', 'dot', 'conf'], c);
       if (i === 2 || i === 4) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'pyramid') {
+    Fx.rain(120, c);
+    [0.18, 0.52, 0.9, 1.32].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      if (i === 0) {
+        Fx.burst(Fx.w * 0.3, Fx.h * 0.38, 34, 320, ['star', 'dot'], c);
+        Fx.burst(Fx.w * 0.7, Fx.h * 0.38, 34, 320, ['star', 'dot'], c);
+      } else if (i === 1) {
+        Fx.burst(Fx.w * 0.5, Fx.h * 0.26, 46, 380, ['star', 'conf'], c);
+      } else if (i === 2) {
+        Fx.burst(Fx.w * 0.5, Fx.h * 0.14, 62, 440, ['star', 'conf', 'dot'], c);
+        Sound.boom();
+      } else {
+        Fx.burst(Fx.w * 0.25, Fx.h * 0.2, 36, 360, ['star', 'conf'], c);
+        Fx.burst(Fx.w * 0.75, Fx.h * 0.2, 36, 360, ['star', 'conf'], c);
+      }
+    }, dd * 1000));
+  } else if (sc.id === 'parade') {
+    Fx.rain(125, c);
+    [0.16, 0.42, 0.68, 0.94, 1.24].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      Fx.burst(Fx.w * (0.16 + i * 0.17), Fx.h * (0.24 - (i % 2) * 0.06), 36, 360, ['conf', 'star', 'dot'], c);
+      if (i === 2 || i === 4) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'balloon') {
+    Fx.rain(105, c);
+    Fx.cannon(Fx.w * 0.2, Fx.h * 0.78, -Math.PI * 0.45, 0.4, 36, 560, ['dot', 'star', 'conf'], c);
+    Fx.cannon(Fx.w * 0.8, Fx.h * 0.78, -Math.PI * 0.55, 0.4, 36, 560, ['dot', 'star', 'conf'], c);
+    [0.35, 0.85, 1.35].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      Fx.burst(Fx.w * [0.35, 0.65, 0.5][i], Fx.h * [0.18, 0.16, 0.14][i], 44, 370, ['dot', 'star', 'conf'], c);
+      if (i === 2) Sound.boom();
     }, dd * 1000));
   } else if (sc.id === 'trophy') {
     Fx.rain(145, c);
@@ -2205,7 +2296,8 @@ function showClear() {
   if (typeof renderNextGoal === 'function') renderNextGoal('#clearNextGoal', 'clear');
   const clearSc = pickClearScene({
     stars: st, first, firstS3, newBest, streak: G.streak || 1,
-    gold: R.gold || 0, food, fevers: R.fevers || 0, maxCombo: R.maxCombo || 0,
+    gold: R.gold || 0, food, fedFood, fevers: R.fevers || 0, maxCombo: R.maxCombo || 0,
+    noAssist: !R.undos && !R.hints,
     leveled: save.qlv > qBeforeLv, queenStory: qNewStories.length > 0
   });
   applyClearScene(clearSc);
