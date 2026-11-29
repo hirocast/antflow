@@ -147,10 +147,50 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .queen-stage{position:relative;width:100%;max-width:296px;aspect-ratio:1/0.76;margin:0 auto 6px;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 5px 0 #d9b07a,0 8px 18px rgba(90,61,92,.18);cursor:pointer;background:#f8e8c8}
 .queen-stage img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;transition:transform .2s}
 .queen-stage.bounce{animation:afQueenBounce .45s cubic-bezier(.25,1.6,.5,1)}
+.queen-stage.evolve{animation:afQueenEvolve 1s cubic-bezier(.22,1.35,.4,1)}
 @keyframes afQueenBounce{0%{transform:scale(1)}40%{transform:scale(1.04) translateY(-5px)}100%{transform:scale(1)}}
-.queen-badge{position:absolute;left:8px;bottom:8px;z-index:3;padding:3px 10px;border-radius:999px;background:rgba(255,252,240,.92);border:2px solid #ffcf4a;color:#7a4b00;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+@keyframes afQueenEvolve{0%{transform:scale(1);box-shadow:0 5px 0 #d9b07a,0 8px 18px rgba(90,61,92,.18)}35%{transform:scale(1.07) translateY(-6px);box-shadow:0 0 0 6px rgba(255,220,90,.75),0 0 28px rgba(255,140,190,.85)}100%{transform:scale(1);box-shadow:0 5px 0 #d9b07a,0 8px 18px rgba(90,61,92,.18)}}
+.queen-badge{position:absolute;left:8px;bottom:8px;z-index:3;padding:3px 10px;border-radius:999px;background:rgba(255,252,240,.92);border:2px solid #ffcf4a;color:#7a4b00;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.18);max-width:calc(100% - 56px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .queen-state-badge{position:absolute;right:8px;top:8px;z-index:3;padding:3px 9px;border-radius:999px;background:rgba(255,244,250,.94);border:2px solid #ff8fb3;color:#b83062;font-size:10.5px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .queen-state-badge.preg{background:linear-gradient(90deg,#fff0f6,#fff8dc);border-color:#ff7aa8;color:#c2255c;animation:afSpark 1.8s ease-in-out infinite alternate}
+.queen-state-badge.mem{background:linear-gradient(90deg,#eef3ff,#fff2fa);border-color:#8fa4ff;color:#3d4fa6}
+.queen-zoom-btn{position:absolute;right:8px;bottom:8px;z-index:4;width:32px;height:32px;padding:0;border-radius:999px;border:2px solid #ffcf4a;background:rgba(255,252,242,.95);box-shadow:0 2px 6px rgba(0,0,0,.22);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.queen-zoom-btn:active{transform:scale(.92)}
+.queen-mem-bar{display:none;align-items:center;justify-content:space-between;gap:6px;width:100%;max-width:296px;margin:0 auto 6px;padding:5px 9px;border-radius:13px;background:linear-gradient(90deg,#eef3ff,#fff3fa);border:2px solid #a9b8ff;color:#3e4fa3;font-size:10.5px;font-weight:900;text-align:left}
+.queen-mem-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queen-mem-bar button{flex:0 0 auto;padding:4px 9px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff7aa8,#ff9ec0);color:#fff;font:900 10.5px var(--rf);box-shadow:0 2px 0 #d45584;cursor:pointer;white-space:nowrap}
+.queen-mem-bar button:active{transform:translateY(1px);box-shadow:none}
+.queen-gal-wrap{width:100%;max-width:296px;margin:0 auto 8px;padding:6px 7px 7px;border-radius:15px;background:#fffaf0;border:2px solid #f4deb8}
+.queen-gal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:10.5px;font-weight:900;color:#8a5a2b}
+.queen-gal-head small{font-size:10px;color:#b83868;background:#fff0f6;padding:1px 7px;border-radius:999px;border:1.5px solid #ffc7da}
+.queen-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.qgal-item{position:relative;aspect-ratio:1/1;padding:0;border-radius:10px;overflow:hidden;border:2px solid #f0d7b8;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s,border-color .15s,box-shadow .15s}
+.qgal-item:active{transform:scale(.94)}
+.qgal-item img{width:100%;height:100%;object-fit:cover;display:block}
+.qgal-item.on{border-color:#ff5c93;box-shadow:0 0 0 2px rgba(255,92,147,.32);transform:translateY(-1px)}
+.qgal-item.now:not(.on){border-color:#ffbf3c}
+.qgal-now{position:absolute;left:3px;top:3px;padding:0 5px;border-radius:999px;background:#ffb703;color:#fff;font-style:normal;font-size:8.5px;font-weight:900;line-height:1.45;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.qgal-lv{position:absolute;left:0;right:0;bottom:0;padding:1px 2px;background:rgba(58,34,54,.68);color:#fff;font-size:9px;font-weight:900;text-align:center;line-height:1.25}
+.qgal-item.lock{background:linear-gradient(180deg,#f6eff3,#ece2e8);border-color:#dfd1da;color:#8e7588;gap:1px}
+.qgal-item.lock i{font-style:normal;font-size:15px;line-height:1.1}
+.qgal-item.lock b{font-size:9.5px;font-weight:900}
+.qzoom-modal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,14px)) 14px max(14px,env(safe-area-inset-bottom,14px));background:rgba(52,30,54,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.qzoom-modal.show{display:flex;animation:ovFade .18s ease-out}
+.qzoom-box{width:100%;max-width:380px;max-height:92vh;overflow:auto;padding:12px 13px 13px;border-radius:22px;background:linear-gradient(180deg,#fffef9,#fff4f8);border:3px solid #fff;box-shadow:0 12px 32px rgba(30,10,36,.42);text-align:center}
+.qzoom-top{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.qzoom-pill{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:900;background:#fff4d4;color:#8a5600;border:2px solid #ffd04d}
+.qzoom-pill.mem{background:#eef3ff;color:#3d4fa6;border-color:#9cb0ff}
+.qzoom-cnt{margin-left:auto;font-size:11px;font-weight:800;color:#8a6b82}
+.qzoom-x{width:30px;height:30px;padding:0;border-radius:999px;border:2px solid #f0cde0;background:#fff;color:#8b4d70;font:900 14px var(--rf);cursor:pointer;line-height:1}
+.qzoom-imgwrap{width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px rgba(90,50,80,.2);background:#f8e8c8;margin-bottom:9px}
+.qzoom-imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.qzoom-title{margin:0 0 3px;font-size:15px;font-weight:900;color:#9e2a5c}
+.qzoom-desc{margin:0 0 6px;font-size:11.5px;font-weight:700;color:#785b70;line-height:1.4}
+.qzoom-say{margin:0 0 10px;padding:7px 10px;border-radius:13px;background:#fff;border:2px solid #ffd8e8;font-size:11.5px;font-weight:800;color:#5a3d5c;line-height:1.45}
+.qzoom-nav{display:flex;gap:8px;justify-content:center}
+.qzoom-nav button{flex:1;padding:9px 10px;border-radius:14px;border:2px solid #ffd0e0;background:#fff;color:#9e2a5c;font:900 12.5px var(--rf);box-shadow:0 2px 0 #ecc2d2;cursor:pointer}
+.qzoom-nav button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.qzoom-nav button:disabled{opacity:.42;cursor:default;box-shadow:none}
 .qstory-alert{display:block;width:100%;margin:6px 0;padding:9px 12px;border:2.5px solid #ff7aa8;border-radius:16px;background:linear-gradient(135deg,#fff0f6,#fff7d6);color:#b02058;font:900 12.5px var(--rf);box-shadow:0 3px 0 #e483a4;cursor:pointer;text-align:center}
 .qstory-alert:active{transform:translateY(2px);box-shadow:none}
 .qkids{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
@@ -825,8 +865,22 @@ function handleTalkLikeClick(e) {
     '<div class="hnav"><button id="bHPrev">◀ まえ</button><button class="go" id="bHNext">つぎ ▶</button></div>' +
     '<button class="big mint" id="bHPractice">🎓 れんしゅうステージで教えてもらう</button>';
   $('#fx').insertAdjacentHTML('beforebegin',
+    '<div class="qzoom-modal" id="queenZoomModal" role="dialog" aria-modal="true" aria-label="女王さまイラスト拡大表示">' +
+      '<div class="qzoom-box">' +
+        '<div class="qzoom-top"><span class="qzoom-pill" id="qZoomBadge">👑 いまの姿</span><span class="qzoom-cnt" id="qZoomCount">1 / 1</span><button type="button" class="qzoom-x" id="bQZoomClose" aria-label="とじる">✕</button></div>' +
+        '<div class="qzoom-imgwrap"><img id="qZoomImg" src="assets/queen-room.jpg" alt="女王さまイラスト"></div>' +
+        '<h3 class="qzoom-title" id="qZoomTitle"></h3>' +
+        '<p class="qzoom-desc" id="qZoomDesc"></p>' +
+        '<p class="qzoom-say" id="qZoomSay"></p>' +
+        '<div class="qzoom-nav"><button type="button" id="bQZoomPrev">◀ まえ</button><button type="button" id="bQZoomNext">つぎ ▶</button></div>' +
+      '</div>' +
+    '</div>' +
     '<div class="ov" id="ov-colony"><div class="card">' +
-      '<h2>👑 女王さまのへや</h2><div class="queen-stage" id="queenStage"><img id="queenStageImg" src="assets/queen-room.jpg?v=20261124b" alt="女王さまのへや"><span class="queen-badge" id="queenStageLv">👑 Lv.1</span><span class="queen-state-badge" id="queenStateBadge"></span></div><canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
+      '<h2>👑 女王さまのへや</h2>' +
+      '<div class="queen-stage" id="queenStage"><img id="queenStageImg" src="assets/queen-room.jpg" alt="女王さまのへや"><span class="queen-badge" id="queenStageLv">👑 Lv.1</span><span class="queen-state-badge" id="queenStateBadge"></span><button type="button" class="queen-zoom-btn" id="bQueenZoom" title="大きくみる" aria-label="イラストを拡大表示">🔍</button></div>' +
+      '<div class="queen-mem-bar" id="queenMemBar" style="display:none"><span id="queenMemTxt">📷 思い出表示中</span><button type="button" id="bQueenBackNow">いまの姿へもどす</button></div>' +
+      '<div class="queen-gal-wrap"><div class="queen-gal-head"><span>🖼️ 女王さまの成長アルバム</span><small id="queenGalCount">1/8 解放</small></div><div class="queen-gal" id="queenGallery"></div></div>' +
+      '<canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
       '<button type="button" class="qstory-alert" id="bQueenStoryAlert" style="display:none"></button>' +
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
       '<p class="fine" id="qFood"></p><div class="feedrow"><button class="big" id="bFeed">🍬 ごはんをあげる</button><button class="big sec" id="bFeedAll">ぜんぶ</button></div>' +
@@ -896,8 +950,10 @@ Sound.fever = function () {
   this.noise(0, 0.5, 0.04, 3200, 'bandpass', 0.6);
 };
 Sound.poyon = function () {
-  if (!this.ok() || !this.ctx || !this.sfxOut) return;
+  if (!this.ctx && typeof this.init === 'function') this.init();
+  if (!this.ok() || !this.ctx || !this.sfx) return;
   try {
+    if (this.ctx.state === 'suspended') this.ctx.resume();
     const t0 = this.ctx.currentTime;
     const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
     osc.type = 'sine';
@@ -906,10 +962,21 @@ Sound.poyon = function () {
     osc.frequency.exponentialRampToValueAtTime(490, t0 + 0.19);
     osc.frequency.exponentialRampToValueAtTime(620, t0 + 0.27);
     g.gain.setValueAtTime(0.001, t0);
-    g.gain.linearRampToValueAtTime(0.16, t0 + 0.03);
+    g.gain.linearRampToValueAtTime(0.24, t0 + 0.025);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.29);
-    osc.connect(g); g.connect(this.sfxOut);
+    osc.connect(g); g.connect(this.sfx);
     osc.start(t0); osc.stop(t0 + 0.3);
+    const o2 = this.ctx.createOscillator(), g2 = this.ctx.createGain();
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(480, t0);
+    o2.frequency.exponentialRampToValueAtTime(1320, t0 + 0.11);
+    o2.frequency.exponentialRampToValueAtTime(980, t0 + 0.19);
+    o2.frequency.exponentialRampToValueAtTime(1240, t0 + 0.26);
+    g2.gain.setValueAtTime(0.001, t0);
+    g2.gain.linearRampToValueAtTime(0.08, t0 + 0.025);
+    g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.27);
+    o2.connect(g2); g2.connect(this.sfx);
+    o2.start(t0); o2.stop(t0 + 0.28);
   } catch (e) {}
 };
 Sound.gold = function () {
@@ -1745,6 +1812,7 @@ function abandonRunOnHome() {
 }
 function showOv(name) {
   resetRootScroll();
+  if (typeof closeQueenZoom === 'function') closeQueenZoom();
   const prevOv = G.overlay;
   G.overlay = name;
   pushCrumb(name);
@@ -2462,6 +2530,9 @@ function queenStatus() {
   const unlocks = [];
   ROOMS.forEach(r => { if (r[0] > save.qlv && r[0] <= lv) unlocks.push(r[1] + r[2]); });
   Q_PERKS.forEach(p => { if (p[0] > save.qlv && p[0] <= lv) unlocks.push(p[1]); });
+  if (typeof QUEEN_STAGES !== 'undefined') {
+    QUEEN_STAGES.forEach(st => { if (st.lv > 1 && st.lv > save.qlv && st.lv <= lv) unlocks.push('🎨すがた「' + st.short + '」'); });
+  }
   if (typeof QUEEN_STORY_LVS !== 'undefined') {
     QUEEN_STORY_LVS.forEach(slv => {
       if (slv > save.qlv && slv <= lv) {
@@ -2474,6 +2545,9 @@ function queenStatus() {
   const nextLabels = [];
   ROOMS.forEach(r => { if (r[0] > save.qlv && r[0] < nextLv) nextLv = r[0]; });
   Q_PERKS.forEach(p => { if (p[0] > save.qlv && p[0] < nextLv) nextLv = p[0]; });
+  if (typeof QUEEN_STAGES !== 'undefined') {
+    QUEEN_STAGES.forEach(st => { if (st.lv > 1 && st.lv > save.qlv && st.lv < nextLv) nextLv = st.lv; });
+  }
   if (typeof QUEEN_STORY_LVS !== 'undefined') {
     QUEEN_STORY_LVS.forEach(slv => { if (slv > save.qlv && slv < nextLv) nextLv = slv; });
   }
@@ -2481,6 +2555,9 @@ function queenStatus() {
   if (nextLv <= Q_MAX) {
     ROOMS.forEach(r => { if (r[0] === nextLv) nextLabels.push(r[1] + r[2]); });
     Q_PERKS.forEach(p => { if (p[0] === nextLv) nextLabels.push(p[1]); });
+    if (typeof QUEEN_STAGES !== 'undefined') {
+      QUEEN_STAGES.forEach(st => { if (st.lv > 1 && st.lv === nextLv) nextLabels.push('🎨すがた「' + st.short + '」'); });
+    }
     if (typeof queenStoryEvent === 'function') {
       const ev = queenStoryEvent(nextLv);
       if (ev) nextLabels.push(ev.kind === 'birth' ? (ev.kid.e + ev.kid.name + '誕生') : ('🤰第' + ev.kid.id + '子ご懐妊'));
@@ -2682,8 +2759,15 @@ function queenGreeting() {
   }
   return '👑「' + talkLine('queen') + '」';
 }
+function queenImgUrl(st) {
+  const path = st && st.img ? st.img : 'assets/queen-room.jpg';
+  const ver = (typeof window !== 'undefined' && window.AF_APP_VER) ? window.AF_APP_VER : '20261129a';
+  return path + '?v=' + encodeURIComponent(ver);
+}
 function openColony(from) {
   G.metaFrom = from;
+  G.queenViewStage = null;
+  closeQueenZoom();
   renderColony();
   $('#qSay').textContent = queenGreeting();
   showOv('colony');
@@ -2691,20 +2775,77 @@ function openColony(from) {
 function renderColony() {
   const lv = save.qlv, max = lv >= Q_MAX, need = qNeed(lv), chunk = Math.min(save.food, 100), qs = queenStatus();
   const vst = typeof queenVisualState === 'function' ? queenVisualState(lv) : null;
+  const stages = typeof QUEEN_STAGES !== 'undefined' ? QUEEN_STAGES : [];
+  const curIdx = vst && typeof vst.stageIdx === 'number' ? vst.stageIdx : 0;
+  if (G.queenViewStage != null && (G.queenViewStage < 0 || G.queenViewStage > curIdx || !stages[G.queenViewStage])) {
+    G.queenViewStage = null;
+  }
+  const viewIdx = G.queenViewStage != null ? G.queenViewStage : curIdx;
+  const viewSt = stages[viewIdx] || (vst && vst.stage) || null;
+  const isMemory = viewIdx !== curIdx;
+
+  const qImg = $('#queenStageImg');
+  if (qImg && viewSt) {
+    const url = queenImgUrl(viewSt);
+    if (qImg.dataset.qsrc !== url) {
+      qImg.dataset.qsrc = url;
+      qImg.src = url;
+    }
+    qImg.alt = viewSt.name;
+  }
   $('#qLv').textContent = 'Lv.' + lv;
-  const qsl = $('#queenStageLv'); if (qsl) qsl.textContent = '👑 Lv.' + lv + (vst ? ' · ' + vst.tierName : '');
+  const qsl = $('#queenStageLv');
+  if (qsl) {
+    qsl.textContent = isMemory && viewSt
+      ? ('📷 Lv.' + viewSt.lv + '〜 · ' + viewSt.name)
+      : ('👑 Lv.' + lv + (vst ? ' · ' + vst.tierName : ''));
+  }
   const qsb = $('#queenStateBadge');
   if (qsb && vst) {
-    if (vst.pregnant && vst.expectingKid) {
+    if (isMemory) {
+      qsb.className = 'queen-state-badge mem';
+      qsb.textContent = '✨ 思い出表示中';
+    } else if (vst.pregnant && vst.expectingKid) {
       qsb.className = 'queen-state-badge preg';
       qsb.textContent = '🤰 第' + vst.expectingKid.id + '子ご懐妊中（Lv.' + vst.expectingKid.birthLv + 'で誕生）';
     } else if (vst.bornCount > 0) {
       qsb.className = 'queen-state-badge';
       qsb.textContent = '👶 特別アリ ' + vst.bornCount + '/' + QUEEN_KIDS.length + '人';
+    } else if (vst.nextStage) {
+      qsb.className = 'queen-state-badge';
+      qsb.textContent = '✨ Lv.' + vst.nextStage.lv + 'で「' + vst.nextStage.short + '」へ！';
     } else {
       qsb.className = 'queen-state-badge';
       qsb.textContent = '💗 Lv.50で初イベント！';
     }
+  }
+  const memBar = $('#queenMemBar'), memTxt = $('#queenMemTxt');
+  if (memBar) {
+    memBar.style.display = isMemory && viewSt ? 'flex' : 'none';
+    if (isMemory && viewSt && memTxt) {
+      memTxt.textContent = '📷 思い出表示中：' + viewSt.name + '（Lv.' + viewSt.lv + '〜）';
+    }
+  }
+  const galCnt = $('#queenGalCount'), gal = $('#queenGallery');
+  if (galCnt && stages.length) {
+    galCnt.textContent = (curIdx + 1) + '/' + stages.length + ' 解放';
+  }
+  if (gal && stages.length) {
+    gal.innerHTML = stages.map(st => {
+      const open = lv >= st.lv;
+      const isCur = st.idx === curIdx;
+      const isSel = st.idx === viewIdx;
+      if (open) {
+        return '<button type="button" class="qgal-item' + (isSel ? ' on' : '') + (isCur ? ' now' : '') + '" data-qstage="' + st.idx + '" title="' + st.name + '（Lv.' + st.lv + '〜）">' +
+          '<img src="' + queenImgUrl(st) + '" alt="' + st.name + '" loading="lazy">' +
+          (isCur ? '<em class="qgal-now">いま</em>' : '') +
+          '<span class="qgal-lv">Lv.' + st.lv + '</span>' +
+        '</button>';
+      }
+      return '<button type="button" class="qgal-item lock" data-qstage="' + st.idx + '" title="Lv.' + st.lv + 'で解放">' +
+        '<i>🔒</i><b>Lv.' + st.lv + '</b>' +
+      '</button>';
+    }).join('');
   }
   const unseen = unseenQueenStories();
   const alertBtn = $('#bQueenStoryAlert');
@@ -2766,17 +2907,80 @@ function bounceQueenStage() {
   void qs.offsetWidth;
   qs.classList.add('bounce');
 }
+function evolveQueenStage() {
+  const qs = $('#queenStage');
+  if (!qs) return;
+  qs.classList.remove('evolve');
+  void qs.offsetWidth;
+  qs.classList.add('evolve');
+  setTimeout(() => qs.classList.remove('evolve'), 1100);
+}
+function openQueenZoom(idx) {
+  if (typeof QUEEN_STAGES === 'undefined') return;
+  const vst = queenVisualState(save.qlv);
+  const curIdx = vst.stageIdx;
+  let target = typeof idx === 'number' ? idx : (G.queenViewStage != null ? G.queenViewStage : curIdx);
+  target = Math.max(0, Math.min(curIdx, target));
+  G.queenZoomIdx = target;
+  const m = $('#queenZoomModal');
+  if (!m) return;
+  renderQueenZoom();
+  m.classList.add('show');
+}
+function closeQueenZoom() {
+  const m = $('#queenZoomModal');
+  if (m) m.classList.remove('show');
+}
+function stepQueenZoom(delta) {
+  if (typeof QUEEN_STAGES === 'undefined') return;
+  const curIdx = queenVisualState(save.qlv).stageIdx;
+  const count = curIdx + 1;
+  if (count <= 1) return;
+  G.queenZoomIdx = ((G.queenZoomIdx || 0) + delta + count) % count;
+  renderQueenZoom();
+}
+function renderQueenZoom() {
+  if (typeof QUEEN_STAGES === 'undefined') return;
+  const curIdx = queenVisualState(save.qlv).stageIdx;
+  const count = curIdx + 1;
+  const idx = Math.max(0, Math.min(curIdx, G.queenZoomIdx || 0));
+  G.queenZoomIdx = idx;
+  const st = QUEEN_STAGES[idx];
+  if (!st) return;
+  const img = $('#qZoomImg');
+  if (img) { img.src = queenImgUrl(st); img.alt = st.name; }
+  const badge = $('#qZoomBadge');
+  if (badge) {
+    badge.textContent = idx === curIdx ? '👑 いまの姿' : '📷 思い出イラスト';
+    badge.className = 'qzoom-pill' + (idx === curIdx ? ' now' : ' mem');
+  }
+  const ttl = $('#qZoomTitle'); if (ttl) ttl.textContent = 'Lv.' + st.lv + '〜 · ' + st.name;
+  const desc = $('#qZoomDesc'); if (desc) desc.textContent = st.desc;
+  const say = $('#qZoomSay'); if (say) say.textContent = '👑「' + st.say + '」';
+  const cnt = $('#qZoomCount'); if (cnt) cnt.textContent = (idx + 1) + ' / ' + count + '（全' + QUEEN_STAGES.length + '段階）';
+  const prev = $('#bQZoomPrev'), next = $('#bQZoomNext');
+  if (prev) prev.disabled = count <= 1;
+  if (next) next.disabled = count <= 1;
+}
 function doFeed(all) {
   if (!save.food || save.qlv >= Q_MAX) return;
   const before = save.qlv, amt = all ? save.food : Math.min(save.food, 100);
+  const beforeStageIdx = typeof queenVisualState === 'function' ? queenVisualState(before).stageIdx : 0;
   save.qexp += amt; save.food -= amt;
   while (save.qlv < Q_MAX && save.qexp >= qNeed(save.qlv)) { save.qexp -= qNeed(save.qlv); save.qlv++; }
   if (save.qlv >= Q_MAX) save.qexp = 0;
   persist();
   G.qBounce = 1; bounceQueenStage(); Sound.albumIn(); haptic(15);
   const newStoryLvs = [];
+  let evolvedStage = null;
   if (save.qlv > before) {
     const lv = save.qlv, gain = [];
+    const afterVst = typeof queenVisualState === 'function' ? queenVisualState(lv) : null;
+    if (afterVst && afterVst.stageIdx > beforeStageIdx) {
+      evolvedStage = afterVst.stage;
+      G.queenViewStage = null;
+      gain.push('🎨 すがた進化「' + evolvedStage.name + '」');
+    }
     ROOMS.forEach(r => { if (r[0] > before && r[0] <= lv) gain.push(r[1] + r[2]); });
     Q_PERKS.forEach(p => { if (p[0] > before && p[0] <= lv) gain.push(p[1]); });
     if (typeof QUEEN_STORY_LVS !== 'undefined') {
@@ -2788,11 +2992,12 @@ function doFeed(all) {
         }
       });
     }
-    toast('👑 女王さまが Lv.' + lv + ' に！' + (gain.length ? ' あたらしく：' + gain.join('・') : ''), 3600);
+    toast('👑 女王さまが Lv.' + lv + ' に！' + (gain.length ? ' あたらしく：' + gain.join('・') : ''), evolvedStage ? 4400 : 3600);
     Sound.fanfare();
-    Fx.burst(innerWidth / 2, innerHeight * 0.3, 60, 380, ['star', 'conf', 'dot']);
+    Fx.burst(innerWidth / 2, innerHeight * 0.3, evolvedStage ? 95 : 60, evolvedStage ? 440 : 380, ['star', 'conf', 'dot']);
+    if (evolvedStage) evolveQueenStage();
   }
-  $('#qSay').textContent = queenGreeting();
+  $('#qSay').textContent = evolvedStage ? ('👑「' + evolvedStage.say + '」') : queenGreeting();
   G.perk = perks(); G.spdMul = G.perk.speed;
   misAdd('feed', 1, null);
   renderColony(); updateCoins();
@@ -4794,9 +4999,54 @@ on('#bClearShop', () => { Sound.init(); openShop('clear'); });
 on('#bClearQueen', () => openColony('clear'));
 on('#bFeed', () => doFeed(false));
 on('#bFeedAll', () => doFeed(true));
-const onQueenTap = () => { G.qBounce = 1; bounceQueenStage(); Sound.squeak(); $('#qSay').textContent = queenGreeting(); };
+const onQueenTap = e => {
+  if (e && e.target && e.target.closest('#bQueenZoom')) return;
+  G.qBounce = 1; bounceQueenStage(); Sound.squeak();
+  const curVst = typeof queenVisualState === 'function' ? queenVisualState(save.qlv) : null;
+  if (curVst && G.queenViewStage != null && G.queenViewStage !== curVst.stageIdx && typeof QUEEN_STAGES !== 'undefined' && QUEEN_STAGES[G.queenViewStage]) {
+    $('#qSay').textContent = '👑「' + QUEEN_STAGES[G.queenViewStage].say + '」';
+  } else {
+    $('#qSay').textContent = queenGreeting();
+  }
+};
 on('#qCv', onQueenTap);
 on('#queenStage', onQueenTap);
+on('#bQueenZoom', e => {
+  if (e && e.stopPropagation) e.stopPropagation();
+  Sound.tap();
+  openQueenZoom();
+});
+on('#bQueenBackNow', () => {
+  G.queenViewStage = null;
+  Sound.tap();
+  renderColony();
+  bounceQueenStage();
+  $('#qSay').textContent = queenGreeting();
+});
+$('#queenGallery')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-qstage]');
+  if (!b || typeof QUEEN_STAGES === 'undefined') return;
+  const idx = Number(b.dataset.qstage);
+  const st = QUEEN_STAGES[idx];
+  if (!st) return;
+  if (save.qlv < st.lv) {
+    Sound.tap();
+    toast('🔒 女王さま Lv.' + st.lv + ' で「' + st.name + '」のすがたが解放されるよ！', 2600);
+    return;
+  }
+  const curVst = queenVisualState(save.qlv);
+  G.queenViewStage = (idx === curVst.stageIdx) ? null : idx;
+  Sound.tap();
+  renderColony();
+  bounceQueenStage();
+  $('#qSay').textContent = idx === curVst.stageIdx ? queenGreeting() : ('👑「' + st.say + '」');
+});
+on('#bQZoomPrev', () => { Sound.tap(); stepQueenZoom(-1); });
+on('#bQZoomNext', () => { Sound.tap(); stepQueenZoom(1); });
+on('#bQZoomClose', () => { Sound.tap(); closeQueenZoom(); });
+$('#queenZoomModal')?.addEventListener('click', e => {
+  if (e.target && e.target.id === 'queenZoomModal') { Sound.tap(); closeQueenZoom(); }
+});
 on('#bQueenStoryAlert', () => {
   const b = $('#bQueenStoryAlert'), lv = b && Number(b.dataset.lv);
   if (lv) { Sound.tap(); openQueenStory(lv, 'colony'); }
@@ -5891,7 +6141,7 @@ layout();
     const stage = (liveCtx && liveCtx.stageNote) ? liveCtx.stageNote : ('直前画面:' + (prevOv || 'title'));
 
     const audio = 'BGM:' + (save.settings.bgm ? 'ON' : 'OFF') +
-      ' / SE:' + (save.settings.se ? 'ON' : 'OFF') +
+      ' / SE:' + (save.settings.sfx ? 'ON' : 'OFF') +
       ' / AudioCtx:' + (Sound && Sound.ctx ? Sound.ctx.state : '未起動');
 
     const loaded = (window.AF_LOADED ? window.AF_LOADED.length : 0) + '/' + (window.AF_FILES ? window.AF_FILES.length : 0);
@@ -6457,7 +6707,7 @@ layout();
     $('#albSub').textContent = sub || '';
     loginBanner.classList.add('on');
     clearTimeout(albTimer);
-    albTimer = setTimeout(() => loginBanner.classList.remove('on'), ms || 3800);
+    albTimer = setTimeout(() => loginBanner.classList.remove('on'), ms || 1900);
   }
   loginBanner.addEventListener('click', () => {
     loginBanner.classList.remove('on');
@@ -6728,7 +6978,7 @@ layout();
     cloudState.provider = info.provider || 'gamecenter';
     cloudState.displayName = String(info.displayName || '').slice(0, 24);
     saveCloudAccLocal({ uid: cleanId, token, provider: cloudState.provider, displayName: cloudState.displayName, updatedAt: Date.now() });
-    showLoginBanner('🎮', 'Game Center 自動ログイン', (cloudState.displayName || shortPlayerId(cleanId)) + ' · クラウド保護ON', 4200);
+    showLoginBanner('🎮', 'Game Center 自動ログイン', (cloudState.displayName || shortPlayerId(cleanId)) + ' · クラウド保護ON', 2100);
     await syncCloudNow();
   };
 
@@ -6774,9 +7024,9 @@ layout();
       const restFlag = sessionStorage.getItem('af-auto-restored');
       setTimeout(() => {
         if (restFlag) {
-          showLoginBanner('☁️', 'セーブデータを自動復元しました！', 'ID: ' + shortPlayerId(acc.uid) + ' · クラウド保護ON', 4400);
+          showLoginBanner('☁️', 'セーブデータを自動復元しました！', 'ID: ' + shortPlayerId(acc.uid) + ' · クラウド保護ON', 2200);
         } else {
-          showLoginBanner('☁️', '自動ログイン完了 · クラウド保護ON', 'ID: ' + shortPlayerId(acc.uid) + ' · セーブ＆履歴を自動保護中', 3600);
+          showLoginBanner('☁️', '自動ログイン完了 · クラウド保護ON', 'ID: ' + shortPlayerId(acc.uid) + ' · セーブ＆履歴を自動保護中', 1800);
         }
       }, 750);
       // 進捗があれば起動時にサイレント同期（最終同期から60秒以上経っていれば）

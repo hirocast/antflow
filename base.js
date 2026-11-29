@@ -1696,6 +1696,16 @@ function queenStoryEvent(lv) {
   }
   return null;
 }
+const QUEEN_STAGES = [
+  { idx: 0, lv: 1,   name: '若き女王さま',     short: '若き女王',   img: 'assets/queen-room.jpg',   desc: 'はじまりの木のおうちと、はじめてのキャンディ', say: 'ひだまりコロニーへようこそ！ これから一緒にすてきな王国をつくりましょうね♪' },
+  { idx: 1, lv: 15,  name: 'げんきな女王さま', short: 'げんき',     img: 'assets/queen-room-1.jpg', desc: 'お花のリボンをつけて、森のお茶会スイーツを楽しむ姿', say: 'お花のリボン、似合いますかしら？ みんなで甘いお茶会を楽しみましょうね♪' },
+  { idx: 2, lv: 30,  name: 'かがやく女王さま', short: 'かがやく',   img: 'assets/queen-room-2.jpg', desc: '宝石入りの王冠で、蝶が舞うお花テラスに立つ姿', say: 'お花テラスの風がとっても気持ちいいですわ✨ 王冠もピカピカに磨きましたの！' },
+  { idx: 3, lv: 50,  name: 'プレママ女王さま', short: 'プレママ',   img: 'assets/queen-room-3.jpg', desc: 'パールショールをまとい、温かなゆりかごのお部屋で', say: '温かなゆりかごを用意しましたの💗 あたらしい命に会える日が楽しみですわ♪' },
+  { idx: 4, lv: 100, name: '慈愛の母女王',     short: '慈愛の母',   img: 'assets/queen-room-4.jpg', desc: 'ローズピンクのマントで、生まれた赤ちゃんアリたちと一緒', say: 'まあ、ちいさな子たちが楽しそう！ みんなの笑顔がわたしの一番の宝物ですわ💗' },
+  { idx: 5, lv: 300, name: '華麗なる大女王',   short: '華麗大女王', img: 'assets/queen-room-5.jpg', desc: '紫×金のロイヤルドレスで、ステンドグラス輝く大広間へ', say: 'こんなに立派な大広間ができたのも、指揮官どのとありんこ隊のおかげですわ✨' },
+  { idx: 6, lv: 600, name: '輝く太陽の女王',   short: '太陽の女王', img: 'assets/queen-room-6.jpg', desc: '黄金の太陽ティアラで、ひだまりの展望テラスから見守る姿', say: 'ひだまりコロニーの隅々までよく見えますわ☀ 今日もみんな元気に運んでいますのね！' },
+  { idx: 7, lv: 900, name: '奇跡の聖母女王',   short: '奇跡の聖母', img: 'assets/queen-room-7.jpg', desc: '虹色クリスタル王冠で、星と虹の宮殿にて子どもたちと祝福', say: '星と虹に包まれた奇跡の王国ですわ🌈 いつまでもみんなと幸せに暮らしましょうね✨' }
+];
 function queenVisualState(lv) {
   const cur = Math.max(1, Math.min(Q_MAX, Math.floor(lv) || 1));
   const bornCount = Math.min(QUEEN_KIDS.length, Math.floor(cur / 100));
@@ -1704,9 +1714,14 @@ function queenVisualState(lv) {
   const pregProg = pregnant ? ((cur % 100) - 50) / 50 : 0;
   const expectingKid = bornCount < QUEEN_KIDS.length ? QUEEN_KIDS[bornCount] : null;
   const tier = cur >= 900 ? 5 : cur >= 600 ? 4 : cur >= 300 ? 3 : cur >= 100 ? 2 : cur >= 50 ? 1 : 0;
-  const tierNames = ['若き女王さま', 'プレママ女王さま', '慈愛の母女王', '華麗なる大女王', '輝く太陽の女王', '奇跡の聖母女王'];
+  let stageIdx = 0;
+  for (let i = QUEEN_STAGES.length - 1; i >= 0; i--) {
+    if (cur >= QUEEN_STAGES[i].lv) { stageIdx = i; break; }
+  }
+  const stage = QUEEN_STAGES[stageIdx];
+  const nextStage = QUEEN_STAGES[stageIdx + 1] || null;
   const nextStoryLv = cur >= Q_MAX ? 0 : (Math.floor(cur / 50) * 50 + 50);
-  return { lv: cur, bornCount, bornKids, pregnant, pregProg, expectingKid, tier, tierName: tierNames[tier], nextStoryLv };
+  return { lv: cur, bornCount, bornKids, pregnant, pregProg, expectingKid, tier, stageIdx, stage, nextStage, tierName: stage.name, nextStoryLv };
 }
 // ミッション：max=1 は「1回の最高記録」で判定する
 const MISSION_POOL = [
