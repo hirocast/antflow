@@ -1148,26 +1148,33 @@ function drawFoodStorage() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('たべもの', ix + iw * 0.5, iy + ih * 0.56);
   } else {
-    const rad = clamp(Math.min(iw / 18, ih / 6.2), 2.8, 4.3);
-    const stepX = rad * 2.05, stepY = rad * 1.72;
-    const cols = Math.max(4, Math.floor((iw - rad * 2) / stepX));
-    const rows = Math.max(2, Math.floor((ih - rad * 2) / stepY));
+    const sz = clamp(Math.min(iw / 9.5, ih / 3.0), 5.6, 8.6);
+    const stepX = sz * 0.96, stepY = sz * 0.84;
+    const cols = Math.max(4, Math.floor((iw - 2) / stepX));
+    const rows = Math.max(2, Math.floor((ih - 2) / stepY));
     const cap = cols * rows;
     const startX = ix + (iw - (cols - 1) * stepX) * 0.5;
-    const baseY = iy + ih - rad - 1.5;
+    const baseY = iy + ih - sz * 0.5 - 1;
     for (let i = 0; i < list.length; i++) {
       const it = list[i], idx = i % cap, layer = Math.floor(i / cap);
       const col = idx % cols, row = Math.floor(idx / cols);
-      const stag = (row & 1) ? rad * 0.55 : -rad * 0.35;
-      const cx0 = startX + col * stepX + stag + (layer & 1 ? 1.2 : 0);
-      const cy0 = baseY - row * stepY - layer * 1.8;
+      const stag = (row & 1) ? sz * 0.22 : -sz * 0.16;
+      const cx0 = startX + col * stepX + stag + (layer & 1 ? 1.1 : 0);
+      const cy0 = baseY - row * stepY - layer * 1.6;
       const age = G.rt - it.t;
       const sc = age < 0.24 ? 0.35 + 0.65 * Math.sin((age / 0.24) * Math.PI * 0.68) / Math.sin(Math.PI * 0.68) : 1;
-      const rr = rad * sc;
-      g.fillStyle = HEX[it.c] || '#ff7eb3';
-      g.beginPath(); g.arc(cx0, cy0, rr, 0, Math.PI * 2); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.55)';
-      g.beginPath(); g.arc(cx0 - rr * 0.28, cy0 - rr * 0.28, Math.max(0.9, rr * 0.32), 0, Math.PI * 2); g.fill();
+      const s = sz * sc;
+      const spr = candySpr && candySpr[it.c];
+      if (spr) {
+        g.drawImage(spr, cx0 - s * 0.5, cy0 - s * 0.5, s, s);
+      } else {
+        const rr = Math.max(1.2, s * 0.24);
+        g.fillStyle = HEX[it.c] || '#ff7eb3';
+        roundRect(g, cx0 - s * 0.5, cy0 - s * 0.5, s, s, rr); g.fill();
+        g.strokeStyle = 'rgba(61,53,80,.42)'; g.lineWidth = 0.8; g.stroke();
+        g.fillStyle = 'rgba(255,255,255,.45)';
+        roundRect(g, cx0 - s * 0.36, cy0 - s * 0.38, s * 0.45, s * 0.2, rr * 0.5); g.fill();
+      }
     }
   }
   g.restore();
