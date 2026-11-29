@@ -880,11 +880,23 @@ async function handleStageStatPost(request, env, cors) {
   return jsonRes({ ok: true, stat: cur }, 200, cors);
 }
 
+const APP_KANJI = 'kanji-flow';
+function getAppId(body) {
+  return body && body.app === APP_KANJI ? APP_KANJI : 'antflow';
+}
+
 const FEEDBACK_CATS = {
   maker: '🎨 つくる要望・不具合',
   idea: '💡 新機能アイデア',
   stage: '🎨 ステージ・曲の希望',
   bug: '🐛 不具合・重い報告',
+  other: '💌 感想・応援'
+};
+
+const KANJI_FEEDBACK_CATS = {
+  kanji: '📖 漢字・読み・例文の指摘',
+  bug: '🐛 不具合・表示崩れ',
+  idea: '💡 新機能・改善アイデア',
   other: '💌 感想・応援'
 };
 
@@ -897,8 +909,10 @@ async function handleFeedback(request, env, cors) {
     return jsonRes({ ok: false, error: '連続送信制限：少し待ってから送ってね' }, 429, cors);
   }
 
-  const catKey = Object.prototype.hasOwnProperty.call(FEEDBACK_CATS, body.category) ? body.category : 'idea';
-  const catLabel = FEEDBACK_CATS[catKey];
+  const isKanji = getAppId(body) === APP_KANJI;
+  const catMap = isKanji ? KANJI_FEEDBACK_CATS : FEEDBACK_CATS;
+  const catKey = Object.prototype.hasOwnProperty.call(catMap, body.category) ? body.category : 'idea';
+  const catLabel = catMap[catKey];
 
   const symptoms = Array.isArray(body.symptoms)
     ? body.symptoms.map(s => cleanMdLine(s, 36)).filter(Boolean).slice(0, 6)
@@ -910,7 +924,7 @@ async function handleFeedback(request, env, cors) {
   }
 
   const message = cleanMdBlock(body.message, 500);
-  const canSkipMsg = (catKey === 'bug' || catKey === 'maker') && symptoms.length > 0;
+  const canSkipMsg = (catKey === 'bug' || catKey === 'maker' || catKey === 'kanji') && symptoms.length > 0;
   if (!canSkipMsg && message.length < 2) {
     return jsonRes({ ok: false, error: '内容を入力してね（2文字以上）' }, 400, cors);
   }
@@ -919,13 +933,13 @@ async function handleFeedback(request, env, cors) {
   }
 
   let nick = cleanMdLine(body.nick, 16);
-  if (!nick || nick === '名無しのありんこ' || nick === '名無し') {
+  if (!nick || nick === '名無しのありんこ' || nick === '名無し' || nick === '名無しの漢字マスター') {
     nick = await makeAnonName(env, ip, body.clientId);
   } else if (hasNgWord(nick) || isReservedAuthor(nick)) {
     return jsonRes({ ok: false, error: 'ニックネームに使えない言葉やURLが入っています' }, 400, cors);
   }
 
-  const fbKey = 'fb:ip:' + ip;
+  const fbKey = (isKanji ? 'kf-fb:ip:' : 'fb:ip:') + ip;
   if (await rlHas(env, fbKey)) {
     return jsonRes({ ok: false, error: '連続送信制限：少し待ってから送ってね（60秒）' }, 429, cors);
   }
@@ -958,6 +972,7 @@ async function handleFeedback(request, env, cors) {
       if (s) rows.push(`- ${k}: ${s}`);
     };
     addRow('報告元の画面', d.origin, 140);
+    addRow('表示中の問題・選択肢', d.question, 260);
     addRow('OS / ブラウザ', d.env, 140);
     addRow('機種ヒント', d.model, 60);
     addRow('画面・表示モード', d.display, 100);
@@ -972,7 +987,7 @@ async function handleFeedback(request, env, cors) {
     rows.push(`- JSエラー記録: ${errs.length ? errs.length + '件' : 'なし'}`);
     if (rows.length) {
       diagSection =
-        '\n<details>\n<summary>🔍 自動収集した診断情報（環境・盤面・FPS・エラー履歴）</summary>\n\n' +
+        '\n<details>\n<summary>🔍 自動収集した診断情報（環境・状態・エラー履歴）</summary>\n\n' +
         rows.join('\n') + '\n' +
         (errs.length ? '\n```text\n' + errs.join('\n') + '\n```\n' : '') +
         '\n</details>\n';
@@ -982,8 +997,10 @@ async function handleFeedback(request, env, cors) {
   const firstLine = message ? message.split('\n')[0].trim().slice(0, 32) : '';
   const symTag = symptoms.length ? symptoms[0].replace(/^[^\s]+\s*/, '').slice(0, 16) : catLabel.replace(/^[^\s]+\s*/, '');
   const titleBody = firstLine ? `${firstLine}${message.length > 32 ? '…' : ''}` : (scene ? scene.replace(/^[^\s]+\s*/, '') : '状況報告');
-  const titlePrefix = catKey === 'bug' ? '不具合' : catKey === 'maker' ? 'つくる' : '要望';
-  const title = `[${titlePrefix}][${symTag}] ${titleBody}`;
+  const titlePrefix = catKey === 'bug' ? '不具合' : catKey === 'maker' ? 'つくる' : catKey === 'kanji' ? '漢字データ' : '要望';
+  const title = isKanji
+    ? `[カンジフロー][${titlePrefix}][${symTag}] ${titleBody}`
+    : `[${titlePrefix}][${symTag}] ${titleBody}`;
 
   const fbToken = env.FEEDBACK_GITHUB_TOKEN;
   const rawFbRepo = String(env.FEEDBACK_REPO || '').trim();
@@ -997,7 +1014,7 @@ async function handleFeedback(request, env, cors) {
 
   const replyToken = makeFbToken();
   const issueBody =
-    '### 💌 ユーザーからの要望・不具合連絡\n' +
+    (isKanji ? '### 💌 カンジフロー ユーザーからの要望・不具合連絡\n' : '### 💌 ユーザーからの要望・不具合連絡\n') +
     `- カテゴリ: ${catLabel}\n` +
     (symptoms.length ? `- 項目・症状: ${symptoms.join(' / ')}\n` : '') +
     (scene ? `- 発生場所: ${scene}\n` : '') +
@@ -1013,9 +1030,15 @@ async function handleFeedback(request, env, cors) {
     (imageData ? `\n<!-- FEEDBACK_IMG:${imageData} -->\n` : '');
 
   const labels = ['feedback'];
-  const isMakerRelated = catKey === 'maker' || !!body.isMaker || /メーカー|みんなの絵|みんなのBGM/.test(scene);
-  if (isMakerRelated) labels.push('maker-feedback');
-  if (catKey === 'bug' || symptoms.some(s => s.includes('不具合'))) labels.push('bug');
+  if (isKanji) {
+    labels.push('kanji-flow');
+    if (catKey === 'kanji') labels.push('kanji-data');
+    if (catKey === 'bug' || symptoms.some(s => s.includes('不具合'))) labels.push('bug');
+  } else {
+    const isMakerRelated = catKey === 'maker' || !!body.isMaker || /メーカー|みんなの絵|みんなのBGM/.test(scene);
+    if (isMakerRelated) labels.push('maker-feedback');
+    if (catKey === 'bug' || symptoms.some(s => s.includes('不具合'))) labels.push('bug');
+  }
 
   await rlSet(env, fbKey, RATE_LIMIT_SEC);
   let ghRes;
@@ -1172,11 +1195,12 @@ async function handleFeedbackUserReply(request, env, cors) {
   if (!(await verifyFbToken(env, fbToken, fbRepo, number, token))) {
     return jsonRes({ ok: false, error: '受付情報の確認に失敗しました' }, 403, cors);
   }
-  const rlKey = 'fb:reply:ip:' + ip;
+  const isKanjiReply = getAppId(body) === APP_KANJI;
+  const rlKey = (isKanjiReply ? 'kf-fb:reply:ip:' : 'fb:reply:ip:') + ip;
   if (await rlHas(env, rlKey)) {
     return jsonRes({ ok: false, error: '連続送信制限：少し待ってから送ってね（30秒）' }, 429, cors);
   }
-  const message = cleanComment(body.message, 500);
+  const message = cleanMdBlock(body.message, 500);
   if (message.length < 2) {
     return jsonRes({ ok: false, error: '内容を2文字以上で書いてね' }, 400, cors);
   }
@@ -1246,6 +1270,17 @@ const TRANSFER_ALLOW_KEYS = new Set([
   'antflow-anon-name-v1',
   'antflow-seen-ver'
 ]);
+const KANJI_TRANSFER_ALLOW_KEYS = new Set([
+  'kanji_flow_v1',
+  'kanji-flow-fb-tokens-v1',
+  'kanji-flow-fb-sent-v1',
+  'kanji-flow-fb-nick-v1',
+  'kanji-flow-fb-replies-read-v1',
+  'kanji-flow-seen-ver'
+]);
+function getTransferAllowKeys(appId) {
+  return appId === APP_KANJI ? KANJI_TRANSFER_ALLOW_KEYS : TRANSFER_ALLOW_KEYS;
+}
 const TRANSFER_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function genTransferCode() {
@@ -1269,7 +1304,11 @@ async function handleTransferCreate(request, env, cors) {
   if (checkBurstLimit(ip)) {
     return jsonRes({ ok: false, error: 'アクセスが集中しています。少し待ってね' }, 429, cors);
   }
-  const cdKey = 'tr-create:' + ip;
+  const appId = getAppId(body);
+  const isKanji = appId === APP_KANJI;
+  const allowKeys = getTransferAllowKeys(appId);
+  const codePrefix = isKanji ? 'kf-tr-code:' : 'tr-code:';
+  const cdKey = (isKanji ? 'kf-tr-create:' : 'tr-create:') + ip;
   if (await rlHas(env, cdKey)) {
     return jsonRes({ ok: false, error: '引継ぎコードの発行は1日に1回までです（不正配布防止）' }, 429, cors);
   }
@@ -1280,7 +1319,7 @@ async function handleTransferCreate(request, env, cors) {
   let totalBytes = 0;
   let keyCount = 0;
   for (const [k, v] of Object.entries(body.data)) {
-    if (!TRANSFER_ALLOW_KEYS.has(k) || typeof v !== 'string') continue;
+    if (!allowKeys.has(k) || typeof v !== 'string') continue;
     totalBytes += v.length;
     if (totalBytes > 110000) {
       return jsonRes({ ok: false, error: 'セーブデータが大きすぎます' }, 413, cors);
@@ -1295,7 +1334,7 @@ async function handleTransferCreate(request, env, cors) {
   let code = '';
   for (let i = 0; i < 5; i++) {
     const cand = genTransferCode();
-    const exists = await env.RATE_LIMIT_KV.get('tr-code:' + cand);
+    const exists = await env.RATE_LIMIT_KV.get(codePrefix + cand);
     if (exists === null) { code = cand; break; }
   }
   if (!code) {
@@ -1305,7 +1344,7 @@ async function handleTransferCreate(request, env, cors) {
   await rlSet(env, cdKey, 86400);
   try {
     await env.RATE_LIMIT_KV.put(
-      'tr-code:' + code,
+      codePrefix + code,
       JSON.stringify({ d: cleanData, createdAt: Date.now() }),
       { expirationTtl: 86400 }
     );
@@ -1328,7 +1367,8 @@ async function handleTransferClaim(request, env, cors) {
   if (checkBurstLimit(ip)) {
     return jsonRes({ ok: false, error: 'アクセスが集中しています。少し待ってね' }, 429, cors);
   }
-  const lockKey = 'tr-lock:' + ip;
+  const isKanji = getAppId(body) === APP_KANJI;
+  const lockKey = (isKanji ? 'kf-tr-lock:' : 'tr-lock:') + ip;
   if (await rlHas(env, lockKey)) {
     return jsonRes({ ok: false, error: '失敗が続いたため一時制限中です。10分後に試してね' }, 429, cors);
   }
@@ -1338,10 +1378,10 @@ async function handleTransferClaim(request, env, cors) {
     return jsonRes({ ok: false, error: '引継ぎコードの形式が正しくありません（8文字）' }, 400, cors);
   }
 
-  const kvKey = 'tr-code:' + code;
+  const kvKey = (isKanji ? 'kf-tr-code:' : 'tr-code:') + code;
   const stored = await env.RATE_LIMIT_KV.get(kvKey, 'json');
   if (!stored || !stored.d || typeof stored.d !== 'object') {
-    const failKey = 'tr-fail:' + ip;
+    const failKey = (isKanji ? 'kf-tr-fail:' : 'tr-fail:') + ip;
     const fails = (Number(await env.RATE_LIMIT_KV.get(failKey)) || 0) + 1;
     if (fails >= 5) {
       await rlSet(env, lockKey, 600);
@@ -1383,10 +1423,13 @@ async function handleCloudSync(request, env, cors) {
   if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) {
     return jsonRes({ ok: false, error: '保存データが正しくありません' }, 400, cors);
   }
+  const appId = getAppId(body);
+  const isKanji = appId === APP_KANJI;
+  const allowKeys = getTransferAllowKeys(appId);
   const cleanData = Object.create(null);
   let totalBytes = 0, keyCount = 0;
   for (const [k, v] of Object.entries(body.data)) {
-    if (!TRANSFER_ALLOW_KEYS.has(k) || typeof v !== 'string') continue;
+    if (!allowKeys.has(k) || typeof v !== 'string') continue;
     totalBytes += v.length;
     if (totalBytes > 110000) return jsonRes({ ok: false, error: 'データが大きすぎます' }, 413, cors);
     cleanData[k] = v;
@@ -1394,23 +1437,33 @@ async function handleCloudSync(request, env, cors) {
   }
   if (!keyCount) return jsonRes({ ok: false, error: '保存するデータがありません' }, 400, cors);
 
-  const kvKey = 'cloud-save:' + uid;
-  const tokHash = await cloudTokenHash(uid, token, env);
+  const kvKey = (isKanji ? 'kf-cloud-save:' : 'cloud-save:') + uid;
+  const tokHash = await cloudTokenHash(isKanji ? 'kf:' + uid : uid, token, env);
   const existing = await env.RATE_LIMIT_KV.get(kvKey, 'json');
   if (existing && existing.th && existing.th !== tokHash) {
     return jsonRes({ ok: false, error: '認証に失敗しました' }, 403, cors);
   }
   const metaIn = (body.meta && typeof body.meta === 'object') ? body.meta : {};
-  const meta = {
-    cleared: Math.max(0, Math.floor(Number(metaIn.cleared) || 0)),
-    qlv: Math.max(1, Math.floor(Number(metaIn.qlv) || 1)),
-    coins: Math.max(0, Math.floor(Number(metaIn.coins) || 0)),
-    receipts: Math.max(0, Math.floor(Number(metaIn.receipts) || 0))
-  };
+  const meta = isKanji
+    ? {
+        mastered: Math.max(0, Math.floor(Number(metaIn.mastered) || 0)),
+        answered: Math.max(0, Math.floor(Number(metaIn.answered) || 0)),
+        bestCombo: Math.max(0, Math.floor(Number(metaIn.bestCombo) || 0)),
+        streak: Math.max(0, Math.floor(Number(metaIn.streak) || 0))
+      }
+    : {
+        cleared: Math.max(0, Math.floor(Number(metaIn.cleared) || 0)),
+        qlv: Math.max(1, Math.floor(Number(metaIn.qlv) || 1)),
+        coins: Math.max(0, Math.floor(Number(metaIn.coins) || 0)),
+        receipts: Math.max(0, Math.floor(Number(metaIn.receipts) || 0))
+      };
   // 誤って初期セーブで進んだクラウドデータを上書きしないよう保護（force=true で上書き許可）
   if (existing && existing.meta && !body.force) {
     const em = existing.meta;
-    const cloudAhead = (em.cleared > meta.cleared && meta.cleared === 0) || (em.receipts > meta.receipts);
+    const cloudAhead = isKanji
+      ? ((Number(em.mastered) || 0) > meta.mastered && meta.mastered === 0) ||
+        ((Number(em.answered) || 0) > meta.answered)
+      : (em.cleared > meta.cleared && meta.cleared === 0) || (em.receipts > meta.receipts);
     if (cloudAhead) {
       return jsonRes({ ok: true, conflict: true, cloudMeta: em, updatedAt: existing.updatedAt || 0 }, 200, cors);
     }
@@ -1444,12 +1497,13 @@ async function handleCloudRestore(request, env, cors) {
   if (!/^[A-Za-z0-9_-]{12,32}$/.test(uid) || token.length < 24 || token.length > 96) {
     return jsonRes({ ok: false, error: 'クラウドIDまたは鍵の形式が正しくありません' }, 400, cors);
   }
-  const kvKey = 'cloud-save:' + uid;
+  const isKanji = getAppId(body) === APP_KANJI;
+  const kvKey = (isKanji ? 'kf-cloud-save:' : 'cloud-save:') + uid;
   const existing = await env.RATE_LIMIT_KV.get(kvKey, 'json');
   if (!existing || !existing.d || typeof existing.d !== 'object') {
     return jsonRes({ ok: true, found: false }, 200, cors);
   }
-  const tokHash = await cloudTokenHash(uid, token, env);
+  const tokHash = await cloudTokenHash(isKanji ? 'kf:' + uid : uid, token, env);
   if (!existing.th || existing.th !== tokHash) {
     return jsonRes({ ok: false, error: '認証に失敗しました（キーを確認してください）' }, 403, cors);
   }
