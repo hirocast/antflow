@@ -774,14 +774,14 @@ function updateAnts(dt, rdt) {
       if (a.state === 'out') { a.state = 'pick'; a.t = 0; pickCube(a); }
       else {
         a.state = 'enter'; a.t = 0; G.nestBounce = 1; Sound.thump();
-        // フィーバー：どの盤面でも一定個数（FEVER_CANDIES=200）を巣に入れたら突入（育成・スキン特典で加速、クリア直前の戻り分は次面持ち越し用に蓄積）
+        // フィーバー：どの盤面でも一定個数（FEVER_CANDIES）を巣に入れたら突入（育成・スキン特典で加速、クリア直前の戻り分は次面持ち越し用に蓄積）
         if (G.run && G.fever.t <= 0) {
           const step = (1 / FEVER_CANDIES) * ((G.perk && G.perk.fever) || 1);
           if (!G.pendingWin) {
             G.fever.g += step;
             if (G.fever.g >= 1) startFever();
           } else {
-            G.fever.g = Math.min(0.95, G.fever.g + step);
+            G.fever.g = Math.min(0.85, G.fever.g + step);
           }
         }
         if (Math.random() < 0.28) G.parts.push({ x: nestX, y: nestY - nestR * 0.4, vx: (Math.random() - 0.5) * 60, vy: -90, life: 0, max: 0.5, col: '#ffd45e', s: antPx * 0.3, star: true });

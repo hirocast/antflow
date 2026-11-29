@@ -278,6 +278,15 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 @keyframes rin{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 .restot{border-top:2px solid #ffe3a0;margin-top:2px;padding-top:2px;font-size:22px;font-weight:900;color:#d08a00;line-height:1.2}
 .restot small{display:block;font-size:11px;color:var(--ink)}
+.resqueen{background:linear-gradient(180deg,#fff9fb,#fff2f7);border:2px solid #ffc2d8;border-radius:14px;padding:7px 10px;margin:5px 0;text-align:left;cursor:pointer;transition:transform .08s}
+.resqueen:active{transform:scale(.98)}
+.resqueen-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:900;color:#c03060}
+.resqueen-up{display:inline-block;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#ffd23f,#ff9a3c);color:#fff;font-size:10px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.2);animation:bump .7s ease infinite alternate}
+.resqueen-bar{height:8px;border-radius:5px;background:#ffe0ec;overflow:hidden;margin:4px 0 3px}
+.resqueen-bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#ff8fb3,#ffb300);transition:width .55s cubic-bezier(.22,1,.36,1)}
+.resqueen-sub{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:800;color:var(--ink)}
+.resqueen-gain{margin-top:4px;padding:3px 7px;border-radius:9px;background:#fff4d4;border:1.5px solid #ffd23f;font-size:10.5px;font-weight:900;color:#8a5200}
+.resqueen-say{margin-top:4px;font-size:10.5px;font-weight:800;color:#a0507a}
 #ov-clear .chip,#ov-clear .teaser{margin:4px 0;padding:5px 10px}
 #ov-clear .chip{cursor:pointer;transition:transform .08s}
 #ov-clear .chip:active{transform:scale(.98)}
@@ -637,7 +646,8 @@ function handleTalkLikeClick(e) {
     ct.appendChild($('#clearTitle')); ct.appendChild($('#clearLv'));
   }
   $('#clearName').insertAdjacentHTML('afterend', '<p class="csay" id="clearSay"></p>');
-  $('#clearStars').insertAdjacentHTML('afterend', '<p class="ctime" id="clearTime"></p><div class="res" id="resList"></div><div class="restot">🪙 +<b id="resTotal">0</b><small id="resFood"></small></div><div class="restalk" id="resTalkBox"></div><div class="resvote" id="resCustomVote"></div>');
+  $('#clearStars').insertAdjacentHTML('afterend', '<p class="ctime" id="clearTime"></p><div class="res" id="resList"></div><div class="restot">🪙 +<b id="resTotal">0</b><small id="resFood"></small></div><div class="resqueen" id="resQueenBox"></div><div class="restalk" id="resTalkBox"></div><div class="resvote" id="resCustomVote"></div>');
+  $('#resQueenBox').addEventListener('click', () => { Sound.tap(); openColony('clear'); });
   const clearTeaser = $('#ov-clear .teaser');
   if (clearTeaser && $('#clearTime')) $('#clearTime').insertAdjacentElement('afterend', clearTeaser);
   $('#resCustomVote').addEventListener('click', async e => {
@@ -800,7 +810,7 @@ function metaInit(force) {
   save.qexp = Math.max(0, Math.floor(save.qexp) || 0);
   while (save.qlv < Q_MAX && save.qexp >= qNeed(save.qlv)) { save.qexp -= qNeed(save.qlv); save.qlv++; }
   if (save.qlv >= Q_MAX) save.qexp = 0;
-  save.feverG = clamp(Number(save.feverG) || 0, 0, 0.99);
+  save.feverG = clamp(Number(save.feverG) || 0, 0, 0.85);
   save.coins = Math.max(0, Math.floor(save.coins) || 0);
   save.food = Math.max(0, Math.floor(save.food) || 0);
   save.tickets = Math.max(0, Math.floor(save.tickets) || 0);
@@ -1257,9 +1267,9 @@ function applyLevel(id, L) {
   G.run = { started: false, done: false, time: 0, candies: 0, food: 0, maxCombo: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0, freeU: G.perk.freeUndo, freeH: G.perk.freeHint, newTalks: [], bingoSnap: bingoSnapshot() };
   G.par = parTimes(L); G.waitIds = new Set(); G.timerShown = -9;
   endFever();
-  const carryFever = (!L.custom && !G.firstSim) ? clamp(save.feverG || 0, 0, 0.99) : 0;
-  const streakCharge = (!G.firstSim && (G.streak || 0) >= 1) ? Math.min(0.45, (G.streak || 0) * 0.15) : 0;
-  G.fever.g = Math.min(0.95, carryFever + streakCharge);
+  const carryFever = (!L.custom && !G.firstSim) ? clamp(save.feverG || 0, 0, 0.85) : 0;
+  const streakCharge = (!G.firstSim && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
+  G.fever.g = Math.min(0.85, carryFever + streakCharge);
   G.skill = null;
   G.gold = pickGold(L);
   if (posOf(id) !== 1) G.firstSim = false;
@@ -1657,7 +1667,7 @@ function showClear() {
   const R = G.run || { time: 0, candies: 0, food: 0, maxCombo: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0 };
   G.clearShown = true; G.nextBusy = false; G.scanId = 0; refreshPrices();
   endFever();
-  if (!isCustom && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.99);
+  if (!isCustom && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
   G.streak = (G.streak || 0) + 1;
   const t = Math.max(0.1, Math.round(R.time * 10) / 10), par = G.par || parTimes(G.level), st = timeStars(t, par);
   const prev = !isCustom && save.best[id], firstS3 = !isCustom && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
@@ -1684,9 +1694,29 @@ function showClear() {
   if (firstS3) lines.push(['はじめての★★★', 40]);
   const sub = lines.reduce((a, l) => a + l[1], 0), extra = Math.round(sub * (P.coin - 1)) + P.bonus;
   if (extra > 0) lines.push(['女王さま・きせかえボーナス', extra]);
+  const qBeforeLv = save.qlv, qBeforeExp = save.qexp, qBeforeNeed = qNeed(qBeforeLv);
   const food = Math.round(R.food * P.food);
   save.food += food;
+  let fedFood = 0;
+  const qGains = [];
+  if (save.qlv < Q_MAX && save.food > 0) {
+    fedFood = save.food;
+    save.qexp += fedFood;
+    save.food = 0;
+    while (save.qlv < Q_MAX && save.qexp >= qNeed(save.qlv)) { save.qexp -= qNeed(save.qlv); save.qlv++; }
+    if (save.qlv >= Q_MAX) {
+      save.food = save.qexp;
+      save.qexp = 0;
+      fedFood = Math.max(0, fedFood - save.food);
+    }
+    if (save.qlv > qBeforeLv) {
+      ROOMS.forEach(r => { if (r[0] > qBeforeLv && r[0] <= save.qlv) qGains.push(r[1] + r[2]); });
+      Q_PERKS.forEach(p => { if (p[0] > qBeforeLv && p[0] <= save.qlv) qGains.push(p[1]); });
+      G.perk = perks(); G.spdMul = G.perk.speed;
+    }
+  }
   misAdd('clear', 1, lines);
+  if (fedFood > 0) misAdd('feed', 1, lines);
   if (st === 3) misAdd('star3', 1, lines);
   misAdd('candy', R.candies, lines);
   misAdd('combo', R.maxCombo, lines);
@@ -1800,7 +1830,32 @@ function showClear() {
   }
   $('#clearTime').textContent = '⏱ ' + t + '秒（★★★ ' + par[0] + '秒・★★ ' + par[1] + '秒）' + (newBest ? '　🏅自己ベスト！' : '');
   $('#resList').innerHTML = shown.map((l, i) => '<div style="animation-delay:' + (0.28 + i * 0.06).toFixed(2) + 's"><span>' + l[0] + '</span><b>🪙+' + l[1] + '</b></div>').join('');
-  $('#resFood').textContent = '🍬 エサ +' + food + '（しょくりょうこ ' + save.food + '）';
+  $('#resFood').textContent = fedFood > 0
+    ? '🍬 エサ +' + food + ' → 女王さまにお届け！（+' + fedFood + '）'
+    : '🍬 エサ +' + food + (save.qlv >= Q_MAX ? '（さいだいLv到達！）' : '');
+  const qb = $('#resQueenBox');
+  if (qb) {
+    const qMax = save.qlv >= Q_MAX, qAfterNeed = qNeed(save.qlv);
+    const beforePct = qBeforeLv >= Q_MAX ? 100 : clamp(100 * qBeforeExp / Math.max(1, qBeforeNeed), 0, 100);
+    const afterPct = qMax ? 100 : clamp(100 * save.qexp / Math.max(1, qAfterNeed), 0, 100);
+    const leveled = save.qlv > qBeforeLv;
+    const toNext = qMax ? 0 : Math.max(0, qAfterNeed - save.qexp);
+    const qEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    qb.innerHTML =
+      '<div class="resqueen-top">' +
+        '<span>👑 ' + (leveled ? 'Lv.' + qBeforeLv + ' → <b>Lv.' + save.qlv + '</b>' : '女王さま Lv.' + save.qlv) + ' · ' + qEsc(qTitle(save.qlv)) + '</span>' +
+        (leveled ? '<em class="resqueen-up">🎉 Lv UP!</em>' : '<span>おへや ›</span>') +
+      '</div>' +
+      '<div class="resqueen-bar"><i id="resQBar" style="width:' + (leveled ? 0 : beforePct).toFixed(1) + '%"></i></div>' +
+      '<div class="resqueen-sub"><span>' + (qMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + toNext + 'こ') + '</span><span>' + (qMax ? 'MAX' : save.qexp + ' / ' + qAfterNeed) + '</span></div>' +
+      (qGains.length ? '<div class="resqueen-gain">✨ 新解放：' + qEsc(qGains.join('・')) + '</div>' : '') +
+      (leveled ? '<div class="resqueen-say">👑「' + qEsc(talkLine('queen')) + '」</div>' : '');
+    setTimeout(() => {
+      if (tok !== G.clearTok) return;
+      const bar = $('#resQBar');
+      if (bar) bar.style.width = afterPct.toFixed(1) + '%';
+    }, 360);
+  }
   updateClearQueenBtn();
   const rt = $('#resTotal');
   rt.textContent = '0';
@@ -1827,7 +1882,7 @@ function showClear() {
     if (first) { $('#albumNew').classList.add('on'); Sound.albumIn(); }
   }, 850);
   const nc = $('#nextCv'), bn = $('#bNext');
-  const nxtCarry = Math.round((save.feverG || 0) * 100), nxtStreak = Math.min(45, G.streak * 15), nxtFev = Math.min(95, nxtCarry + nxtStreak);
+  const nxtCarry = Math.round((save.feverG || 0) * 100), nxtStreak = Math.min(25, G.streak * 5), nxtFev = Math.min(85, nxtCarry + nxtStreak);
   if (isCustom) {
     nc.style.display = 'none';
     $('#nextLabel').textContent = 'オリジナルステージ';
@@ -2032,8 +2087,8 @@ function updateClearQueenBtn() {
   btn.classList.toggle('pulse', qs.canUnlock);
   if (qs.canUnlock) btn.textContent = '👑 ごはんをあげると新要素解放！（🍬' + save.food + '）';
   else if (qs.canLvUp) btn.textContent = '👑 ごはんをあげるとLvアップ！（🍬' + save.food + '）';
-  else if (!qs.max && qs.nextUnlock) btn.textContent = '👑 女王さまにエサ（🍬' + save.food + '｜次の解放まであと' + qs.toUnlock + '）';
-  else btn.textContent = '👑 女王さまにエサをあげる（🍬' + save.food + '）';
+  else if (!qs.max && qs.nextUnlock) btn.textContent = '👑 女王さまのおへやを見る（次の解放まであと' + qs.toUnlock + '）';
+  else btn.textContent = '👑 女王さまのおへやを見る';
 }
 function pickNextGoal() {
   misCheck();
@@ -2271,7 +2326,7 @@ function drawColony(cv, t) {
   const unlockedRooms = ROOMS.filter(r => save.qlv >= r[0]);
   g.font = (unlockedRooms.length > 8 ? '15px' : '18px') + ' sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   unlockedRooms.forEach((r, i) => { if (spots[i]) g.fillText(r[1], spots[i][0], spots[i][1]); });
-  const n = Math.min(16, 2 + Math.floor(save.qlv / 8));
+  const n = Math.min(16, 2 + Math.floor(save.qlv / 24));
   for (let k = 0; k < n; k++) {
     const sp = 26 + (k % 3) * 8, dir = k % 2 ? 1 : -1, span = Wc + 40;
     let x = ((t * sp + k * 53) % span) - 20;
@@ -2282,7 +2337,7 @@ function drawColony(cv, t) {
     g.restore();
   }
   const lvClamped = Math.min(save.qlv, Q_MAX);
-  const u = 20 + Math.min(lvClamped, 50) * 0.25 + Math.max(0, lvClamped - 50) * 0.04, b = G.qBounce || 0, bob = -Math.abs(Math.sin(t * 2.2)) * 3;
+  const u = 20 + Math.min(lvClamped, 100) * 0.125 + Math.max(0, lvClamped - 100) * 0.011, b = G.qBounce || 0, bob = -Math.abs(Math.sin(t * 2.2)) * 3;
   g.save(); g.translate(150, 132 + bob); g.scale(1 + 0.15 * b, 1 - 0.1 * b);
   drawAntShape(g, u, 10, 0, Math.floor(t * 3) & 3, 'crown');
   g.restore();
