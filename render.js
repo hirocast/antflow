@@ -2620,14 +2620,23 @@ const Fx = {
   setVis(on) { if (this.vis !== on) { this.vis = on; fxCv.style.visibility = on ? 'visible' : 'hidden'; } },
   resize() { this.w = innerWidth; this.h = innerHeight; fxCv.width = Math.round(this.w * dpr); fxCv.height = Math.round(this.h * dpr); this.had = false; if (!this.p.length) { this.vis = true; this.setVis(false); } },
   add(o) { if (this.p.length < (innerWidth <= 640 ? 220 : 700)) { this.p.push(o); this.setVis(true); } },
-  burst(x, y, n, sp, kinds) {
+  burst(x, y, n, sp, kinds, cols) {
+    const pal = cols && cols.length ? cols : POP;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.8);
-      this.add({ k: kinds[i % kinds.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.25, g: 520, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, s: 5 + Math.random() * 7, c: pick(POP), l: 0, m: 1 + Math.random() * 0.8 });
+      this.add({ k: kinds[i % kinds.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.25, g: 520, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, s: 5 + Math.random() * 7, c: pick(pal), l: 0, m: 1 + Math.random() * 0.8 });
     }
   },
-  rain(n) {
-    for (let i = 0; i < n; i++) this.add({ k: 'conf', x: Math.random() * this.w, y: -20 - Math.random() * this.h * 0.6, vx: (Math.random() - 0.5) * 60, vy: 80 + Math.random() * 120, g: 40, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 6 + Math.random() * 6, c: pick(POP), l: 0, m: 4 });
+  cannon(x, y, ang, spread, n, sp, kinds, cols) {
+    const pal = cols && cols.length ? cols : POP;
+    for (let i = 0; i < n; i++) {
+      const a = ang + (Math.random() - 0.5) * spread, v = sp * (0.55 + Math.random() * 0.65);
+      this.add({ k: kinds[i % kinds.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 460, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: 5.5 + Math.random() * 6.5, c: pick(pal), l: 0, m: 1.2 + Math.random() * 0.9 });
+    }
+  },
+  rain(n, cols) {
+    const pal = cols && cols.length ? cols : POP;
+    for (let i = 0; i < n; i++) this.add({ k: 'conf', x: Math.random() * this.w, y: -20 - Math.random() * this.h * 0.6, vx: (Math.random() - 0.5) * 60, vy: 80 + Math.random() * 120, g: 40, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 6 + Math.random() * 6, c: pick(pal), l: 0, m: 4 });
   },
   update(dt) {
     for (let i = this.p.length - 1; i >= 0; i--) {

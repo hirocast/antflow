@@ -90,9 +90,38 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 @keyframes afLoadBounce{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-9px) scale(1.03)}}
 .af-jam-ant{display:block;width:104px;height:auto;margin:0 auto 4px;filter:drop-shadow(0 6px 8px rgba(90,61,92,.22));animation:afJamWobble 1.6s ease-in-out infinite}
 @keyframes afJamWobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-.af-clear-head{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:2px}
-.af-clear-ant{width:68px;height:auto;flex:0 0 auto;filter:drop-shadow(0 5px 7px rgba(90,61,92,.22));animation:afHeroFloat 2.4s ease-in-out infinite}
-.af-clear-titles{text-align:left;min-width:0}
+.af-clear-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2px}
+.af-clear-stage{position:relative;flex:0 0 auto;width:92px;height:92px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.af-clear-stage.wide{width:104px}
+.af-clear-aura{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,var(--sc-aura,rgba(255,207,74,.38)) 0%,rgba(255,255,255,0) 72%);animation:afClearAura 2.2s ease-in-out infinite alternate;pointer-events:none}
+.af-clear-deco{position:absolute;inset:-4px;pointer-events:none}
+.af-clear-deco span{position:absolute;font-size:13px;line-height:1;filter:drop-shadow(0 1px 2px rgba(90,61,92,.2));animation:afClearDeco 1.9s ease-in-out infinite alternate}
+.af-clear-deco span:nth-child(1){top:2px;left:0;animation-delay:0s}
+.af-clear-deco span:nth-child(2){top:0;right:-2px;font-size:12px;animation-delay:.55s}
+.af-clear-deco span:nth-child(3){bottom:4px;right:2px;font-size:11px;animation-delay:1.1s}
+.af-clear-ant{position:relative;z-index:2;max-width:94px;max-height:94px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(90,61,92,.24));transform-origin:50% 82%}
+.af-clear-stage.wide .af-clear-ant{max-width:106px;max-height:96px}
+.af-clear-stage.sc-jump .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearJump 1.55s .45s ease-in-out infinite}
+.af-clear-stage.sc-cracker .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearCracker 1.75s .45s ease-in-out infinite}
+.af-clear-stage.sc-candy .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.4,.45,1) both,afClearCandy 2.2s .45s ease-in-out infinite}
+.af-clear-stage.sc-dance .af-clear-ant{animation:afClearIn .45s cubic-bezier(.22,1.5,.45,1) both,afClearDance 1.35s .45s ease-in-out infinite}
+.af-clear-stage.sc-trophy .af-clear-ant{animation:afClearIn .48s cubic-bezier(.22,1.55,.45,1) both,afClearTrophy 2s .48s ease-in-out infinite}
+.af-clear-stage.sc-queen .af-clear-ant{animation:afClearIn .48s cubic-bezier(.22,1.4,.45,1) both,afClearQueen 2.4s .48s ease-in-out infinite}
+.af-clear-stage.hop .af-clear-ant{animation:afClearTapHop .44s cubic-bezier(.25,1.65,.45,1)!important}
+@keyframes afClearIn{0%{opacity:0;transform:scale(.45) translateY(18px) rotate(-8deg)}65%{opacity:1;transform:scale(1.08,.94) translateY(-6px) rotate(3deg)}100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
+@keyframes afClearJump{0%,100%{transform:translateY(0) scale(1,1) rotate(-1.5deg)}32%{transform:translateY(-10px) scale(.96,1.05) rotate(2deg)}58%{transform:translateY(1px) scale(1.05,.94) rotate(-1deg)}}
+@keyframes afClearCracker{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}25%{transform:translateY(-7px) rotate(4deg) scale(1.05)}45%{transform:translateY(-2px) rotate(-5deg) scale(.98,1.03)}70%{transform:translateY(-5px) rotate(2.5deg) scale(1.03)}}
+@keyframes afClearCandy{0%,100%{transform:translateY(0) rotate(-2deg) scale(1,1)}50%{transform:translateY(-4px) rotate(2.5deg) scale(1.04,.97)}}
+@keyframes afClearDance{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.02,.97)}25%{transform:translateY(-8px) rotate(0deg) scale(.97,1.04)}50%{transform:translateY(0) rotate(4deg) scale(1.02,.97)}75%{transform:translateY(-8px) rotate(0deg) scale(.97,1.04)}}
+@keyframes afClearTrophy{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 6px 8px rgba(180,120,20,.32))}50%{transform:translateY(-7px) scale(1.04);filter:drop-shadow(0 8px 14px rgba(255,196,20,.55))}}
+@keyframes afClearQueen{0%,100%{transform:translateY(0) rotate(-1deg) scale(1)}50%{transform:translateY(-5px) rotate(1.2deg) scale(1.03)}}
+@keyframes afClearTapHop{0%{transform:scale(1,1) translateY(0)}28%{transform:scale(1.12,.88) translateY(3px)}62%{transform:scale(.93,1.09) translateY(-15px) rotate(4deg)}100%{transform:scale(1,1) translateY(0)}}
+@keyframes afClearAura{0%{transform:scale(.88);opacity:.65}100%{transform:scale(1.12);opacity:1}}
+@keyframes afClearDeco{0%{transform:translateY(2px) scale(.84) rotate(-10deg);opacity:.65}100%{transform:translateY(-5px) scale(1.15) rotate(12deg);opacity:1}}
+.af-clear-titles{text-align:left;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.af-clear-tag{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:2px 8px;border-radius:999px;background:var(--sc-tag-bg,#fff2f7);border:1.5px solid var(--sc-tag-bd,#ffc2d8);color:var(--sc-tag-fg,#b83868);font-size:10px;font-weight:900;line-height:1.25;white-space:nowrap}
+@media (max-width:375px){.af-clear-head{gap:7px}.af-clear-stage{width:82px;height:82px}.af-clear-stage.wide{width:92px}.af-clear-ant{max-width:84px;max-height:84px}.af-clear-stage.wide .af-clear-ant{max-width:94px;max-height:86px}}
+@media (prefers-reduced-motion:reduce){.af-clear-stage .af-clear-ant,.af-clear-aura,.af-clear-deco span{animation:none!important}}
 .af-gacha-img{display:block;width:118px;height:auto;margin:0 auto 2px;filter:drop-shadow(0 6px 10px rgba(217,119,6,.28));animation:afHeroFloat 2.8s ease-in-out infinite}
 .queen-stage{position:relative;width:100%;max-width:296px;aspect-ratio:1/0.76;margin:0 auto 6px;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 5px 0 #d9b07a,0 8px 18px rgba(90,61,92,.18);cursor:pointer;background:#f8e8c8}
 .queen-stage img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;transition:transform .2s}
@@ -299,7 +328,7 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .bg-det .abar{margin:4px 0 0;height:7px}
 #bBingoClaim{margin-top:4px;height:auto;min-height:48px;padding:8px 10px;font-size:15px;line-height:1.25;animation:bump .75s ease infinite alternate}
 #ov-clear .card{padding:12px 14px}
-#ov-clear .ctitle{font-size:28px;margin:0}
+#ov-clear .ctitle{font-size:clamp(22px,6.6vw,28px);margin:0;white-space:nowrap}
 #ov-clear .fine{font-size:11px;margin:0}
 #ov-clear p{margin:2px 0}
 #clearName{font-size:14px!important}
@@ -676,10 +705,30 @@ function handleTalkLikeClick(e) {
   const clearCard = $('#ov-clear .card');
   if (clearCard && $('#clearTitle') && $('#clearLv')) {
     const ch = document.createElement('div'); ch.className = 'af-clear-head';
-    ch.innerHTML = '<img class="af-clear-ant" src="assets/ant-clear.png?v=20261124b" alt="クリア！"><div class="af-clear-titles"></div>';
+    ch.innerHTML = '<div class="af-clear-stage sc-jump" id="clearStage" role="button" tabindex="0" aria-label="よろこぶアリさん"><div class="af-clear-aura"></div><div class="af-clear-deco" id="clearDeco"><span>⭐</span><span>✦</span><span>🍬</span></div><img class="af-clear-ant" id="clearAntImg" src="assets/ant-clear.png?v=20261128l" alt="クリア！"></div><div class="af-clear-titles"></div>';
     clearCard.insertBefore(ch, $('#clearTitle'));
     const ct = ch.querySelector('.af-clear-titles');
     ct.appendChild($('#clearTitle')); ct.appendChild($('#clearLv'));
+    ct.insertAdjacentHTML('beforeend', '<span class="af-clear-tag" id="clearSceneTag">🌟 ばんざいジャンプ！</span>');
+    const stg = $('#clearStage');
+    const cheerTap = () => {
+      if (!stg) return;
+      stg.classList.remove('hop'); void stg.offsetWidth; stg.classList.add('hop');
+      clearTimeout(stg._hopT);
+      stg._hopT = setTimeout(() => stg.classList.remove('hop'), 460);
+      const sc = G.curClearScene || CLEAR_SCENES[0];
+      if (sc && sc.id === 'cracker') Sound.boom();
+      else if (sc && sc.id === 'trophy') Sound.starPing(2);
+      else if (sc && sc.id === 'queen') Sound.albumIn();
+      else Sound.starPing(Math.floor(Math.random() * 5));
+      haptic(12);
+      const r = stg.getBoundingClientRect();
+      Fx.burst(r.left + r.width / 2, r.top + r.height * 0.45, 22, 240, ['star', 'dot', 'conf'], sc && sc.cols);
+    };
+    if (stg) {
+      stg.addEventListener('click', cheerTap);
+      stg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cheerTap(); } });
+    }
   }
   $('#clearName').insertAdjacentHTML('afterend', '<p class="csay" id="clearSay"></p>');
   $('#clearStars').insertAdjacentHTML('afterend', '<p class="ctime" id="clearTime"></p><div class="res" id="resList"></div><div class="restot">🪙 +<b id="resTotal">0</b><small id="resFood"></small></div><div class="resqueen" id="resQueenBox"></div><div class="restalk" id="resTalkBox"></div><div class="resvote" id="resCustomVote"></div>');
@@ -1776,6 +1825,127 @@ function updateBadge() {
   const b = $('#albumBadge'), n = save.newArts.length;
   b.textContent = n; b.classList.toggle('on', n > 0);
 }
+const CLEAR_SCENES = [
+  { id: 'jump', img: 'assets/ant-clear.png', tag: '🌟 ばんざいジャンプ！', deco: ['⭐', '✦', '🍬'], aura: 'rgba(255,196,92,.44)', tagBg: '#fff6e0', tagBd: '#ffd27a', tagFg: '#b46500', wide: false, cols: null },
+  { id: 'cracker', img: 'assets/ant-clear-cracker.png', tag: '🎉 パーティークラッカー！', deco: ['🎉', '✨', '🎊'], aura: 'rgba(255,130,175,.42)', tagBg: '#fff0f6', tagBd: '#ffadc9', tagFg: '#c2255c', wide: false, cols: ['#ff5c8a', '#ffd23f', '#5fcf9f', '#60b6ff', '#c084fc', '#ff9a3c'] },
+  { id: 'candy', img: 'assets/ant-clear-candy.png', tag: '🍬 キャンディ山盛り！', deco: ['🍬', '💖', '✨'], aura: 'rgba(255,168,210,.46)', tagBg: '#fff2fa', tagBd: '#ffb8e0', tagFg: '#b52e78', wide: false, cols: ['#ff85b3', '#ffd166', '#72efdd', '#9bf6ff', '#cdb4db', '#ffadad'] },
+  { id: 'dance', img: 'assets/ant-clear-dance.png', tag: '🎵 なかよしハイタッチ！', deco: ['🎵', '🎶', '⭐'], aura: 'rgba(114,225,186,.42)', tagBg: '#ecfdf5', tagBd: '#8ee6c2', tagFg: '#157f58', wide: true, cols: ['#5fcf9f', '#60b6ff', '#ffd23f', '#ff7aa6', '#b388ff'] },
+  { id: 'trophy', img: 'assets/ant-clear-trophy.png', tag: '🏆 きらめきトロフィー！', deco: ['🏆', '✨', '⭐'], aura: 'rgba(255,212,59,.52)', tagBg: '#fff9db', tagBd: '#ffcf4a', tagFg: '#9e6300', wide: false, cols: ['#ffd700', '#ffe66d', '#ffb703', '#fff3b0', '#ff9f1c'] },
+  { id: 'queen', img: 'assets/ant-clear-queen.png', tag: '👑 女王さまのお祝い！', deco: ['👑', '🌸', '✨'], aura: 'rgba(255,160,192,.50)', tagBg: '#fff0f5', tagBd: '#ff9ec0', tagFg: '#ad235a', wide: true, cols: ['#ff8fab', '#ffb3c6', '#ffd700', '#ffe5ec', '#ff5c8a', '#ffe66d'] }
+];
+let _clearScenesPreloaded = false;
+function preloadClearScenes() {
+  if (_clearScenesPreloaded) return;
+  _clearScenesPreloaded = true;
+  const v = window.AF_APP_VER || '20261128l';
+  CLEAR_SCENES.forEach(sc => { const im = new Image(); im.src = sc.img + '?v=' + v; });
+}
+function pickClearScene(ctx) {
+  const byId = id => CLEAR_SCENES.find(s => s.id === id) || CLEAR_SCENES[0];
+  if (ctx.leveled || ctx.queenStory) return byId('queen');
+  if (ctx.firstS3 && G.lastClearScene !== 'trophy') return byId('trophy');
+  const last = G.lastClearScene || '';
+  const weights = CLEAR_SCENES.map(sc => {
+    let w = sc.id === 'queen' ? 0.5 : (sc.id === 'trophy' ? 0.55 : (sc.id === 'jump' ? 1.15 : 1.0));
+    if (sc.id === 'trophy' && (ctx.stars === 3 || ctx.newBest)) w += 2.6;
+    if (sc.id === 'queen' && ctx.stars === 3) w += 0.7;
+    if (sc.id === 'cracker' && (ctx.streak >= 2 || ctx.first)) w += 2.4;
+    if (sc.id === 'candy' && (ctx.gold > 0 || ctx.food >= 70)) w += 2.4;
+    if (sc.id === 'dance' && (ctx.fevers > 0 || ctx.maxCombo >= 10)) w += 2.4;
+    if (sc.id === last) w = 0;
+    return { sc, w };
+  });
+  const sum = weights.reduce((a, x) => a + x.w, 0);
+  if (sum <= 0) return CLEAR_SCENES[0];
+  let r = Math.random() * sum;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i].w;
+    if (r <= 0) return weights[i].sc;
+  }
+  return weights[weights.length - 1].sc;
+}
+function applyClearScene(sc) {
+  G.curClearScene = sc;
+  G.lastClearScene = sc.id;
+  const stg = $('#clearStage'), img = $('#clearAntImg'), deco = $('#clearDeco'), tag = $('#clearSceneTag');
+  const v = window.AF_APP_VER || '20261128l';
+  if (img) { img.src = sc.img + '?v=' + v; img.alt = sc.tag; }
+  if (stg) {
+    stg.className = 'af-clear-stage sc-' + sc.id + (sc.wide ? ' wide' : '');
+    stg.style.setProperty('--sc-aura', sc.aura);
+    // Re-trigger entry animation cleanly each time
+    void stg.offsetWidth;
+  }
+  if (deco) deco.innerHTML = sc.deco.map(e => '<span>' + e + '</span>').join('');
+  if (tag) {
+    tag.textContent = sc.tag;
+    tag.style.setProperty('--sc-tag-bg', sc.tagBg);
+    tag.style.setProperty('--sc-tag-bd', sc.tagBd);
+    tag.style.setProperty('--sc-tag-fg', sc.tagFg);
+  }
+}
+function playClearSceneFx(sc, tok) {
+  const ok = () => tok === G.clearTok && G.overlay === 'clear';
+  const c = sc.cols;
+  if (sc.id === 'cracker') {
+    Fx.rain(115, c);
+    Fx.cannon(Fx.w * 0.08, Fx.h * 0.72, -Math.PI * 0.34, 0.55, 52, 620, ['conf', 'star', 'dot'], c);
+    Fx.cannon(Fx.w * 0.92, Fx.h * 0.72, -Math.PI * 0.66, 0.55, 52, 620, ['conf', 'star', 'dot'], c);
+    [0.32, 0.78, 1.28].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      if (i === 1) {
+        Fx.cannon(Fx.w * 0.1, Fx.h * 0.68, -Math.PI * 0.32, 0.5, 42, 580, ['conf', 'star'], c);
+        Fx.cannon(Fx.w * 0.9, Fx.h * 0.68, -Math.PI * 0.68, 0.5, 42, 580, ['conf', 'star'], c);
+      } else {
+        Fx.burst(Fx.w * (0.25 + Math.random() * 0.5), Fx.h * (0.16 + Math.random() * 0.24), 44, 390, ['conf', 'star', 'dot'], c);
+      }
+      Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'candy') {
+    Fx.rain(105, c);
+    [0.18, 0.52, 0.92, 1.36].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      Fx.burst(Fx.w * [0.28, 0.72, 0.5, 0.35][i], Fx.h * [0.24, 0.22, 0.18, 0.32][i], 42, 340, ['dot', 'star', 'conf'], c);
+      if (i === 2) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'dance') {
+    Fx.rain(115, c);
+    [0.18, 0.48, 0.78, 1.08, 1.38].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      const x = Fx.w * (i % 2 === 0 ? 0.24 : 0.76);
+      Fx.burst(i === 4 ? Fx.w * 0.5 : x, Fx.h * (0.18 + (i % 3) * 0.08), 38, 360, ['star', 'dot', 'conf'], c);
+      if (i === 2 || i === 4) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'trophy') {
+    Fx.rain(145, c);
+    [0.2, 0.58, 0.96, 1.38].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      if (i === 1) {
+        Fx.burst(Fx.w * 0.24, Fx.h * 0.22, 42, 400, ['star', 'dot'], c);
+        Fx.burst(Fx.w * 0.76, Fx.h * 0.22, 42, 400, ['star', 'dot'], c);
+      } else {
+        Fx.burst(Fx.w * (0.3 + Math.random() * 0.4), Fx.h * (0.14 + Math.random() * 0.2), 52, 420, ['star', 'conf', 'dot'], c);
+      }
+      if (i % 2) Sound.boom();
+    }, dd * 1000));
+  } else if (sc.id === 'queen') {
+    Fx.rain(150, c);
+    [0.22, 0.62, 1.02, 1.46].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      const xs = [0.5, 0.24, 0.76, 0.5];
+      Fx.burst(Fx.w * xs[i], Fx.h * (i % 3 === 0 ? 0.18 : 0.26), i === 0 ? 58 : 44, 400, ['star', 'conf', 'dot'], c);
+      if (i % 2) Sound.boom();
+    }, dd * 1000));
+  } else {
+    Fx.rain(130);
+    [0.25, 0.65, 1.05, 1.5].forEach((dd, i) => setTimeout(() => {
+      if (!ok()) return;
+      Fx.burst(Fx.w * (0.2 + Math.random() * 0.6), Fx.h * (0.15 + Math.random() * 0.3), 45, 380, ['star', 'dot', 'conf']);
+      if (i % 2) Sound.boom();
+    }, dd * 1000));
+  }
+}
+setTimeout(preloadClearScenes, 2200);
 function showClear() {
   const isCustom = !!(G.level && G.level.custom);
   const id = G.levelId, pos = isCustom ? 1 : posOf(id), first = !isCustom && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
@@ -2033,13 +2203,14 @@ function showClear() {
   const cst = $('#clearShopTip');
   if (cst) cst.style.display = (!isCustom && pos >= 66 && st < 3) ? '' : 'none';
   if (typeof renderNextGoal === 'function') renderNextGoal('#clearNextGoal', 'clear');
+  const clearSc = pickClearScene({
+    stars: st, first, firstS3, newBest, streak: G.streak || 1,
+    gold: R.gold || 0, food, fevers: R.fevers || 0, maxCombo: R.maxCombo || 0,
+    leveled: save.qlv > qBeforeLv, queenStory: qNewStories.length > 0
+  });
+  applyClearScene(clearSc);
   showOv('clear');
-  Fx.rain(130);
-  [0.25, 0.65, 1.05, 1.5].forEach((dd, i) => setTimeout(() => {
-    if (tok !== G.clearTok || G.overlay !== 'clear') return;
-    Fx.burst(Fx.w * (0.2 + Math.random() * 0.6), Fx.h * (0.15 + Math.random() * 0.3), 45, 380, ['star', 'dot', 'conf']);
-    if (i % 2) Sound.boom();
-  }, dd * 1000));
+  playClearSceneFx(clearSc, tok);
 }
 function drawReveal(dt) {
   const R = G.reveal, g = R.g, S = R.S, cells = R.cells, c = R.c, doneG = R.doneG;
