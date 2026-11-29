@@ -89,8 +89,15 @@
   const NOTICE_ISSUES_API = 'https://api.github.com/repos/hirocast/antflow/issues?labels=notice&state=open&per_page=20';
   const CLAIMED_KEY = 'antflow-contest-claimed-v1';
   const INBOX_KEY = 'antflow-inbox-v1';
+  const CONTEST_MUTE_KEY = 'antflow-contest-remind-mute-v1';
   const CONTEST = {
-    active: true,
+    id: 'c1',
+    round: 1,
+    name: '第1回 みんなに投稿ステージコンテスト',
+    enabled: true,
+    startAt: '2026-11-19T00:00:00+09:00',
+    endAt: '2026-11-29T23:59:59+09:00',
+    judged: false,
     title: '🏆 第1回 みんなに投稿ステージコンテスト開催中！',
     period: '11/29（日）まで · テーマ自由！',
     note: '参加賞：🪙5,000 ／ 特別賞：🪙30,000 ／ 最優秀賞：🪙60,000',
@@ -109,9 +116,46 @@
       }
     }
   };
+  let contestResultPublished = false;
+  let contestIssuesLoaded = false;
+  let contestEntriesCache = [];
+  function contestStartMs() { return CONTEST.startAt ? (Date.parse(CONTEST.startAt) || 0) : 0; }
+  function contestEndMs() { return CONTEST.endAt ? (Date.parse(CONTEST.endAt) || 0) : 0; }
+  function isContestOpen(now) {
+    if (!CONTEST.enabled || CONTEST.judged || contestResultPublished) return false;
+    const t = typeof now === 'number' ? now : Date.now();
+    const s = contestStartMs(), e = contestEndMs();
+    if (s && t < s) return false;
+    if (e && t > e) return false;
+    return true;
+  }
+  function isContestPendingJudge(now) {
+    if (!CONTEST.enabled || CONTEST.judged || contestResultPublished) return false;
+    const t = typeof now === 'number' ? now : Date.now();
+    const e = contestEndMs();
+    return e > 0 && t > e;
+  }
+  function contestRemainingHours(now) {
+    const e = contestEndMs();
+    if (!e) return Infinity;
+    const t = typeof now === 'number' ? now : Date.now();
+    return Math.ceil((e - t) / 3600000);
+  }
+  function contestTodayKey() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return CONTEST.id + ':' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function isContestRemindMutedToday() {
+    try { return localStorage.getItem(CONTEST_MUTE_KEY) === contestTodayKey(); } catch (e) { return false; }
+  }
+  function muteContestRemindToday() {
+    try { localStorage.setItem(CONTEST_MUTE_KEY, contestTodayKey()); } catch (e) {}
+  }
   const OFFICIAL_NEWS = [
     {
       id: 'news_c1_open',
+      contestId: 'c1',
       kind: 'news',
       badge: '📢 おしらせ',
       title: '🏆 第1回 みんなに投稿ステージコンテスト開催中！',
@@ -146,7 +190,10 @@
   }
   window.AF_pushInboxItem = pushInboxItem;
   function seedOfficialNews() {
-    for (const n of OFFICIAL_NEWS) pushInboxItem(n);
+    for (const n of OFFICIAL_NEWS) {
+      if (n.contestId && n.contestId === CONTEST.id && !isContestOpen()) continue;
+      pushInboxItem(n);
+    }
   }
   function updateInboxBadge() {
     const dot = $('#inboxDot');
@@ -1004,11 +1051,16 @@
   }
   function syncNoticeIssues(issues) {
     if (!Array.isArray(issues)) return;
+    const resMarker = '<!-- CONTEST_RESULT:' + CONTEST.id + ' -->';
+    let hitResult = false;
     for (const iss of issues) {
       const labels = Array.isArray(iss.labels) ? iss.labels : [];
       const isNotice = labels.some(lb => String(lb && lb.name ? lb.name : lb || '').toLowerCase() === 'notice');
       if (!isNotice) continue;
-      const body = String(iss.body || '').trim();
+      const rawBody = String(iss.body || '').trim();
+      if (!rawBody) continue;
+      if (rawBody.includes(resMarker)) hitResult = true;
+      const body = rawBody.replace(/<!--[\s\S]*?-->/g, '').trim();
       if (!body) continue;
       pushInboxItem({
         id: 'notice_' + iss.number,
@@ -1019,10 +1071,46 @@
         at: iss.created_at ? Date.parse(iss.created_at) : Date.now()
       });
     }
+    if (hitResult && !contestResultPublished) {
+      contestResultPublished = true;
+      if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
+    }
+  }
+  function collectContestEntries(issues) {
+    if (!Array.isArray(issues)) return;
+    const s = contestStartMs(), e = contestEndMs();
+    const out = [];
+    for (const iss of issues) {
+      const body = String(iss.body || '');
+      const createdAt = iss.created_at ? Date.parse(iss.created_at) : 0;
+      const nm = body.match(/^- ステージ名:\s*(.+)$/m);
+      const am = body.match(/^- 作者:\s*(.+)$/m);
+      const sm = body.match(/^- サイズ:\s*(.+)$/m);
+      const om = body.match(/^- コンテスト・公式採用:\s*(.+)$/m);
+      const hm = body.match(/^- 内容ID:\s*([a-f0-9]+)$/im);
+      const allowOfficial = !!(om && /OK/i.test(om[1]));
+      const inPeriod = (!s || !createdAt || createdAt >= s - 12 * 3600 * 1000) && (!e || !createdAt || createdAt <= e + 6 * 3600 * 1000);
+      const aw = detectIssueAward(iss);
+      const isCandidate = allowOfficial && inPeriod;
+      if (!isCandidate) continue;
+      out.push({
+        number: iss.number,
+        name: nm ? nm[1].trim() : String(iss.title || '').replace(/^\[作品投稿\]\s*/, ''),
+        author: am ? am[1].trim() : '匿名',
+        size: sm ? sm[1].trim() : '',
+        hash: hm ? hm[1].trim() : '',
+        createdAt,
+        award: aw
+      });
+    }
+    contestEntriesCache = out;
+    contestIssuesLoaded = true;
+    if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
   }
   async function checkContestAwards(issues) {
     if (!Array.isArray(issues) || !issues.length) return;
     syncNoticeIssues(issues);
+    collectContestEntries(issues);
     const myTokens = new Set(loadMyStages().map(x => x.token));
     if (!myTokens.size) return;
     const claimed = loadClaimedAwards();
@@ -1416,7 +1504,22 @@
       '.inbox-btn-home{position:relative;width:100%;margin:6px 0 2px;padding:7px 12px;border:2px solid #fff;border-radius:14px;background:linear-gradient(#fff7fb,#ffe5f0);box-shadow:0 3px 0 #e6bfd0;font:900 12px var(--rf);color:#c0507a;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}' +
       '.inbox-cf{position:fixed;inset:0;z-index:20;background:rgba(90,61,92,.45);display:flex;align-items:center;justify-content:center;padding:16px}' +
       '.inbox-cf[hidden]{display:none}' +
-      '.inbox-cf-box{width:min(90vw,330px);background:#fffdf8;border:3px solid #ffd3e2;border-radius:20px;padding:16px;text-align:center;box-shadow:0 10px 24px rgba(90,61,92,.26)}';
+      '.inbox-cf-box{width:min(90vw,330px);background:#fffdf8;border:3px solid #ffd3e2;border-radius:20px;padding:16px;text-align:center;box-shadow:0 10px 24px rgba(90,61,92,.26)}' +
+      '.dev-judge-bar{margin:0 0 8px;padding:9px 11px;border-radius:16px;border:2.5px solid #ff6b6b;background:linear-gradient(135deg,#fff3e0,#ffe6ec);box-shadow:0 3px 0 #e07b88;text-align:left;color:#6e2438}' +
+      '.dev-judge-bar.soon{border-color:#ffb74d;background:linear-gradient(135deg,#fffbe6,#fff2d6);box-shadow:0 3px 0 #dfb160;color:#7a4b00}' +
+      '.dev-judge-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font:900 12px/1.35 var(--rf)}' +
+      '.dev-judge-pill{flex:0 0 auto;background:#e0315a;color:#fff;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap}' +
+      '.dev-judge-bar.soon .dev-judge-pill{background:#e68a00}' +
+      '.dev-judge-sub{font-size:10.5px;font-weight:800;line-height:1.45;margin:4px 0 6px;color:#7c3a4d}' +
+      '.dev-judge-bar.soon .dev-judge-sub{color:#8a5a18}' +
+      '.dev-judge-btns{display:flex;flex-wrap:wrap;gap:6px}' +
+      '.dev-judge-btn{border:2px solid #fff;border-radius:11px;padding:5px 10px;background:linear-gradient(#ff8cb4,#ff5a8a);color:#fff;font:900 11px var(--rf);box-shadow:0 2px 0 #c93b68;cursor:pointer}' +
+      '.dev-judge-btn.sec{background:#fff;color:#7c3a4d;border-color:#f2c6d4;box-shadow:0 2px 0 #e6bfd0}' +
+      '.dev-judge-list{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;text-align:left;margin:6px 0 8px}' +
+      '.dev-judge-item{background:#fff;border:2px solid #ffd8e6;border-radius:12px;padding:7px 9px;font-size:11.5px;line-height:1.45}' +
+      '.dev-judge-item b{color:#c03060;font-size:12px}' +
+      '.dev-judge-item small{display:block;color:#7a5a6e;font-size:10.5px;margin-top:2px}' +
+      '.dev-judge-pid{background:#f5f2ff;border:1.5px solid #d5c8ff;border-radius:12px;padding:7px 9px;margin:6px 0 8px;text-align:left;font-size:10.5px;line-height:1.5;color:#4a3b7a}';
     document.head.appendChild(style);
 
     const cov = document.createElement('div');
@@ -1449,6 +1552,42 @@
     $('#bCtMake').addEventListener('click', () => { Sound.tap(); openMaker(); });
     $('#bCtGal').addEventListener('click', () => { Sound.tap(); openGallery(); });
     $('#bCtClose').addEventListener('click', () => { Sound.tap(); showOv(contestBackOv); });
+
+    const jov = document.createElement('div');
+    jov.className = 'ov';
+    jov.id = 'ov-contest-judge';
+    jov.innerHTML =
+      '<div class="card">' +
+      '<h2>🛠️ コンテスト選考チェック</h2>' +
+      '<p class="fine" id="djMeta" style="margin:2px 0 6px;font-weight:800"></p>' +
+      '<div class="dev-judge-list" id="djList"></div>' +
+      '<div class="contest-note" style="margin:4px 0 6px">📱 <b>スマホからの選考手順：</b><br>Antigravity に「<b>' + CONTEST.name + 'を選考して</b>」と指示すると、応募一覧・プレイ統計・著作権チェック付きレポートを作成し、承認後すぐに受賞ラベル付与＆結果発表まで完了できます。</div>' +
+      '<div class="dev-judge-pid" id="djPidBox"></div>' +
+      '<div class="cfrow" style="margin-top:6px">' +
+      '<button class="big sec" id="bDjCopyId" style="font-size:13px">📋 自分のIDをコピー</button>' +
+      '<button class="big sec" id="bDjMute" style="font-size:13px">🔕 今日だけ隠す</button>' +
+      '</div>' +
+      '<button class="big" id="bDjClose">とじる</button>' +
+      '</div>';
+    document.body.appendChild(jov);
+    $('#bDjClose').addEventListener('click', () => { Sound.tap(); showOv(contestBackOv || 'title'); });
+    $('#bDjMute').addEventListener('click', () => {
+      Sound.tap();
+      muteContestRemindToday();
+      if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
+      showOv(contestBackOv || 'title');
+      toast('🔕 選考リマインダーを今日だけ隠したよ（明日また表示されます）');
+    });
+    $('#bDjCopyId').addEventListener('click', () => {
+      Sound.tap();
+      const pid = typeof window.AF_getPlayerId === 'function' ? window.AF_getPlayerId() : '';
+      if (!pid) { toast('ID準備中です。少し待ってね'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pid).then(() => toast('📋 ID「' + pid + '」をコピーしたよ！')).catch(() => prompt('あなたのプレイヤーID：', pid));
+      } else {
+        prompt('あなたのプレイヤーID：', pid);
+      }
+    });
 
     const aov = document.createElement('div');
     aov.className = 'ov';
@@ -1600,8 +1739,8 @@
       '<div id="postApiBox" style="display:none">' +
       '<p class="fine">ニックネームを決めて「🌟 みんなの絵」に公開しよう！</p>' +
       '<input id="postNick" type="text" maxlength="16" placeholder="ニックネーム（空欄なら「名無しのありんこ」）" style="width:100%;box-sizing:border-box;border:2px solid #f0c6d6;border-radius:12px;padding:8px 10px;font:800 13px var(--rf);color:var(--ink);margin:8px 0;text-align:center;background:#fff">' +
-      '<label class="mkperm" style="margin:6px 0"><input type="checkbox" id="postAllowOfficial" checked> 🏆 コンテスト応募・公式ステージ採用OK</label>' +
-      '<p class="fine" style="font-size:10px;margin:0 0 6px;line-height:1.4">' + (CONTEST.active ? '※ ONのまま投稿すると「第1回みんなに投稿ステージコンテスト」に応募されます！（応募者全員に参加賞 🪙5,000）' : '※ 許可した作品の中から、素敵なステージが「公式ステージ」やコンテスト受賞作（報酬つき！）に選ばれることがあります。') + '</p>' +
+      '<label class="mkperm" style="margin:6px 0"><input type="checkbox" id="postAllowOfficial" checked> <span id="postOfficialLbl">' + (isContestOpen() ? '🏆 コンテスト応募・公式ステージ採用OK' : '✨ 公式ステージ採用・今後のコンテスト候補OK') + '</span></label>' +
+      '<p class="fine" id="postOfficialHint" style="font-size:10px;margin:0 0 6px;line-height:1.4">' + (isContestOpen() ? '※ ONのまま投稿すると「' + CONTEST.name + '」に応募されます！（応募者全員に参加賞 🪙5,000）' : '※ 許可した作品の中から、素敵なステージが「公式ステージ」や今後のコンテスト受賞作（報酬つき！）に選ばれることがあります。') + '</p>' +
       '<p class="fine" id="postSummary" style="margin:4px 0 8px"></p>' +
       '</div>' +
       '<div id="postGhBox">' +
@@ -1624,7 +1763,8 @@
       '<div class="card">' +
       '<div class="mktabs"><button type="button" class="mktab on">🎨 ステージをつくる</button><button type="button" class="mktab" id="bMkToBgm">🎵 BGMをつくる</button></div>' +
       '<h2>🎨 ステージをつくる</h2>' +
-      (CONTEST.active ? '<div class="contest-bar contest-maker"><div><b>' + CONTEST.title + '（' + CONTEST.period + '）</b><small>①絵と名前をつくる → ②下の「📮 投稿・🏆応募」で完了！</small></div><button type="button" class="contest-q" id="bMkContestInfo">参加方法</button></div>' : '') +
+      '<div class="dev-judge-bar" id="mkDevJudgeRemind" style="display:none"></div>' +
+      '<div class="contest-bar contest-maker" id="mkContestBar" style="display:' + (isContestOpen() ? 'flex' : 'none') + '"><div><b>' + CONTEST.title + '（' + CONTEST.period + '）</b><small>①絵と名前をつくる → ②下の「📮 投稿・🏆応募」で完了！</small></div><button type="button" class="contest-q" id="bMkContestInfo">参加方法</button></div>' +
       '<div class="mktop"><button id="bMkSaveDraft" class="mksave">💾 途中保存</button><button id="bMkGalTop">💾 マイ作品・みんなの絵</button><button id="bMkCloseTop">✕ とじる</button></div>' +
       '<div id="mkDraftStat" class="mkdraft-stat"></div>' +
       '<input id="mkName" type="text" maxlength="14" placeholder="ステージ名（例：わたしのハート）">' +
@@ -1701,7 +1841,7 @@
       '<button class="big mint" id="bMkShare">🔗 URLシェア</button>' +
       '</div>' +
       '<div class="cfrow">' +
-      '<button class="big sec" id="bMkPost">' + (CONTEST.active ? '📮 投稿・🏆応募' : '📮 みんなに投稿') + '</button>' +
+      '<button class="big sec" id="bMkPost">' + (isContestOpen() ? '📮 投稿・🏆応募' : '📮 みんなに投稿') + '</button>' +
       '<button class="big sec" id="bMkGal">🌟 みんなの絵</button>' +
       '</div>' +
       '<button type="button" class="mk-fb-cta" id="bMkFeedback">💬「つくる」の要望・不具合を送る<span class="fb-gift-tag">🎁お礼増量中</span></button>' +
@@ -3006,6 +3146,7 @@
 
   function openMaker() {
     buildMakerUI();
+    refreshContestUI();
     mkCvSize = 0; mkLastStTf = ''; mkLastImDisp = ''; mkLastImTf = '';
     showOv('maker');
     requestAnimationFrame(drawMaker);
@@ -3017,8 +3158,137 @@
   window.AF_openMaker = openMaker;
   window.AF_openGallery = openGallery;
 
+  function openContestJudgeModal(fromOv) {
+    buildMakerUI();
+    contestBackOv = fromOv || 'title';
+    const meta = $('#djMeta'), listEl = $('#djList'), pidBox = $('#djPidBox');
+    const pending = isContestPendingJudge();
+    const unjudged = contestEntriesCache.filter(x => !x.award);
+    if (meta) {
+      meta.textContent = CONTEST.name + '（締切: ' + CONTEST.period + '）｜' +
+        (pending ? '⚠️ 締切超過・未選考' : '⏳ 締切間近') +
+        (contestIssuesLoaded ? '（応募 ' + contestEntriesCache.length + '件／未受賞 ' + unjudged.length + '件）' : '（応募取得中…）');
+    }
+    if (listEl) {
+      listEl.innerHTML = '';
+      if (!contestIssuesLoaded) {
+        const p = document.createElement('p');
+        p.className = 'fine';
+        p.textContent = '応募作品を読み込み中です…';
+        listEl.appendChild(p);
+      } else if (!contestEntriesCache.length) {
+        const p = document.createElement('p');
+        p.className = 'fine';
+        p.textContent = '期間内のコンテスト応募作品（公式採用OK）は 0件 です。';
+        listEl.appendChild(p);
+      } else {
+        for (const e of contestEntriesCache) {
+          const item = document.createElement('div');
+          item.className = 'dev-judge-item';
+          const b = document.createElement('b');
+          b.textContent = '#' + e.number + ' ' + e.name + (e.size ? ' (' + e.size + ')' : '');
+          const sm = document.createElement('small');
+          const st = e.hash && stageStatsCache[e.hash];
+          const statTxt = st ? (' ｜ プレイ' + (st.p || 0) + ' / クリア' + (st.c || 0) + ' / ♥' + (st.lk || 0)) : '';
+          sm.textContent = '作者: ' + e.author + ' ｜ ' + (e.award ? ('付与済み: ' + e.award.badge) : '未選考') + statTxt;
+          item.appendChild(b);
+          item.appendChild(sm);
+          listEl.appendChild(item);
+        }
+      }
+    }
+    if (pidBox) {
+      const pid = typeof window.AF_getPlayerId === 'function' ? window.AF_getPlayerId() : '';
+      const pinned = typeof window.AF_hasOwnerPin === 'function' && window.AF_hasOwnerPin();
+      pidBox.innerHTML = '';
+      const strong = document.createElement('b');
+      strong.textContent = pinned ? '🔒 運営アカウント限定ロック：有効' : '🔓 表示条件：開発モードON（テスト中）';
+      const br = document.createElement('br');
+      const sp = document.createElement('span');
+      sp.textContent = 'あなたのID: ' + (pid || '取得中…') + (pinned ? '' : '（このIDをAntigravityへ伝えると、あなた1端末だけの完全限定ロックにできます）');
+      pidBox.appendChild(strong);
+      pidBox.appendChild(br);
+      pidBox.appendChild(sp);
+    }
+    showOv('contest-judge');
+  }
+
+  let _contestUiSeq = 0;
+  function refreshContestUI() {
+    const open = isContestOpen();
+    const hBar = $('#homeContestBar');
+    if (hBar) hBar.style.display = open ? 'flex' : 'none';
+    const mBar = $('#mkContestBar');
+    if (mBar) mBar.style.display = open ? 'flex' : 'none';
+    const pBtn = $('#bMkPost');
+    if (pBtn) pBtn.textContent = open ? '📮 投稿・🏆応募' : '📮 みんなに投稿';
+    const pLbl = $('#postOfficialLbl');
+    if (pLbl) pLbl.textContent = open ? '🏆 コンテスト応募・公式ステージ採用OK' : '✨ 公式ステージ採用・今後のコンテスト候補OK';
+    const pHint = $('#postOfficialHint');
+    if (pHint) {
+      pHint.textContent = open
+        ? '※ ONのまま投稿すると「' + CONTEST.name + '」に応募されます！（応募者全員に参加賞 🪙5,000）'
+        : '※ 許可した作品の中から、素敵なステージが「公式ステージ」や今後のコンテスト受賞作（報酬つき！）に選ばれることがあります。';
+    }
+
+    const hRem = $('#devContestRemind'), mRem = $('#mkDevJudgeRemind');
+    const hideAll = () => {
+      if (hRem) hRem.style.display = 'none';
+      if (mRem) mRem.style.display = 'none';
+    };
+    const pending = isContestPendingJudge();
+    const remH = contestRemainingHours();
+    const soon = open && remH > 0 && remH <= 48;
+    if ((!pending && !soon) || isContestRemindMutedToday()) {
+      hideAll();
+      return;
+    }
+    const seq = ++_contestUiSeq;
+    const checkOwner = typeof window.AF_isOwnerAccount === 'function'
+      ? window.AF_isOwnerAccount()
+      : Promise.resolve(typeof save !== 'undefined' && !!save && !!save.settings && !!save.settings.dev);
+    checkOwner.then(isOwner => {
+      if (seq !== _contestUiSeq) return;
+      if (!isOwner) { hideAll(); return; }
+      const unjudgedCnt = contestEntriesCache.filter(x => !x.award).length;
+      const cntTxt = contestIssuesLoaded
+        ? (pending ? ('未選考の応募 ' + unjudgedCnt + '件（対象計 ' + contestEntriesCache.length + '件）') : ('現在応募 ' + contestEntriesCache.length + '件'))
+        : '応募件数を確認中…';
+      const fill = (el, fromOv) => {
+        if (!el) return;
+        el.className = 'dev-judge-bar' + (pending ? '' : ' soon');
+        el.style.display = 'block';
+        el.innerHTML =
+          '<div class="dev-judge-top"><span>' +
+            (pending ? ('⚠️【運営】' + CONTEST.name + 'が未選考です') : ('⏰【運営】' + CONTEST.name + ' 締切まであと約' + remH + '時間')) +
+          '</span><span class="dev-judge-pill">' + (pending ? '選考忘れ防止' : '締切間近') + '</span></div>' +
+          '<div class="dev-judge-sub">' + cntTxt + ' ｜ Antigravity に「コンテストを選考して」と伝えると選考レポート〜結果発表まで完了できます。</div>' +
+          '<div class="dev-judge-btns">' +
+            '<button type="button" class="dev-judge-btn" data-dj="open">📋 応募状況・手順</button>' +
+            '<button type="button" class="dev-judge-btn sec" data-dj="mute">🔕 今日だけ隠す</button>' +
+          '</div>';
+        const ob = el.querySelector('[data-dj="open"]');
+        const mb = el.querySelector('[data-dj="mute"]');
+        if (ob) ob.onclick = () => { Sound.tap(); openContestJudgeModal(fromOv); };
+        if (mb) mb.onclick = () => {
+          Sound.tap();
+          muteContestRemindToday();
+          hideAll();
+          toast('🔕 選考リマインダーを今日だけ隠したよ');
+        };
+      };
+      fill(hRem, 'title');
+      fill(mRem, 'maker');
+    }).catch(() => { hideAll(); });
+  }
+  window.AF_refreshContestUI = refreshContestUI;
+
   // ホーム画面に「🎨 つくる」「💾 マイ作品」ボタンを追加
   buildMakerUI();
+  const updBox = document.querySelector('#homeUpdateBox');
+  if (updBox && !$('#devContestRemind')) {
+    updBox.insertAdjacentHTML('afterend', '<div class="dev-judge-bar" id="devContestRemind" style="display:none"></div>');
+  }
   const mrow = document.querySelector('.mrow');
   if (mrow) {
     const btn = document.createElement('button');
@@ -3033,13 +3303,13 @@
     gbtn.addEventListener('click', () => { Sound.tap(); openGallery(); });
     mrow.appendChild(gbtn);
 
-    if (CONTEST.active) {
-      const cb = document.createElement('div');
-      cb.className = 'contest-bar contest-home';
-      cb.innerHTML = '<div><b>' + CONTEST.title + '</b><small>' + CONTEST.period + ' · 参加賞 🪙5,000</small><small>①つくる → ②「📮 投稿・🏆応募」でかんたん応募！</small></div><span>参加方法</span>';
-      cb.addEventListener('click', () => { Sound.tap(); openContestGuide('title'); });
-      mrow.insertAdjacentElement('beforebegin', cb);
-    }
+    const cb = document.createElement('div');
+    cb.id = 'homeContestBar';
+    cb.className = 'contest-bar contest-home';
+    cb.style.display = isContestOpen() ? 'flex' : 'none';
+    cb.innerHTML = '<div><b>' + CONTEST.title + '</b><small>' + CONTEST.period + ' · 参加賞 🪙5,000</small><small>①つくる → ②「📮 投稿・🏆応募」でかんたん応募！</small></div><span>参加方法</span>';
+    cb.addEventListener('click', () => { Sound.tap(); openContestGuide('title'); });
+    mrow.insertAdjacentElement('beforebegin', cb);
 
     const ib = document.createElement('button');
     ib.type = 'button';
@@ -3052,6 +3322,7 @@
 
   seedOfficialNews();
   updateInboxBadge();
+  refreshContestUI();
 
   // 起動時に運営からのお知らせ・コンテスト受賞チェック
   setTimeout(async () => {
@@ -3059,6 +3330,7 @@
       const [stRes, ntRes] = await Promise.all([fetch(ISSUES_API), fetch(NOTICE_ISSUES_API)]);
       if (ntRes && ntRes.ok) syncNoticeIssues(await ntRes.json());
       if (stRes && stRes.ok) await checkContestAwards(await stRes.json());
+      refreshContestUI();
     } catch (e) {}
   }, 1200);
 

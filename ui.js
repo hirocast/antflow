@@ -2666,6 +2666,7 @@ function renderTitle() {
   const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
   const ovT = $('#ov-title');
   if (ovT) ovT.classList.toggle('first-run', isFirst);
+  if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
   const el = $('#titleInfo');
   if (!el) return;
   const playBtn = $('#bPlay');
@@ -4856,6 +4857,7 @@ function applyDev() {
   $('[data-k="dev"]').checked = !!save.settings.dev;
   if (!save.settings.dev) setAuto(false);
   G.hudDirty = true;
+  if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
 }
 function toggleDevMode(nextDev) {
   nextDev = !!nextDev;
@@ -5929,7 +5931,7 @@ layout();
     bgm: '#bgmCloseBtn', 'bgm-gal': '#bBgmGalClose', 'stage-bgm': '#bStBgmBack',
     'bgm-builtin': '#bBgmBuiltinBack', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
-    contest: '#bCtClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
+    contest: '#bCtClose', 'contest-judge': '#bDjClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {
@@ -7080,6 +7082,30 @@ layout();
     await syncCloudNow();
   };
 
+  // 運営者アカウント識別（テスト作業中の選考忘れ防止リマインダー専用）
+  // 空のときは「🛠️ 開発モードON」のテスト端末に表示。特定アカウント限定にしたい場合は
+  // プレイヤーID（例: AF-XXXX-XXXX）の SHA-256('af-owner:' + ID) をここに追加する。
+  const OWNER_PLAYER_ID_HASHES = [];
+  window.AF_getPlayerId = () => (cloudAcc && cloudAcc.uid) ? shortPlayerId(cloudAcc.uid) : '';
+  window.AF_getOwnerHash = async function () {
+    const pid = window.AF_getPlayerId();
+    if (!pid || !window.crypto || !crypto.subtle) return '';
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('af-owner:' + pid));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      return '';
+    }
+  };
+  window.AF_hasOwnerPin = () => OWNER_PLAYER_ID_HASHES.length > 0;
+  window.AF_isOwnerAccount = async function () {
+    if (typeof save === 'undefined' || !save || !save.settings || !save.settings.dev) return false;
+    if (!OWNER_PLAYER_ID_HASHES.length) return true;
+    if (!cloudAcc) await ensureCloudAccount();
+    const h = await window.AF_getOwnerHash();
+    return !!h && OWNER_PLAYER_ID_HASHES.includes(h);
+  };
+
   // 起動時：永続ストレージ要求 → アカウント自動ログイン → 消失時自動復元 → Game Center風バナー表示
   (async function bootAutoCloudLogin() {
     try {
@@ -7088,6 +7114,7 @@ layout();
       }
     } catch (e) {}
     const acc = await ensureCloudAccount();
+    if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
     const localData = collectTransferData();
     const localMeta = extractMetaFromData(localData);
     const looksFresh = localMeta.cleared === 0 && localMeta.receipts === 0 && localMeta.qlv <= 1;
