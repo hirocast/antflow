@@ -39,14 +39,16 @@
     } catch (e) {}
     return stageStatsCache;
   }
-  async function reportStageStat(hash, event, sec) {
+  async function reportStageStat(hash, event, sec, label) {
     const base = getWorkerBase();
     if (!base || !hash || !/^[A-Za-z0-9_-]{6,32}$/.test(hash)) return null;
     try {
+      const payload = { hash, event, sec, clientId: getClientUid() };
+      if (label && typeof label === 'string') payload.label = label.slice(0, 64);
       const res = await fetch(base + '/stage-stat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hash, event, sec, clientId: getClientUid() })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) return null;
       const d = await res.json();
@@ -59,17 +61,17 @@
   }
   window.AF_reportStageStat = reportStageStat;
   window.AF_getStageVote = hash => ({ like: loadStageLikes().has(hash), vote: loadStageVotes()[hash] || '' });
-  window.AF_toggleStageLike = async hash => {
+  window.AF_toggleStageLike = async (hash, label) => {
     const s = loadStageLikes(), on = !s.has(hash);
     if (on) s.add(hash); else s.delete(hash);
     saveStageLikes(s);
     const cur = stageStatsCache[hash] || { u: 0, p: 0, c: 0, ts: 0, bt: 0, lk: 0, up: 0, dn: 0 };
     cur.lk = Math.max(0, (Number(cur.lk) || 0) + (on ? 1 : -1));
     stageStatsCache[hash] = cur;
-    await reportStageStat(hash, on ? 'like' : 'unlike');
+    await reportStageStat(hash, on ? 'like' : 'unlike', undefined, label);
     return { on, stat: stageStatsCache[hash] };
   };
-  window.AF_sendStageVote = async (hash, v) => {
+  window.AF_sendStageVote = async (hash, v, label) => {
     if (v !== 'up' && v !== 'down') return null;
     const vs = loadStageVotes();
     if (vs[hash]) return { already: true, vote: vs[hash] };
@@ -78,7 +80,7 @@
     const cur = stageStatsCache[hash] || { u: 0, p: 0, c: 0, ts: 0, bt: 0, lk: 0, up: 0, dn: 0 };
     cur[v] = (Number(cur[v]) || 0) + 1;
     stageStatsCache[hash] = cur;
-    await reportStageStat(hash, v);
+    await reportStageStat(hash, v, undefined, label);
     return { already: false, vote: v, stat: stageStatsCache[hash] };
   };
   const POST_COOLDOWN_MS = 60 * 1000; // 連続投稿制限（60秒）

@@ -325,7 +325,7 @@ const G = {
   auto: false, autoNext: 0, autoClearT: 0, autoPath: null, autoAt: -1, genBusy: false, viewId: 1,
   // 育成・やりこみ
   gold: new Set(), fever: { g: 0, t: 0 }, skill: { g: 0, max: 18, freezeT: 0, boostT: 0 }, skillFx: [], skillBanner: null, run: null, perk: perks(), par: null, spdMul: 1, fvShown: -1, timerShown: -1,
-  feeding: null, colAnts: null, colFlash: 0, gacha: null, sayT: -9, dailyP: null, scanId: 0
+  feeding: null, colAnts: null, colFlash: 0, gacha: null, sayT: -9, dailyP: null, scanId: 0, storedCandies: []
 };
 let CW = 0, CH = 0, dpr = 1, cs = 20, ox = 0, oy = 0, antPx = 20, antU = 10, nestR = 18, nestX = 0, nestY = 0;
 let slotSize = 50, slotGap = 10, slotY = 0, trayTop = 0, trayHeadY = 0, trayGap = 30, headSize = 50, colW = 80;
@@ -774,6 +774,13 @@ function updateAnts(dt, rdt) {
       if (a.state === 'out') { a.state = 'pick'; a.t = 0; pickCube(a); }
       else {
         a.state = 'enter'; a.t = 0; G.nestBounce = 1; Sound.thump();
+        if (G.run && G.storedCandies) {
+          const addN = G.fever.t > 0 ? 2 : 1;
+          for (let q = 0; q < addN; q++) {
+            G.storedCandies.push({ c: a.c, t: G.rt });
+            if (G.storedCandies.length > 72) G.storedCandies.shift();
+          }
+        }
         // フィーバー：どの盤面でも一定個数（FEVER_CANDIES）を巣に入れたら突入（育成・スキン特典で加速、クリア直前の戻り分は次面持ち越し用に蓄積）
         if (G.run && G.fever.t <= 0) {
           const step = (1 / FEVER_CANDIES) * ((G.perk && G.perk.fever) || 1);
@@ -1077,6 +1084,78 @@ function drawNest() {
   } else {
     g.drawImage(nc.domeCv, x - nc.dx, my - nc.dy, nc.dw, nc.dh);
   }
+}
+function foodStorageBox() {
+  const slotBot = slotY + slotSize * 0.64, gap = trayTop - slotBot;
+  if (gap < 18 || !panelR) return null;
+  const stW = clamp(boardSide ? (panelR - panelL) * 0.28 : CW * 0.22, 62, 92);
+  const stH = clamp(gap * 0.84, 20, 44);
+  const stRight = panelR - 6, stLeft = stRight - stW;
+  const stTop = slotBot + (gap - stH) * 0.56;
+  return { x: stLeft, y: stTop, w: stW, h: stH, right: stRight };
+}
+function drawFoodStorage() {
+  const st = foodStorageBox();
+  if (!st || !G.run) return;
+  const g = ctx, pad = 3;
+  g.save();
+  // 土と木のたべもの庫（かまくら型の収納棚）
+  g.fillStyle = 'rgba(90,48,25,.16)';
+  roundRect(g, st.x + 1, st.y + 2, st.w, st.h, 9); g.fill();
+  g.fillStyle = '#c99862';
+  roundRect(g, st.x, st.y, st.w, st.h, 9); g.fill();
+  g.strokeStyle = '#fff6e0'; g.lineWidth = 1.8; g.stroke();
+  const ix = st.x + pad, iy = st.y + pad, iw = st.w - pad * 2, ih = st.h - pad * 2;
+  g.fillStyle = '#5d3826';
+  roundRect(g, ix, iy, iw, ih, 6); g.fill();
+  g.strokeStyle = 'rgba(255,224,180,.28)'; g.lineWidth = 1; g.stroke();
+
+  g.save();
+  roundRect(g, ix + 0.5, iy + 0.5, iw - 1, ih - 1, 5.5); g.clip();
+  const list = G.storedCandies || [];
+  if (!list.length) {
+    g.fillStyle = 'rgba(255,240,220,.34)';
+    g.font = fnt(800, clamp(ih * 0.36, 8, 10.5));
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('たべもの', ix + iw * 0.5, iy + ih * 0.56);
+  } else {
+    const rad = clamp(Math.min(iw / 18, ih / 6.2), 2.8, 4.3);
+    const stepX = rad * 2.05, stepY = rad * 1.72;
+    const cols = Math.max(4, Math.floor((iw - rad * 2) / stepX));
+    const rows = Math.max(2, Math.floor((ih - rad * 2) / stepY));
+    const cap = cols * rows;
+    const startX = ix + (iw - (cols - 1) * stepX) * 0.5;
+    const baseY = iy + ih - rad - 1.5;
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i], idx = i % cap, layer = Math.floor(i / cap);
+      const col = idx % cols, row = Math.floor(idx / cols);
+      const stag = (row & 1) ? rad * 0.55 : -rad * 0.35;
+      const cx0 = startX + col * stepX + stag + (layer & 1 ? 1.2 : 0);
+      const cy0 = baseY - row * stepY - layer * 1.8;
+      const age = G.rt - it.t;
+      const sc = age < 0.24 ? 0.35 + 0.65 * Math.sin((age / 0.24) * Math.PI * 0.68) / Math.sin(Math.PI * 0.68) : 1;
+      const rr = rad * sc;
+      g.fillStyle = HEX[it.c] || '#ff7eb3';
+      g.beginPath(); g.arc(cx0, cy0, rr, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)';
+      g.beginPath(); g.arc(cx0 - rr * 0.28, cy0 - rr * 0.28, Math.max(0.9, rr * 0.32), 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+
+  // 左上に小さな個数バッジ（🍬 数）
+  const foodN = G.run.food || 0;
+  const bfs = clamp(st.h * 0.32, 8.5, 10.5);
+  const txt = '🍬 ' + foodN;
+  g.font = fnt(900, bfs);
+  const tw = g.measureText(txt).width + 9, th = bfs + 4;
+  const bx = st.x + 2, by = st.y - th * 0.45;
+  g.fillStyle = '#fff8ec';
+  roundRect(g, bx, by, tw, th, th * 0.5); g.fill();
+  g.strokeStyle = '#dca96c'; g.lineWidth = 1.2; g.stroke();
+  g.fillStyle = '#6a3d24'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(txt, bx + tw * 0.5, by + th * 0.52);
+  g.restore();
 }
 function drawSlots() {
   let occ = 0;
@@ -2265,9 +2344,11 @@ function drawSinger() {
     }
     ctx.globalAlpha = 1;
   }
-  // シンガーのセリフ（右向きの横長吹き出し）
+  // シンガーのセリフ（右向きの横長吹き出し・たべもの庫と重ならない幅におさめる）
   ctx.font = fnt(800, fs);
-  const bx = sx + u * 1.45 + 7, maxW = Math.max(80, panelR - bx - 6);
+  const stBox = foodStorageBox();
+  const rightLim = stBox ? stBox.x - 6 : (panelR - 6);
+  const bx = sx + u * 1.45 + 7, maxW = Math.max(48, rightLim - bx);
   const tk = sg.text + '|' + fs.toFixed(1);
   if (singerTxtKey !== tk) { singerTxtKey = tk; singerTxtW = ctx.measureText(sg.text).width; }
   const bw = Math.min(maxW, singerTxtW + fs * 1.4);
@@ -2479,7 +2560,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(boardCv, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawBgmBanner();
+  drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawFoodStorage(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawBgmBanner();
 }
 
 /* ================= 全画面エフェクト（紙吹雪・花火） ================= */

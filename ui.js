@@ -629,7 +629,7 @@ function handleTalkLikeClick(e) {
     else if (act === 'bingo') openBingo('title');
     else if (act === 'shop') openShop('title');
   });
-  $('#bPlay').insertAdjacentHTML('afterend', '<div id="homeNextGoal" class="ngoal"></div><div id="homeDailyChip" class="daily-chip"></div><div class="mrow"><button id="bMQueen"><i>👑</i>女王さま<em class="dot" id="queenDot"></em></button><button id="bMMis"><i>📋</i>ミッション<em class="dot" id="misDot"></em></button><button id="bMBingo"><i>🎯</i>ビンゴ<em class="dot" id="bingoDot"></em></button><button id="bMSkin"><i>🎀</i>きせかえ</button></div><button type="button" class="shop-home-btn" id="bMShop"><span>🛒 ショップ</span><small>エサ・コインでおうえん育成</small><em class="shop-dev-tag dev-only">テスト購入可</em></button>');
+  $('#bPlay').insertAdjacentHTML('afterend', '<div id="homeNextGoal" class="ngoal"></div><div id="homeDailyChip" class="daily-chip"></div><div class="mrow"><button id="bMQueen"><i>👑</i>女王さま<em class="dot" id="queenDot"></em></button><button id="bMMis"><i>📋</i>ミッション<em class="dot" id="misDot"></em></button><button id="bMBingo"><i>🎯</i>ビンゴ<em class="dot" id="bingoDot"></em></button><button id="bMSkin"><i>🎀</i>きせかえ</button></div><button type="button" class="shop-home-btn" id="bMShop"><span>🛒 ショップ</span><small>食べ物・コインでおうえん育成</small><em class="shop-dev-tag dev-only">テスト購入可</em></button>');
   if ($('#bTitleHelp') && $('#bTitleAlbum')) {
     const tr = document.createElement('div'); tr.className = 'cfrow'; tr.style.marginTop = '10px';
     $('#bTitleHelp').parentNode.insertBefore(tr, $('#bTitleHelp'));
@@ -652,22 +652,26 @@ function handleTalkLikeClick(e) {
   if (clearTeaser && $('#clearTime')) $('#clearTime').insertAdjacentElement('afterend', clearTeaser);
   $('#resCustomVote').addEventListener('click', async e => {
     const btn = e.target.closest('[data-cv]');
-    if (!btn || !G.level || !G.level.custom || !G.level.customHash) return;
+    if (!btn || !G.level) return;
+    const isC = !!G.level.custom;
+    const h = isC ? G.level.customHash : (G.levelId ? 'official_' + G.levelId : '');
+    if (!h) return;
+    const label = !isC && G.levelId ? ('Lv.' + posOf(G.levelId) + ' ' + G.level.name) : undefined;
     Sound.tap();
-    const h = G.level.customHash, act = btn.dataset.cv;
+    const act = btn.dataset.cv;
     if (act === 'like' && window.AF_toggleStageLike) {
-      const r = await window.AF_toggleStageLike(h);
+      const r = await window.AF_toggleStageLike(h, label);
       btn.classList.toggle('on', r.on);
       btn.textContent = r.on ? '♥ いいね済み' : '♡ いいね！';
-      toast(r.on ? '❤️ 作者にいいねを送ったよ！' : 'いいねを取り消しました');
+      toast(r.on ? (isC ? '❤️ 作者にいいねを送ったよ！' : '❤️ いいねを送ったよ！') : 'いいねを取り消しました');
     } else if ((act === 'up' || act === 'down') && window.AF_sendStageVote) {
-      const r = await window.AF_sendStageVote(h, act);
+      const r = await window.AF_sendStageVote(h, act, label);
       if (!r || r.already) { toast('すでに評価済みだよ！'); return; }
       $('#resCustomVote').querySelectorAll('[data-cv="up"],[data-cv="down"]').forEach(x => {
         x.classList.toggle('on', x.dataset.cv === r.vote);
         x.disabled = true;
       });
-      toast('評価ありがとう！作者に届くよ✨');
+      toast(isC ? '評価ありがとう！作者に届くよ✨' : '評価ありがとう！今後のステージづくりに活かすよ✨');
     }
   });
   $('#resTalkBox').addEventListener('click', e => {
@@ -680,7 +684,7 @@ function handleTalkLikeClick(e) {
   $('#bNext').parentNode.insertBefore(cr, $('#bNext'));
   cr.insertAdjacentHTML('beforebegin', '<div id="clearNextGoal" class="ngoal"></div>');
   cr.appendChild($('#bNext')); cr.appendChild($('#bReplay'));
-  cr.insertAdjacentHTML('afterend', '<button class="big mint" id="bClearQueen">👑 女王さまにエサをあげる</button><div class="clear-shop-tip" id="clearShopTip" style="display:none"><span>💡 ★★★には女王育成やスキン強化が効果的！</span><button type="button" id="bClearShop">🛒 ショップ</button></div><div class="cfrow"><button class="big sec" id="bClearShare">📣 シェアする</button><button class="big sec" id="bClearHome">🏠 ホームへ</button></div><button class="big mint" id="bClearA2hs" style="display:none">📲 ホーム画面に追加して広く遊ぶ</button>');
+  cr.insertAdjacentHTML('afterend', '<button class="big mint" id="bClearQueen">👑 女王さまに食べ物をあげる</button><div class="clear-shop-tip" id="clearShopTip" style="display:none"><span>💡 ★★★には女王育成やスキン強化が効果的！</span><button type="button" id="bClearShop">🛒 ショップ</button></div><div class="cfrow"><button class="big sec" id="bClearShare">📣 シェアする</button><button class="big sec" id="bClearHome">🏠 ホームへ</button></div><button class="big mint" id="bClearA2hs" style="display:none">📲 ホーム画面に追加して広く遊ぶ</button>');
   if ($('#bSetClose')) {
     const sf = document.createElement('div'); sf.className = 'cfrow set-foot';
     $('#bSetClose').parentNode.insertBefore(sf, $('#bSetClose'));
@@ -712,7 +716,7 @@ function handleTalkLikeClick(e) {
       '<h2>👑 女王さまのへや</h2><div class="queen-stage" id="queenStage"><img src="assets/queen-room.jpg?v=20261124b" alt="女王さまのへや"><span class="queen-badge" id="queenStageLv">👑 Lv.1</span></div><canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
       '<p class="fine" id="qFood"></p><div class="feedrow"><button class="big" id="bFeed">🍬 ごはんをあげる</button><button class="big sec" id="bFeedAll">ぜんぶ</button></div>' +
-      '<button type="button" class="big gold-soft" id="bQueenShop">🛒 ショップでエサを増やす</button>' +
+      '<button type="button" class="big gold-soft" id="bQueenShop">🛒 ショップで食べ物を増やす</button>' +
       '<h3>コロニーのおへや</h3><div class="rooms" id="qRooms"></div>' +
       '<h3>女王さまの力</h3><div class="perks" id="qPerks"></div>' +
       '<button class="big sec" id="bQClose">とじる</button></div></div>' +
@@ -745,11 +749,11 @@ function handleTalkLikeClick(e) {
         '<button type="button" class="shop-tab on" data-cat="all">すべて</button>' +
         '<button type="button" class="shop-tab" data-cat="undo">↶ もどす</button>' +
         '<button type="button" class="shop-tab" data-cat="set">🌟 セット</button>' +
-        '<button type="button" class="shop-tab" data-cat="food">🍬 エサ</button>' +
+        '<button type="button" class="shop-tab" data-cat="food">🍬 食べ物</button>' +
         '<button type="button" class="shop-tab" data-cat="coin">🪙 コイン</button>' +
       '</div>' +
       '<div class="shop-list" id="shopList"></div>' +
-      '<p class="shop-note">※ 通常プレイのステージ周回でもエサ・コイン・ガチャ券はすべて獲得できます。ショップは「周回せずにすぐ育成したい」方向けのサポートです。</p>' +
+      '<p class="shop-note">※ 通常プレイのステージ周回でも食べ物・コイン・ガチャ券はすべて獲得できます。ショップは「周回せずにすぐ育成したい」方向けのサポートです。</p>' +
       '<button type="button" class="link dev-only" id="bShopResetTest" style="display:none;margin:4px auto 0">🛠️ 購入履歴をリセット（テスト用）</button>' +
       '<button class="big sec" id="bShopClose">とじる</button></div></div>' +
     '<div class="ov" id="ov-daily"><div class="card">' +
@@ -1340,7 +1344,7 @@ function headCounts(s) {
 function resetVisual() {
   G.vgrid = G.s.grid.slice(); G.vver++; G.boardDirty = true;
   G.pgrid = G.vgrid.slice(); G.pver++;
-  G.ants = []; G.parts = []; G.bubbles = []; G.popups = []; G.vboxes = []; G.assignFlashes = []; G.skillFx = []; G.skillBanner = null;
+  G.ants = []; G.parts = []; G.bubbles = []; G.popups = []; G.vboxes = []; G.assignFlashes = []; G.skillFx = []; G.skillBanner = null; G.storedCandies = [];
   G.parades = []; G.lastOut = new Array(SLOT_COUNT).fill(null);
   G.vslots = new Array(SLOT_COUNT).fill(null);
   G.s.boxes.forEach((b, i) => {
@@ -1588,7 +1592,7 @@ function abandonRunOnHome() {
   const hasProgress = !!(G.run && !G.run.done && (G.run.started || (G.moves && G.moves.length > 0) || (G.ants && G.ants.length > 0) || G.pendingJam || (G.level && G.level.custom)));
   if (hasProgress) {
     G.run.done = true;
-    G.ants = []; G.parts = []; G.bubbles = []; G.popups = []; G.parades = [];
+    G.ants = []; G.parts = []; G.bubbles = []; G.popups = []; G.parades = []; G.storedCandies = [];
     G.assignFlashes = []; G.skillFx = []; G.skillBanner = null;
     G.queued = null; G.auto = false; G.autoPath = null;
     G.pendingWin = false; G.pendingJam = false; G.jamDismissed = false;
@@ -1780,12 +1784,14 @@ function showClear() {
   $('#clearSay').textContent = '🐜「' + talkLine(st === 3 ? 'star3' : 'clear') + '」';
   const voteBox = $('#resCustomVote');
   if (voteBox) {
-    if (isCustom && G.level.customHash) {
-      if (window.AF_reportStageStat) window.AF_reportStageStat(G.level.customHash, 'clear', t);
-      const stV = window.AF_getStageVote ? window.AF_getStageVote(G.level.customHash) : { like: false, vote: '' };
+    const vHash = isCustom ? G.level.customHash : (id ? 'official_' + id : '');
+    const vLabel = !isCustom && id ? ('Lv.' + pos + ' ' + G.level.name) : '';
+    if (vHash) {
+      if (window.AF_reportStageStat) window.AF_reportStageStat(vHash, 'clear', t, vLabel || undefined);
+      const stV = window.AF_getStageVote ? window.AF_getStageVote(vHash) : { like: false, vote: '' };
       voteBox.classList.add('on');
       voteBox.innerHTML =
-        '<div>このオリジナルステージはどうだった？（作者に届くよ！）</div>' +
+        '<div>' + (isCustom ? 'このオリジナルステージはどうだった？（作者に届くよ！）' : 'このステージはどうだった？（今後のステージづくりに届くよ！）') + '</div>' +
         '<div class="resvote-btns">' +
         '<button type="button" class="resvote-btn like' + (stV.like ? ' on' : '') + '" data-cv="like">' + (stV.like ? '♥ いいね済み' : '♡ いいね！') + '</button>' +
         '<button type="button" class="resvote-btn up' + (stV.vote === 'up' ? ' on' : '') + '" data-cv="up"' + (stV.vote ? ' disabled' : '') + '>👍 よかった！</button>' +
@@ -1864,8 +1870,8 @@ function showClear() {
   $('#clearTime').textContent = '⏱ ' + t + '秒（★★★ ' + par[0] + '秒・★★ ' + par[1] + '秒）' + (newBest ? '　🏅自己ベスト！' : '');
   $('#resList').innerHTML = shown.map((l, i) => '<div style="animation-delay:' + (0.28 + i * 0.06).toFixed(2) + 's"><span>' + l[0] + '</span><b>🪙+' + l[1] + '</b></div>').join('');
   $('#resFood').textContent = fedFood > 0
-    ? '🍬 エサ +' + food + ' → 女王さまにお届け！（+' + fedFood + '）'
-    : '🍬 エサ +' + food + (save.qlv >= Q_MAX ? '（さいだいLv到達！）' : '');
+    ? '🍬 食べ物 +' + food + ' → 女王さまにお届け！（+' + fedFood + '）'
+    : '🍬 食べ物 +' + food + (save.qlv >= Q_MAX ? '（さいだいLv到達！）' : '');
   const qb = $('#resQueenBox');
   if (qb) {
     const qMax = save.qlv >= Q_MAX, qAfterNeed = qNeed(save.qlv);
@@ -2219,13 +2225,13 @@ function renderTitle() {
   const curName = curArt ? curArt.n : '';
 
   let qSub = maxQ ? 'さいだいレベル達成！' : 'つぎのLvまで あと ' + qs.toNext + ' こ（' + save.qexp + '/' + need + '）';
-  if (!maxQ && qs.canUnlock) qSub = '✨ いまエサをあげると「' + qs.unlocks.join('・') + '」が解放！';
-  else if (!maxQ && qs.canLvUp) qSub = '✨ いまエサをあげると Lv.' + qs.afterLv + ' にアップ！';
+  if (!maxQ && qs.canUnlock) qSub = '✨ いま食べ物をあげると「' + qs.unlocks.join('・') + '」が解放！';
+  else if (!maxQ && qs.canLvUp) qSub = '✨ いま食べ物をあげると Lv.' + qs.afterLv + ' にアップ！';
   else if (!maxQ && qs.nextUnlock) qSub += ' ｜ 次の解放 Lv.' + qs.nextUnlock.lv + ' まであと' + qs.toUnlock;
 
   const foodBadge = (qs.canLvUp || qs.canUnlock)
     ? '<span class="hq-food ready">🍬 ' + save.food + ' ✨育成可</span>'
-    : '<span class="hq-food">🍬 エサ ' + save.food + '</span>';
+    : '<span class="hq-food">🍬 食べ物 ' + save.food + '</span>';
 
   const misRows = save.mis.list.map(m => {
     const d = MISSION_POOL[m.i], p = Math.min(m.p, d.n);
@@ -2295,7 +2301,7 @@ function renderColony() {
   $('#qTitle').textContent = qTitle(lv);
   $('#qBar').style.width = (max ? 100 : clamp(100 * save.qexp / need, 0, 100)) + '%';
   $('#qExp').textContent = max ? 'さいだいレベル！' : 'つぎのレベルまで あと ' + qs.toNext + ' こ（' + save.qexp + ' / ' + need + '）';
-  let foodMsg = '🍬 しょくりょうこのエサ：' + save.food + ' こ';
+  let foodMsg = '🍬 しょくりょうこの食べ物：' + save.food + ' こ';
   if (qs.canUnlock) foodMsg += ' ✨ いまあげると「' + qs.unlocks.join('・') + '」が解放されるよ！';
   else if (qs.canLvUp) foodMsg += ' ✨ いまあげると Lv.' + qs.afterLv + ' にあがるよ！';
   else if (qs.nextUnlock) foodMsg += ' ｜ 次の解放（Lv.' + qs.nextUnlock.lv + ' ' + qs.nextUnlock.label + '）まで あと ' + qs.toUnlock + ' こ';
@@ -2559,7 +2565,7 @@ function packRewardsText(p) {
   const parts = [];
   if (p.undoSubDays > 0) parts.push('♾️ もどす使い放題パス（' + p.undoSubDays + '日間）');
   if (p.undoT > 0) parts.push('↶ もどす券 +' + p.undoT.toLocaleString() + '回');
-  if (p.food > 0) parts.push('🍬 エサ +' + p.food.toLocaleString());
+  if (p.food > 0) parts.push('🍬 食べ物 +' + p.food.toLocaleString());
   if (p.coins > 0) parts.push('🪙 コイン +' + p.coins.toLocaleString());
   if (p.tickets > 0) parts.push('🎟️ ガチャ券 +' + p.tickets.toLocaleString() + 'まい');
   return parts.join(' ／ ');
@@ -2657,7 +2663,7 @@ function renderShop() {
       : '<span class="sk-pill">↶ もどす <b>' + (save.undoT || 0) + '回</b></span>';
     wallet.innerHTML =
       undoBadge +
-      '<span class="sk-pill">🍬 エサ <b>' + save.food.toLocaleString() + '</b></span>' +
+      '<span class="sk-pill">🍬 食べ物 <b>' + save.food.toLocaleString() + '</b></span>' +
       '<span class="sk-pill coin">🪙 コイン <b>' + save.coins.toLocaleString() + '</b></span>' +
       '<span class="sk-pill">🎟️ 券 <b>' + save.tickets.toLocaleString() + '</b></span>';
   }
@@ -2674,8 +2680,8 @@ function renderShop() {
   const listEl = $('#shopList');
   if (!listEl) return;
   const groups = cat === 'all'
-    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット'], ['food', '🍬 女王さまのエサ'], ['coin', '🪙 コイン（おたからばこ）']]
-    : [[cat, cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまのエサ' : '🪙 コイン']];
+    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット'], ['food', '🍬 女王さまの食べ物'], ['coin', '🪙 コイン（おたからばこ）']]
+    : [[cat, cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
   let html = '';
   for (const [gCat, gTitle] of groups) {
     const items = SHOP_PACKS.filter(x => x.cat === gCat);
@@ -3057,7 +3063,7 @@ function doMainSkill() {
   };
   const fxFoodOrb = (n) => {
     for (let k = 0; k < 3; k++) addSkillFx({ kind: 'fly', x0: cx + (k - 1) * 20, y0: cy, x1: nestX, y1: nestY, ico: '🍬', col: '#ff85b3', sz: 16, arc: -30, dur: 0.54, delay: k * 0.07 });
-    popup('🍬 エサ +' + n, nestX, nestY - nestR * 1.4, '#ff85b3');
+    popup('🍬 食べ物 +' + n, nestX, nestY - nestR * 1.4, '#ff85b3');
   };
   switch (sk.type) {
     case 'sweepH': {
@@ -3127,7 +3133,7 @@ function doMainSkill() {
       if (del > 0) effs.push('📦 ' + del + 'こ即おとどけ');
       else { const pl = skillAutoPlace(1); if (pl > 0) effs.push('✨ 箱1つ自動セット'); }
       const fAdd = lv * 4;
-      if (G.run) { G.run.food += fAdd; fxFoodOrb(fAdd); effs.push('🍬 エサ +' + fAdd); }
+      if (G.run) { G.run.food += fAdd; fxFoodOrb(fAdd); effs.push('🍬 食べ物 +' + fAdd); }
       break;
     }
     case 'freeze': {
@@ -3148,7 +3154,7 @@ function doMainSkill() {
       for (let k = 0; k < 2; k++) addSkillFx({ kind: 'fly', x0: cx + (k ? 18 : -18), y0: cy, x1: cx, y1: 6, ico: '⏱️', col: '#3cd6a8', sz: 18, arc: -20, dur: 0.55, delay: k * 0.08 });
       popup('⏱ -' + tCut + '秒！', cx, Math.max(30, oy + cs), '#3cd6a8', true);
       fxFoodOrb(fAdd);
-      effs.push('⏱ タイム -' + tCut + '秒', '🍬 エサ +' + fAdd);
+      effs.push('⏱ タイム -' + tCut + '秒', '🍬 食べ物 +' + fAdd);
       break;
     }
     case 'fever': {
@@ -3183,7 +3189,7 @@ function doMainSkill() {
       const pl = skillAutoPlace(lv >= 4 ? 2 : 1);
       if (pl > 0) effs.push('✨ 箱' + pl + 'つ自動セット');
       const fAdd = lv * 4;
-      if (G.run) { G.run.food += fAdd; fxFoodOrb(fAdd); effs.push('🍬 エサ +' + fAdd); }
+      if (G.run) { G.run.food += fAdd; fxFoodOrb(fAdd); effs.push('🍬 食べ物 +' + fAdd); }
       break;
     }
   }
@@ -3407,7 +3413,7 @@ const LESSONS = {
     { delay: 0.35, at: () => elRect('#ov-jam .card', 2), t: '<b>だいじょうぶ！</b><br><b>⏪ボタン</b>で解ける所まで一気に戻れるよ' }
   ] },
   coins: { ov: 'clear', steps: () => [
-    { delay: 1.0, scroll: '#ov-clear .restot', at: () => elRect('#ov-clear .restot', 4), t: '<b>🪙コイン＆🍬エサGET！</b><br>女王さま育成やヒントに使えるよ' }
+    { delay: 1.0, scroll: '#ov-clear .restot', at: () => elRect('#ov-clear .restot', 4), t: '<b>🪙コイン＆🍬食べ物GET！</b><br>女王さま育成やヒントに使えるよ' }
   ] },
   home: { ov: 'title', steps: () => [
     { delay: 0.35, at: () => elRect('.mrow', 6), t: '<b>🏠 ホームへようこそ！</b><br>女王さま育成・ミッション・きせかえが遊べるよ' }
@@ -3492,7 +3498,7 @@ const Tut = {
   poll() {
     const ov = G.overlay || null;
     if (!ov && G.s && !G.loading) {
-      if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆エサ2倍！詰み防止つき', 3.4);
+      if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！詰み防止つき', 3.4);
       if (G.gold.size && TR.gold()) showMicroGuide('gold', '✨', '金のキャンディ発見！', '運ぶとクリア時に🪙+15ボーナス', 3.4);
       const mgBusy = !!(_mgState.el && _mgState.el.classList.contains('on'));
       if (!mgBusy && !this.gameBusy()) {
@@ -3664,8 +3670,8 @@ const HELP_PAGES = [
   { k: 'read', h: '🧠 先読みボーナス', t: '奥の色の箱を先に置いて、あとで全部運べたら「ナイス先読み」で🪙ボーナス！' },
   { k: 'time', h: '⏱️ タイムで★★★', t: 'クリアタイムで★1〜3。コンボやフィーバー・スキルで速くなるよ！ゆっくりでもクリアOK！' },
   { k: 'rewind', h: '⏪ 何手でももどせる', t: '渋滞しても解ける所まで一気に戻れるよ。毎面1回目の「もどす」と「最初から」は無料！' },
-  { k: 'fever', h: '🔥 フィーバー＆金キャンディ', t: 'テンポよく運ぶとFEVER！速さUP＆エサ2倍＆詰み防止。金のキャンディは🪙+15！' },
-  { k: 'queen', h: '👑 女王さま育成', t: '集めたエサで女王さまがLvアップ！おへやと便利な特技がどんどん増えるよ。' }
+  { k: 'fever', h: '🔥 フィーバー＆金キャンディ', t: 'テンポよく運ぶとFEVER！速さUP＆食べ物2倍＆詰み防止。金のキャンディは🪙+15！' },
+  { k: 'queen', h: '👑 女王さま育成', t: '集めた食べ物で女王さまがLvアップ！おへやと便利な特技がどんどん増えるよ。' }
 ];
 function openHelp(from) {
   G.helpFrom = from; G.helpPage = 0; G.helpT = G.rt;
@@ -3877,7 +3883,7 @@ function drawHelp(cv, k, t) {
       g.lineWidth = 5; g.strokeStyle = 'hsl(' + hue + ',95%,62%)'; roundRect(g, 14, 16, 176, 110, 18); g.stroke();
       for (let y = 0; y < 2; y++) for (let x = 0; x < 6; x++) hCandy(g, 47 + x * 22, 42 + y * 22, 20, [0, 1, 2, 3, 7, 9][(x + y * 2) % 6]);
       hText(g, 'FEVER!!', 102, 16, 16, 'hsl(' + ((hue + 180) % 360) + ',90%,55%)');
-      hText(g, 'はやい！ エサ×2', 102, 88, 13, '#e46a92');
+      hText(g, 'はやい！ 食べ物×2', 102, 88, 13, '#e46a92');
       for (let a = 0; a < 3; a++) hAnt(g, 26 + ((t * 120 + a * 55) % 150), 122, 8, [0, 7, 2][a], Math.floor(t * 20 + a), 1, [0, 7, 2][a]);
       const p = 0.5 + 0.5 * Math.sin(t * 6);
       hCandy(g, 246, 56, 34, 2);

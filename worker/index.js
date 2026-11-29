@@ -589,6 +589,21 @@ async function readStageStatsIssue(ghHeaders) {
   return { ok: true, iss, stats };
 }
 
+async function readOfficialStatsIssue(ghHeaders) {
+  const listRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?labels=official-stage-stats&state=open&per_page=1`, { headers: ghHeaders });
+  if (!listRes.ok) return { ok: false, iss: null, stats: Object.create(null) };
+  const existing = await listRes.json();
+  const iss = Array.isArray(existing) && existing[0] ? existing[0] : null;
+  let stats = Object.create(null);
+  if (iss && iss.body) {
+    const m = iss.body.match(/<!--\s*OFFICIAL_STATS_JSON:([\s\S]*?)-->/);
+    if (m) {
+      try { stats = safeDict(JSON.parse(m[1])); } catch {}
+    }
+  }
+  return { ok: true, iss, stats };
+}
+
 async function saveStatsCache(env, stats) {
   STATS_CACHE = { stats, exp: Date.now() + STATS_MEM_TTL_MS };
   if (env && env.RATE_LIMIT_KV) {
@@ -689,6 +704,7 @@ async function handleStageStatPost(request, env, cors) {
   const hash = String(body.hash || '').trim();
   const event = String(body.event || '').trim();
   const sec = Number(body.sec);
+  const label = cleanMdLine(String(body.label || ''), 40).replace(/\|/g, '');
   if (!/^[A-Za-z0-9_-]{6,32}$/.test(hash) || FORBIDDEN_KEYS.has(hash)) {
     return jsonRes({ ok: false, error: 'Invalid hash' }, 400, cors);
   }
@@ -696,9 +712,15 @@ async function handleStageStatPost(request, env, cors) {
     return jsonRes({ ok: false, error: 'Invalid event' }, 400, cors);
   }
 
-  const validHashes = await getValidStageHashes(env);
-  if (validHashes && !validHashes.has(hash)) {
-    return jsonRes({ ok: false, error: 'Unknown stage hash' }, 404, cors);
+  const isOfficial = /^official_[1-9]\d{0,3}$/.test(hash);
+  if (isOfficial && !['like', 'unlike', 'up', 'down'].includes(event)) {
+    return jsonRes({ ok: false, error: 'Invalid official event' }, 400, cors);
+  }
+  if (!isOfficial) {
+    const validHashes = await getValidStageHashes(env);
+    if (validHashes && !validHashes.has(hash)) {
+      return jsonRes({ ok: false, error: 'Unknown stage hash' }, 404, cors);
+    }
   }
 
   // クライアント自己申告の clientId ではなく IP ベースでレート制限・重複防止を行う
@@ -743,6 +765,55 @@ async function handleStageStatPost(request, env, cors) {
     'User-Agent': 'antflow-post-worker',
     'Content-Type': 'application/json'
   };
+
+  if (isOfficial) {
+    const { ok, iss, stats } = await readOfficialStatsIssue(ghHeaders);
+    if (!ok) return jsonRes({ ok: false, error: 'GitHub read failed' }, 502, cors);
+    const prev = (stats[hash] && typeof stats[hash] === 'object') ? stats[hash] : {};
+    const cur = {
+      l: label || String(prev.l || ''),
+      lk: Number(prev.lk) || 0,
+      up: Number(prev.up) || 0,
+      dn: Number(prev.dn) || 0
+    };
+    if (event === 'like') cur.lk += 1;
+    else if (event === 'unlike') cur.lk = Math.max(0, cur.lk - 1);
+    else if (event === 'up') cur.up += 1;
+    else if (event === 'down') cur.dn += 1;
+    stats[hash] = cur;
+
+    const entries = Object.entries(stats)
+      .filter(([k]) => /^official_[1-9]\d{0,3}$/.test(k))
+      .sort((a, b) => ((b[1].up || 0) + (b[1].dn || 0) + (b[1].lk || 0)) - ((a[1].up || 0) + (a[1].dn || 0) + (a[1].lk || 0)))
+      .slice(0, 300);
+    const compact = Object.fromEntries(entries);
+    let md = '### 📊 公式ステージ評価（自動集計）\n';
+    md += '<!-- OFFICIAL_STATS_JSON:' + JSON.stringify(compact) + ' -->\n\n';
+    md += '| ステージ | ID | いいね | 👍 | 👎 | 好評価率 |\n| --- | --- | ---: | ---: | ---: | ---: |\n';
+    entries.slice(0, 200).forEach(([h, s]) => {
+      const totV = (s.up || 0) + (s.dn || 0);
+      const rate = totV > 0 ? Math.round(100 * (s.up || 0) / totV) + '%' : '-';
+      md += `| ${cleanMdLine(s.l || h, 40).replace(/\|/g, '')} | ${h} | ${s.lk || 0} | ${s.up || 0} | ${s.dn || 0} | ${rate} |\n`;
+    });
+
+    let wRes;
+    if (iss) {
+      wRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues/${iss.number}`, {
+        method: 'PATCH',
+        headers: ghHeaders,
+        body: JSON.stringify({ body: md })
+      });
+    } else {
+      wRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues`, {
+        method: 'POST',
+        headers: ghHeaders,
+        body: JSON.stringify({ title: '[集計] 公式ステージ評価', labels: ['official-stage-stats'], body: md })
+      });
+    }
+    if (!wRes.ok) return jsonRes({ ok: false, error: 'GitHub write failed' }, 502, cors);
+    return jsonRes({ ok: true, stat: cur }, 200, cors);
+  }
+
   const { ok, iss, stats } = await readStageStatsIssue(ghHeaders);
   if (!ok) return jsonRes({ ok: false, error: 'GitHub read failed' }, 502, cors);
 
