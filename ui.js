@@ -518,10 +518,11 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .day b{display:block;font-size:11px}
 .day.got{opacity:.45}
 .day.today{background:#fff4c9;outline:3px solid #ffcf3a}
-.cfdesc{background:#fff;border-radius:14px;padding:10px 12px;border:2px solid #ffd3e2;font-size:13px;font-weight:800;line-height:1.5;text-align:left;margin:8px 0}
-.cfcost{background:#fffbe6;border-radius:12px;padding:8px 12px;border:2px solid #ffe39a;font-size:13px;font-weight:900;color:#8a5a00;margin:8px 0}
+.cfdesc{background:#fff;border-radius:14px;padding:10px 12px;border:2px solid #ffd3e2;font-size:13px;font-weight:800;line-height:1.5;text-align:left;margin:8px 0;white-space:pre-line}
+.cfcost{background:#fffbe6;border-radius:12px;padding:8px 12px;border:2px solid #ffe39a;font-size:13px;font-weight:900;color:#8a5a00;margin:8px 0;line-height:1.45;white-space:pre-line}
 .cfrow{display:flex;gap:8px;margin-top:12px}
 .cfrow .big{flex:1;margin:0}
+#ov-confirm .cfrow .big{font-size:14.5px;white-space:nowrap;padding:0 8px}
 #ov-help .help{max-height:none;overflow:visible;text-align:center}
 .hpic{position:relative;margin:2px auto 6px;max-width:300px;cursor:pointer}
 #hCv{display:block;width:100%;aspect-ratio:300/140;border-radius:18px;background:linear-gradient(#e6f6ff,#fff6e6);border:3px solid #fff;box-shadow:0 4px 0 #ecd3a8}
@@ -627,9 +628,12 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-items{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 3px}
 .shop-chip{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:8px;background:#fff7e6;border:1px solid #ffe09a;font-size:10.5px;font-weight:900;color:#7a4b00}
 .shop-desc{font-size:10.5px;font-weight:700;color:#6e5068;line-height:1.35}
-.shop-buy{flex:0 0 auto;min-width:78px;min-height:38px;padding:4px 8px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 12px/1.15 var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.shop-calc{margin:3px 0;padding:3px 6px;border-radius:8px;background:#fff0f6;border:1.5px solid #ffc2d8;font-size:10px;font-weight:800;color:#a82458;line-height:1.35}
+.shop-calc b{font-weight:900;color:#c2185b}
+.shop-buy{flex:0 0 auto;min-width:86px;min-height:42px;padding:4px 8px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 11.5px/1.15 var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.shop-buy b{font-size:12px;font-weight:900}
 .shop-buy.multi{background:linear-gradient(180deg,#ff92c2,#ff5a8a);color:#fff;box-shadow:0 3px 0 #c93b68}
-.shop-buy small{display:block;font-size:9px;font-weight:900;opacity:.92;margin-top:1px}
+.shop-buy small{display:block;font-size:9px;font-weight:900;opacity:.95;line-height:1.2}
 .shop-buy:active{transform:translateY(2px);box-shadow:none}
 .shop-buy:disabled{background:#e9e2e6;color:#8a7882;box-shadow:none;cursor:default}
 .shop-note{font-size:10.5px;font-weight:700;color:#8a6a7a;margin:6px 0 2px;line-height:1.45;text-align:left}
@@ -3414,6 +3418,25 @@ function shopQtyFor(p, qty) {
   if (!p || p.once) return 1;
   return Math.max(1, Math.min(99, Math.floor(qty) || 1));
 }
+function formatJpyJa(yen) {
+  const v = Math.max(0, Math.round(Number(yen) || 0));
+  if (v >= 100000000) {
+    const oku = Math.floor(v / 100000000);
+    const man = Math.floor((v % 100000000) / 10000);
+    return man > 0 ? (oku.toLocaleString() + '億' + man.toLocaleString() + '万円') : (oku.toLocaleString() + '億円');
+  }
+  if (v >= 10000) {
+    const man = Math.floor(v / 10000);
+    const rem = v % 10000;
+    return rem > 0 ? (man.toLocaleString() + '万' + rem.toLocaleString() + '円') : (man.toLocaleString() + '万円');
+  }
+  return v.toLocaleString() + '円';
+}
+function formatJpyFull(yen) {
+  const v = Math.max(0, Math.round(Number(yen) || 0));
+  const base = '¥' + v.toLocaleString();
+  return v >= 10000 ? (base + '（' + formatJpyJa(v) + '）') : base;
+}
 function packRewardsText(p, qty) {
   const n = shopQtyFor(p, qty);
   const parts = [];
@@ -3486,13 +3509,18 @@ function buyShopPack(packId, qty) {
   const n = shopQtyFor(p, qty == null ? (G.shopQty || 1) : qty);
   const totalJpy = p.priceJpy * n;
   const qtyTag = n > 1 ? (' ×' + n) : '';
+  const unitTxt = formatJpyFull(p.priceJpy);
+  const totalTxt = formatJpyFull(totalJpy);
+  const calcLine = n > 1 ? ('単価 ' + unitTxt + ' × ' + n + '個 ＝ 総額 ' + totalTxt) : ('価格：' + totalTxt);
   const rewards = packRewardsText(p, n);
   if (save.settings.dev) {
     confirmSpend({
       title: '🛠️ テスト購入：' + p.e + ' ' + p.n + qtyTag,
-      desc: '【開発モード専用】実際の決済（¥' + totalJpy.toLocaleString() + '）は行われず、開発用セーブデータにアイテムが付与されます。\n\n付与内容：' + rewards,
-      costText: 'テスト価格：¥' + totalJpy.toLocaleString() + (n > 1 ? '（' + n + '個まとめて）' : '') + '（無料テスト）',
-      okLabel: '🧪 テスト購入する'
+      desc: '【開発モード専用】実際の決済は行われず、開発用セーブデータにアイテムが付与されます。\n\n' + calcLine + '\n付与内容：' + rewards,
+      costText: n > 1
+        ? ('総額：' + totalTxt + '\n（単価 ' + unitTxt + ' × ' + n + '個・無料テスト）')
+        : ('総額：' + totalTxt + '（無料テスト）'),
+      okLabel: '🧪 テスト購入'
     }, () => {
       const rid = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const r = grantShopPack(p.id, rid, n);
@@ -3503,9 +3531,11 @@ function buyShopPack(packId, qty) {
   if (!isLiveShopReady()) {
     Sound.tap();
     confirmSpend({
-      title: '🛍️ ' + p.e + ' ' + p.n + qtyTag + '（¥' + totalJpy.toLocaleString() + '）',
-      desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからアイテムやパスを直接購入できるようになります。\n\n内容：' + rewards + '\n※ 開発モードONでテスト購入の動きをお試しいただけます。',
-      costText: '予定価格：¥' + totalJpy.toLocaleString() + (n > 1 ? '（' + n + '個まとめて）' : '') + '（現在準備中）',
+      title: '🛍️ ' + p.e + ' ' + p.n + qtyTag,
+      desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからアイテムやパスを直接購入できるようになります。\n\n' + calcLine + '\n内容：' + rewards + '\n※ 開発モードONでテスト購入の動きをお試しいただけます。',
+      costText: n > 1
+        ? ('お支払い総額：' + totalTxt + '\n（単価 ' + unitTxt + ' × ' + n + '個・現在準備中）')
+        : ('予定総額：' + totalTxt + '（現在準備中）'),
       okLabel: 'とじる',
       okOnly: true
     }, () => {});
@@ -3531,10 +3561,10 @@ function renderShop() {
   if (banner) {
     banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
     banner.textContent = dev
-      ? '🛠️ 開発モード中：最大¥100,000パック＆まとめ買い（×1〜×10）を無料テスト購入できます'
+      ? '🛠️ 開発モード中：単価最大100万円パック＆まとめ買い×10（総額最大1,000万円）を無料テスト購入できます'
       : isLiveShopReady()
-        ? '✨ 最大¥100,000の大容量パック＆まとめ買い（×1〜×10）で一気に育成・ガチャ補充できます！'
-        : '🛍️ 決済機能は準備中です（最大¥100,000パック＆まとめ買い×1〜×10対応。開発モードONでテスト購入可）';
+        ? '✨ 単価最大100万円の大容量パック＆まとめ買い×10（総額最大1,000万円）で一気に育成・ガチャ補充できます！'
+        : '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応。開発モードONでテスト購入可）';
   }
   $('#shopTabs').querySelectorAll('.shop-tab').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
   const qBar = $('#shopQtyBar');
@@ -3542,7 +3572,7 @@ function renderShop() {
   const listEl = $('#shopList');
   if (!listEl) return;
   const groups = cat === 'all'
-    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜¥100,000）'], ['food', '🍬 女王さまの食べ物（〜¥50,000）'], ['coin', '🪙 コイン（〜¥100,000）']]
+    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜100万円）'], ['food', '🍬 女王さまの食べ物（〜5万円）'], ['coin', '🪙 コイン（〜10万円）']]
     : [[cat, cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
   let html = '';
   for (const [gCat, gTitle] of groups) {
@@ -3561,15 +3591,25 @@ function renderShop() {
       if (p.coins > 0) chips.push('<span class="shop-chip">🪙 ' + (p.coins * n).toLocaleString() + '</span>');
       if (p.tickets > 0) chips.push('<span class="shop-chip">🎟️ ' + (p.tickets * n).toLocaleString() + 'まい</span>');
       const btnPrice = '¥' + totalJpy.toLocaleString();
-      const btnLbl = boughtOnce
-        ? '購入ずみ'
-        : ((dev ? '🧪 ' : '') + btnPrice + (n > 1 ? '<small>×' + n + ' まとめ</small>' : ''));
+      const totalJa = totalJpy >= 10000 ? formatJpyJa(totalJpy) : '';
+      let btnLbl = '購入ずみ';
+      if (!boughtOnce) {
+        if (n > 1) {
+          btnLbl = '<small>総額（×' + n + '）</small><b>' + (dev ? '🧪 ' : '') + btnPrice + '</b>' + (totalJa ? '<small>' + totalJa + '</small>' : '');
+        } else {
+          btnLbl = '<b>' + (dev ? '🧪 ' : '') + btnPrice + '</b>' + (totalJa ? '<small>' + totalJa + '</small>' : '');
+        }
+      }
+      const calcHtml = n > 1
+        ? '<div class="shop-calc">単価 ' + formatJpyFull(p.priceJpy) + ' × ' + n + '個 ＝ <b>総額 ' + formatJpyFull(totalJpy) + '</b></div>'
+        : '';
       html +=
         '<div class="shop-card' + (p.vip ? ' vip' : featured ? ' featured' : '') + (boughtOnce ? ' bought' : '') + '">' +
           '<div class="shop-ico">' + p.e + '</div>' +
           '<div class="shop-mid">' +
             '<div class="shop-top"><span class="shop-name">' + p.n + '</span><span class="shop-tag">' + p.tag + '</span>' + (n > 1 ? '<span class="shop-qty-badge">×' + n + '</span>' : '') + '</div>' +
             '<div class="shop-items">' + chips.join('') + '</div>' +
+            calcHtml +
             '<div class="shop-desc">' + p.desc + '</div>' +
           '</div>' +
           '<button type="button" class="shop-buy' + (n > 1 ? ' multi' : '') + '" data-pack="' + p.id + '"' + (boughtOnce ? ' disabled' : '') + '>' + btnLbl + '</button>' +
