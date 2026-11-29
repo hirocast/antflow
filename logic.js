@@ -453,6 +453,7 @@ function persist() {
   try {
     if (save && save.settings) save.settings.dev = !!devMode;
     localStorage.setItem(activeSaveKey(), JSON.stringify(save));
+    if (!devMode && typeof window.AF_onSavePersist === 'function') window.AF_onSavePersist();
   } catch (e) { /* 無視 */ }
 }
 function switchSaveMode(nextDev) {

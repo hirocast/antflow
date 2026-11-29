@@ -1357,6 +1357,112 @@ async function handleTransferClaim(request, env, cors) {
   return jsonRes({ ok: true, data: safeDict(stored.d) }, 200, cors);
 }
 
+const CLOUD_TTL_SEC = 365 * 86400; // 365日間保持（同期ごとに延長）
+async function cloudTokenHash(uid, token, env) {
+  const salt = (env && env.ANON_SECRET) ? String(env.ANON_SECRET) : 'antflow-cloud-v1';
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256', enc.encode(salt + ':' + uid + ':' + token));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function handleCloudSync(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 131072);
+  if (errorRes) return errorRes;
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: 'クラウド保存が利用できません（KV未設定）' }, 503, cors);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (checkBurstLimit(ip)) {
+    return jsonRes({ ok: false, error: 'アクセスが集中しています。少し待ってね' }, 429, cors);
+  }
+  const uid = String(body.uid || '').trim();
+  const token = String(body.token || '').trim();
+  if (!/^[A-Za-z0-9_-]{12,32}$/.test(uid) || token.length < 24 || token.length > 96) {
+    return jsonRes({ ok: false, error: 'クラウドIDまたは鍵の形式が正しくありません' }, 400, cors);
+  }
+  if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) {
+    return jsonRes({ ok: false, error: '保存データが正しくありません' }, 400, cors);
+  }
+  const cleanData = Object.create(null);
+  let totalBytes = 0, keyCount = 0;
+  for (const [k, v] of Object.entries(body.data)) {
+    if (!TRANSFER_ALLOW_KEYS.has(k) || typeof v !== 'string') continue;
+    totalBytes += v.length;
+    if (totalBytes > 110000) return jsonRes({ ok: false, error: 'データが大きすぎます' }, 413, cors);
+    cleanData[k] = v;
+    keyCount++;
+  }
+  if (!keyCount) return jsonRes({ ok: false, error: '保存するデータがありません' }, 400, cors);
+
+  const kvKey = 'cloud-save:' + uid;
+  const tokHash = await cloudTokenHash(uid, token, env);
+  const existing = await env.RATE_LIMIT_KV.get(kvKey, 'json');
+  if (existing && existing.th && existing.th !== tokHash) {
+    return jsonRes({ ok: false, error: '認証に失敗しました' }, 403, cors);
+  }
+  const metaIn = (body.meta && typeof body.meta === 'object') ? body.meta : {};
+  const meta = {
+    cleared: Math.max(0, Math.floor(Number(metaIn.cleared) || 0)),
+    qlv: Math.max(1, Math.floor(Number(metaIn.qlv) || 1)),
+    coins: Math.max(0, Math.floor(Number(metaIn.coins) || 0)),
+    receipts: Math.max(0, Math.floor(Number(metaIn.receipts) || 0))
+  };
+  // 誤って初期セーブで進んだクラウドデータを上書きしないよう保護（force=true で上書き許可）
+  if (existing && existing.meta && !body.force) {
+    const em = existing.meta;
+    const cloudAhead = (em.cleared > meta.cleared && meta.cleared === 0) || (em.receipts > meta.receipts);
+    if (cloudAhead) {
+      return jsonRes({ ok: true, conflict: true, cloudMeta: em, updatedAt: existing.updatedAt || 0 }, 200, cors);
+    }
+  }
+  const now = Date.now();
+  const rev = ((existing && Number(existing.rev)) || 0) + 1;
+  try {
+    await env.RATE_LIMIT_KV.put(
+      kvKey,
+      JSON.stringify({ th: tokHash, d: cleanData, meta, rev, updatedAt: now }),
+      { expirationTtl: CLOUD_TTL_SEC }
+    );
+  } catch {
+    return jsonRes({ ok: false, error: 'クラウド保存に失敗しました' }, 502, cors);
+  }
+  return jsonRes({ ok: true, rev, updatedAt: now, meta }, 200, cors);
+}
+
+async function handleCloudRestore(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 4096);
+  if (errorRes) return errorRes;
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: 'クラウド復元が利用できません（KV未設定）' }, 503, cors);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (checkBurstLimit(ip)) {
+    return jsonRes({ ok: false, error: 'アクセスが集中しています。少し待ってね' }, 429, cors);
+  }
+  const uid = String(body.uid || '').trim();
+  const token = String(body.token || '').trim();
+  if (!/^[A-Za-z0-9_-]{12,32}$/.test(uid) || token.length < 24 || token.length > 96) {
+    return jsonRes({ ok: false, error: 'クラウドIDまたは鍵の形式が正しくありません' }, 400, cors);
+  }
+  const kvKey = 'cloud-save:' + uid;
+  const existing = await env.RATE_LIMIT_KV.get(kvKey, 'json');
+  if (!existing || !existing.d || typeof existing.d !== 'object') {
+    return jsonRes({ ok: true, found: false }, 200, cors);
+  }
+  const tokHash = await cloudTokenHash(uid, token, env);
+  if (!existing.th || existing.th !== tokHash) {
+    return jsonRes({ ok: false, error: '認証に失敗しました（キーを確認してください）' }, 403, cors);
+  }
+  return jsonRes({
+    ok: true,
+    found: true,
+    data: safeDict(existing.d),
+    meta: existing.meta || null,
+    rev: existing.rev || 1,
+    updatedAt: existing.updatedAt || 0
+  }, 200, cors);
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -1396,6 +1502,12 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/transfer/claim') {
       return handleTransferClaim(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/cloud/sync') {
+      return handleCloudSync(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/cloud/restore') {
+      return handleCloudRestore(request, env, cors);
     }
 
     if (request.method !== 'POST' || (url.pathname !== '/post' && url.pathname !== '/')) {

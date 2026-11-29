@@ -6197,21 +6197,73 @@ layout();
   const ALLOW_SET = new Set(TRANSFER_KEYS);
   const WORKER_BASE = (window.AF_POST_API || 'https://antflow.hiroshi-artcast.workers.dev/post').replace(/\/post\/?$/, '').replace(/\/$/, '');
 
+  const CLOUD_ACC_KEY = 'antflow-cloud-acc-v1';
+  const CLOUD_SYNC_META_KEY = 'antflow-cloud-sync-meta-v1';
+  const IDB_NAME = 'antflow-vault-v1', IDB_STORE = 'kv';
+
   const updBtn = $('#bAppUpdate');
   if (updBtn) {
-    updBtn.insertAdjacentHTML('beforebegin', '<button class="big sec" id="bSetTransfer">💾 セーブデータの引継ぎ</button>');
+    updBtn.insertAdjacentHTML('beforebegin', '<button class="big sec" id="bSetTransfer">☁️ 自動ログイン・セーブ引継ぎ</button>');
   }
+
+  // Game Center風の自動ログインお知らせピルバナー（起動時に上部からスッと表示）
+  const banStyle = document.createElement('style');
+  banStyle.textContent =
+    '#afLoginBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:85;display:flex;align-items:center;gap:8px;max-width:min(92vw,340px);padding:8px 14px;border-radius:999px;background:rgba(255,253,248,.96);border:2.5px solid #9ad9b8;box-shadow:0 8px 22px rgba(45,28,60,.22),0 2px 0 #7ac6a0;color:var(--ink);font:800 11.5px var(--rf);cursor:pointer;opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.2,1.25,.4,1),opacity .28s ease}' +
+    '#afLoginBanner.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
+    '#afLoginBanner .alb-ico{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#66d6a3,#45a8e6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto;box-shadow:0 2px 6px rgba(69,168,230,.35)}' +
+    '#afLoginBanner .alb-tx{text-align:left;line-height:1.25;min-width:0}' +
+    '#afLoginBanner .alb-tx b{display:block;font-size:12px;color:#1b6e4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#afLoginBanner .alb-tx small{display:block;font-size:10px;font-weight:700;color:#6c5a70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  document.head.appendChild(banStyle);
+  const loginBanner = document.createElement('div');
+  loginBanner.id = 'afLoginBanner';
+  loginBanner.innerHTML = '<span class="alb-ico">☁️</span><div class="alb-tx"><b id="albTitle">自動ログイン完了</b><small id="albSub">クラウド保護ON</small></div>';
+  document.body.appendChild(loginBanner);
+  let albTimer = 0;
+  function showLoginBanner(icon, title, sub, ms) {
+    const ic = loginBanner.querySelector('.alb-ico');
+    if (ic) ic.textContent = icon || '☁️';
+    $('#albTitle').textContent = title;
+    $('#albSub').textContent = sub || '';
+    loginBanner.classList.add('on');
+    clearTimeout(albTimer);
+    albTimer = setTimeout(() => loginBanner.classList.remove('on'), ms || 3800);
+  }
+  loginBanner.addEventListener('click', () => {
+    loginBanner.classList.remove('on');
+    Sound.tap();
+    openTransfer(G.overlay || 'settings');
+  });
 
   const ov = document.createElement('div');
   ov.className = 'ov';
   ov.id = 'ov-transfer';
   ov.innerHTML =
     '<div class="card">' +
-    '<h2>💾 セーブデータの引継ぎ</h2>' +
+    '<h2>☁️ 自動ログイン・セーブ引継ぎ</h2>' +
     '<p class="fine" id="trSum" style="margin-bottom:8px"></p>' +
-    '<div style="background:#fff7fb;border:2px solid #ffd3e2;border-radius:14px;padding:10px;margin:6px 0;text-align:left">' +
+    '<div style="background:linear-gradient(180deg,#f1fcf6,#ffffff);border:2px solid #9fe0be;border-radius:14px;padding:10px;margin:6px 0;text-align:left">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">' +
+        '<span style="font:900 12px var(--rf);color:#1b6e4a">☁️ 登録不要の自動ログイン・クラウド保護</span>' +
+        '<span id="trCloudPill" style="font:900 10px var(--rf);padding:2px 7px;border-radius:999px;background:#dff7ea;color:#1b6e4a">保護ON</span>' +
+      '</div>' +
+      '<p class="fine" id="trCloudStat" style="margin:0 0 6px;line-height:1.45"></p>' +
+      '<div class="cfrow" style="margin:4px 0">' +
+        '<button type="button" class="big mint" id="bCloudSyncNow" style="height:40px;font-size:12px">☁️ いまクラウド保存</button>' +
+        '<button type="button" class="big sec" id="bCloudCopyKey" style="height:40px;font-size:12px">🔑 永久復元キーをコピー</button>' +
+      '</div>' +
+      '<details style="margin-top:6px"><summary style="font:800 11px var(--rf);color:#2a5c8a;cursor:pointer">🔑 永久復元キーからクラウド再ログインする</summary>' +
+        '<div style="margin-top:6px">' +
+          '<input id="trCloudKeyIn" type="text" maxlength="140" style="width:100%;box-sizing:border-box;border:1.5px solid #9fe0be;border-radius:10px;padding:7px 9px;font:800 12px monospace;color:var(--ink)" placeholder="AF1.から始まる復元キーを貼り付け">' +
+          '<button type="button" class="big" id="bCloudRestoreKey" style="margin-top:5px;height:38px;font-size:12px">☁️ このアカウントで復元・ログイン</button>' +
+        '</div>' +
+      '</details>' +
+      '<p class="fine" style="margin:6px 0 0;font-size:10px;opacity:.78;line-height:1.4">※ 登録不要で自動発行されたアカウントにより、端末内の二重保存（IndexedDB）＋クラウドへ自動バックアップしてセーブや購入履歴を保護します（App Storeネイティブ版ではGame Center連携に対応予定）。</p>' +
+    '</div>' +
+    '<div style="background:#fff7fb;border:2px solid #ffd3e2;border-radius:14px;padding:10px;margin:8px 0;text-align:left">' +
       '<div style="font:900 12px var(--rf);color:#c0507a;margin-bottom:4px">① 引継ぎコードを発行する（1回限り・24時間有効）</div>' +
-      '<p class="fine" style="margin:0 0 6px;line-height:1.45">機種変更や別のブラウザへの移動用です。<br>※ 不正配布を防ぐため、<b>1回使うと無効になり、発行は1日1回まで</b>です。</p>' +
+      '<p class="fine" style="margin:0 0 6px;line-height:1.45">機種変更や別のブラウザ・ホーム画面アプリへの移動用です。<br>※ 不正配布を防ぐため、<b>1回使うと無効になり、発行は1日1回まで</b>です。</p>' +
       '<button type="button" class="big mint" id="bTrCopy" style="margin-top:2px">🎫 引継ぎコードを発行する</button>' +
       '<div id="trOutBox" style="display:none;margin-top:8px;padding:8px;background:#fff;border:2px dashed #ff8fb3;border-radius:10px;text-align:center">' +
         '<div style="font:700 10px var(--rf);color:#8a6a7a">このコードを移動先で入力してね（24時間有効）</div>' +
@@ -6226,6 +6278,286 @@ layout();
     '<button type="button" class="big sec" id="bTrClose">とじる</button>' +
     '</div>';
   document.body.appendChild(ov);
+
+  // ---- IndexedDB 二重保存ヘルパー ----
+  function openVaultDb() {
+    return new Promise(resolve => {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  async function vaultGet(key) {
+    const db = await openVaultDb();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); resolve(null); };
+      } catch (e) { try { db.close(); } catch (_) {} resolve(null); }
+    });
+  }
+  async function vaultSet(key, val) {
+    const db = await openVaultDb();
+    if (!db) return false;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = () => { db.close(); resolve(true); };
+        tx.onerror = () => { db.close(); resolve(false); };
+      } catch (e) { try { db.close(); } catch (_) {} resolve(false); }
+    });
+  }
+
+  function randStr(len) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    const b = new Uint8Array(len);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+    else for (let i = 0; i < len; i++) b[i] = Math.floor(Math.random() * 256);
+    let out = '';
+    for (let i = 0; i < len; i++) out += chars[b[i] % chars.length];
+    return out;
+  }
+  function shortPlayerId(uid) {
+    const clean = String(uid || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return 'AF-' + (clean.slice(0, 4) || '0000') + '-' + (clean.slice(-4) || '0000');
+  }
+  function collectTransferData() {
+    const data = Object.create(null);
+    for (const k of TRANSFER_KEYS) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      } catch (e) {}
+    }
+    return data;
+  }
+  function extractMetaFromData(data) {
+    let cleared = 0, qlv = 1, coins = 0, receipts = 0;
+    try {
+      const raw = data && data[SAVE_KEY] ? JSON.parse(data[SAVE_KEY]) : null;
+      if (raw && typeof raw === 'object') {
+        if (raw.cleared && typeof raw.cleared === 'object') {
+          for (const k of Object.keys(raw.cleared)) if (raw.cleared[k]) cleared++;
+        }
+        qlv = Math.max(1, Math.floor(Number(raw.qlv) || 1));
+        coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
+        receipts = Array.isArray(raw.shopReceipts) ? raw.shopReceipts.length : 0;
+      }
+    } catch (e) {}
+    return { cleared, qlv, coins, receipts };
+  }
+  function applyRestoredData(data) {
+    let applied = 0;
+    for (const [k, v] of Object.entries(data || {})) {
+      if (ALLOW_SET.has(k) && typeof v === 'string') {
+        try { localStorage.setItem(k, v); applied++; } catch (e) {}
+      }
+    }
+    return applied;
+  }
+
+  let cloudAcc = null;
+  let cloudState = { persisted: false, lastSyncAt: 0, syncing: false, dirty: false, lastReceipts: 0, provider: 'auto', displayName: '' };
+  try {
+    const m = JSON.parse(localStorage.getItem(CLOUD_SYNC_META_KEY) || '{}');
+    if (m && m.lastSyncAt) cloudState.lastSyncAt = Number(m.lastSyncAt) || 0;
+  } catch (e) {}
+
+  function saveCloudAccLocal(acc) {
+    cloudAcc = acc;
+    try { localStorage.setItem(CLOUD_ACC_KEY, JSON.stringify(acc)); } catch (e) {}
+    vaultSet('account', acc);
+  }
+  function readCloudAccLS() {
+    try {
+      const a = JSON.parse(localStorage.getItem(CLOUD_ACC_KEY) || 'null');
+      if (a && typeof a.uid === 'string' && a.uid.length >= 12 && typeof a.token === 'string' && a.token.length >= 24) return a;
+    } catch (e) {}
+    return null;
+  }
+  async function ensureCloudAccount() {
+    let acc = readCloudAccLS();
+    const idbAcc = await vaultGet('account');
+    if (!acc && idbAcc && idbAcc.uid && idbAcc.token) {
+      acc = idbAcc;
+      try { localStorage.setItem(CLOUD_ACC_KEY, JSON.stringify(acc)); } catch (e) {}
+    } else if (acc && (!idbAcc || idbAcc.uid !== acc.uid)) {
+      vaultSet('account', acc);
+    }
+    if (!acc) {
+      acc = { uid: 'af_' + randStr(18), token: randStr(36), createdAt: Date.now(), provider: 'auto' };
+      saveCloudAccLocal(acc);
+    }
+    cloudAcc = acc;
+    return acc;
+  }
+
+  async function syncCloudNow(opts) {
+    opts = opts || {};
+    if (!cloudAcc) await ensureCloudAccount();
+    if (!cloudAcc || cloudState.syncing) return { ok: false, busy: true };
+    const data = collectTransferData();
+    if (!data[SAVE_KEY]) return { ok: false, empty: true };
+    const meta = extractMetaFromData(data);
+    // まずローカルIndexedDBにも必ず二重保存
+    vaultSet('backup', { d: data, meta, updatedAt: Date.now() });
+    cloudState.syncing = true;
+    try {
+      const res = await fetch(WORKER_BASE + '/cloud/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: cloudAcc.uid, token: cloudAcc.token, data, meta, force: !!opts.force })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d && d.ok) {
+        if (d.conflict) return { ok: true, conflict: true, cloudMeta: d.cloudMeta };
+        cloudState.lastSyncAt = d.updatedAt || Date.now();
+        cloudState.dirty = false;
+        cloudState.lastReceipts = meta.receipts;
+        try { localStorage.setItem(CLOUD_SYNC_META_KEY, JSON.stringify({ lastSyncAt: cloudState.lastSyncAt })); } catch (e) {}
+        renderCloudStatus();
+        return { ok: true, updatedAt: cloudState.lastSyncAt };
+      }
+      return { ok: false, error: (d && d.error) || '同期エラー' };
+    } catch (e) {
+      return { ok: false, error: '通信エラー' };
+    } finally {
+      cloudState.syncing = false;
+    }
+  }
+
+  async function restoreFromCloud(acc) {
+    try {
+      const res = await fetch(WORKER_BASE + '/cloud/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: acc.uid, token: acc.token })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d || !d.ok) return { ok: false, error: (d && d.error) || '復元に失敗しました' };
+      return d;
+    } catch (e) {
+      return { ok: false, error: '通信エラー' };
+    }
+  }
+
+  function fmtSyncTime(ts) {
+    if (!ts) return '未同期（次回自動で保存）';
+    const d = new Date(ts), p = n => String(n).padStart(2, '0');
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function renderCloudStatus() {
+    const el = $('#trCloudStat'), pill = $('#trCloudPill');
+    if (!el) return;
+    const idTxt = cloudAcc ? shortPlayerId(cloudAcc.uid) : '準備中…';
+    const provTxt = cloudState.provider === 'gamecenter'
+      ? ('🎮 Game Center連携' + (cloudState.displayName ? '（' + cloudState.displayName + '）' : ''))
+      : '☁️ 自動クラウドアカウント';
+    const permTxt = cloudState.persisted ? '永続ストレージ保護ON' : 'IndexedDB二重保護ON';
+    const curMeta = extractMetaFromData(collectTransferData());
+    el.innerHTML =
+      '<b>' + provTxt + '</b>（ID: <code>' + idTxt + '</code>）<br>' +
+      '保護状態：<b>' + permTxt + '</b> ／ 最終クラウド保存：<b>' + fmtSyncTime(cloudState.lastSyncAt) + '</b>' +
+      (curMeta.receipts > 0 ? '<br>🛍️ 保護中の購入履歴：<b>' + curMeta.receipts + '件</b>' : '');
+    if (pill) pill.textContent = cloudState.lastSyncAt ? '同期済み ✓' : '保護ON';
+  }
+
+  // セーブ更新時の自動バックアップフック（IndexedDB即時＋クラウドデバウンス）
+  let syncTimer = 0;
+  window.AF_onSavePersist = function () {
+    const data = collectTransferData();
+    const meta = extractMetaFromData(data);
+    vaultSet('backup', { d: data, meta, updatedAt: Date.now() });
+    cloudState.dirty = true;
+    const urgent = meta.receipts > cloudState.lastReceipts;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      if (cloudState.dirty) syncCloudNow();
+    }, urgent ? 2500 : 18000);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && cloudState.dirty && cloudAcc) syncCloudNow();
+  });
+
+  // 将来のネイティブアプリ（iOS Game Center / Android Play Games）からの自動ログイン受け口
+  window.AF_onNativeLogin = async function (info) {
+    if (!info || !info.playerId) return;
+    const cleanId = 'gc_' + String(info.playerId).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    const token = String(info.token || ('gc_tok_' + cleanId + '_antflow_v1')).slice(0, 64);
+    if (cleanId.length < 12 || token.length < 24) return;
+    cloudState.provider = info.provider || 'gamecenter';
+    cloudState.displayName = String(info.displayName || '').slice(0, 24);
+    saveCloudAccLocal({ uid: cleanId, token, provider: cloudState.provider, displayName: cloudState.displayName, updatedAt: Date.now() });
+    showLoginBanner('🎮', 'Game Center 自動ログイン', (cloudState.displayName || shortPlayerId(cleanId)) + ' · クラウド保護ON', 4200);
+    await syncCloudNow();
+  };
+
+  // 起動時：永続ストレージ要求 → アカウント自動ログイン → 消失時自動復元 → Game Center風バナー表示
+  (async function bootAutoCloudLogin() {
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        cloudState.persisted = !!(await navigator.storage.persist().catch(() => false));
+      }
+    } catch (e) {}
+    const acc = await ensureCloudAccount();
+    const localData = collectTransferData();
+    const localMeta = extractMetaFromData(localData);
+    const looksFresh = localMeta.cleared === 0 && localMeta.receipts === 0 && localMeta.qlv <= 1;
+    let restored = false;
+
+    if (looksFresh && !sessionStorage.getItem('af-auto-restored')) {
+      // 1) まず IndexedDB 二重バックアップを確認
+      const idbBak = await vaultGet('backup');
+      if (idbBak && idbBak.d && idbBak.meta && (idbBak.meta.cleared > 0 || idbBak.meta.receipts > 0 || idbBak.meta.qlv > 1)) {
+        if (applyRestoredData(idbBak.d) > 0) {
+          sessionStorage.setItem('af-auto-restored', 'idb');
+          restored = true;
+          toast('☁️ 端末バックアップからセーブを自動復元しました！', 2600);
+          setTimeout(() => location.reload(), 500);
+          return;
+        }
+      }
+      // 2) クラウドから自動復元を試みる
+      const cr = await restoreFromCloud(acc);
+      if (cr && cr.ok && cr.found && cr.data && cr.meta && (cr.meta.cleared > 0 || cr.meta.receipts > 0 || cr.meta.qlv > 1)) {
+        if (applyRestoredData(cr.data) > 0) {
+          sessionStorage.setItem('af-auto-restored', 'cloud');
+          restored = true;
+          toast('☁️ クラウドからセーブデータを自動復元しました！', 2600);
+          setTimeout(() => location.reload(), 500);
+          return;
+        }
+      }
+    }
+
+    if (!restored) {
+      const restFlag = sessionStorage.getItem('af-auto-restored');
+      setTimeout(() => {
+        if (restFlag) {
+          showLoginBanner('☁️', 'セーブデータを自動復元しました！', 'ID: ' + shortPlayerId(acc.uid) + ' · クラウド保護ON', 4400);
+        } else {
+          showLoginBanner('☁️', '自動ログイン完了 · クラウド保護ON', 'ID: ' + shortPlayerId(acc.uid) + ' · セーブ＆履歴を自動保護中', 3600);
+        }
+      }, 750);
+      // 進捗があれば起動時にサイレント同期（最終同期から60秒以上経っていれば）
+      if ((localMeta.cleared > 0 || localMeta.receipts > 0 || localMeta.qlv > 1) && Date.now() - cloudState.lastSyncAt > 60000) {
+        setTimeout(() => syncCloudNow(), 2200);
+      } else {
+        vaultSet('backup', { d: localData, meta: localMeta, updatedAt: Date.now() });
+      }
+    }
+  })();
 
   let trReturnOv = 'settings';
   function openTransfer(from) {
@@ -6244,23 +6576,75 @@ layout();
       coinsCnt = save.coins;
     }
     $('#trSum').textContent = (isDevMode() ? '通常セーブの記録（開発用は対象外）：' : '現在の記録：') + 'クリア ' + clearedCnt + '面 · 🪙' + coinsCnt + ' · マイ作品 ' + myStagesCnt + '件';
+    renderCloudStatus();
     showOv('transfer');
   }
   window.AF_openTransfer = openTransfer;
   on('#bSetTransfer', () => { Sound.tap(); openTransfer('settings'); });
   on('#bTrClose', () => { Sound.tap(); showOv(trReturnOv || 'settings'); });
+
+  on('#bCloudSyncNow', async () => {
+    Sound.tap();
+    const btn = $('#bCloudSyncNow');
+    btn.disabled = true; btn.textContent = '保存中…';
+    const r = await syncCloudNow({ force: false });
+    btn.disabled = false; btn.textContent = '☁️ いまクラウド保存';
+    if (r.ok && r.conflict) {
+      if (confirm('クラウドにより進んだデータがあります。現在のデータで上書きしますか？')) {
+        const r2 = await syncCloudNow({ force: true });
+        toast(r2.ok ? '☁️ クラウドへ最新データを保存したよ！' : ('⚠️ ' + (r2.error || '保存に失敗しました')), 3000);
+      }
+    } else if (r.ok) {
+      toast('☁️ クラウドへ保存したよ！（365日間自動延長）', 3000);
+    } else {
+      toast('⚠️ ' + (r.error || 'クラウド保存に失敗しました'), 3200);
+    }
+  });
+
+  on('#bCloudCopyKey', async () => {
+    Sound.tap();
+    const acc = await ensureCloudAccount();
+    const keyStr = 'AF1.' + acc.uid + '.' + acc.token;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(keyStr).then(
+        () => toast('🔑 永久復元キーをコピーしたよ！メモ帳に控えると安心です', 4000),
+        () => prompt('この永久復元キーをコピーして控えてね：', keyStr)
+      );
+    } else {
+      prompt('この永久復元キーをコピーして控えてね：', keyStr);
+    }
+  });
+
+  on('#bCloudRestoreKey', async () => {
+    Sound.tap();
+    const raw = ($('#trCloudKeyIn').value || '').trim();
+    const parts = raw.split('.');
+    if (parts.length !== 3 || parts[0] !== 'AF1' || !/^[A-Za-z0-9_-]{12,32}$/.test(parts[1]) || parts[2].length < 24) {
+      toast('⚠️ AF1. から始まる正しい永久復元キーを入力してね', 3200);
+      return;
+    }
+    if (!confirm('このクラウドアカウントで自動ログインし、保存されているセーブデータを復元しますか？')) return;
+    const btn = $('#bCloudRestoreKey');
+    btn.disabled = true; btn.textContent = '復元中…';
+    const targetAcc = { uid: parts[1], token: parts[2], provider: 'auto', restoredAt: Date.now() };
+    const r = await restoreFromCloud(targetAcc);
+    btn.disabled = false; btn.textContent = '☁️ このアカウントで復元・ログイン';
+    if (!r || !r.ok) { toast('⚠️ ' + ((r && r.error) || '復元に失敗しました'), 3400); return; }
+    if (!r.found || !r.data) { toast('⚠️ このキーのクラウドデータが見つかりませんでした', 3400); return; }
+    saveCloudAccLocal(targetAcc);
+    applyRestoredData(r.data);
+    await vaultSet('backup', { d: r.data, meta: r.meta || extractMetaFromData(r.data), updatedAt: Date.now() });
+    sessionStorage.setItem('af-auto-restored', 'cloud-key');
+    toast('✅ クラウドアカウントへ再ログインしました！再読み込みします…', 2200);
+    setTimeout(() => location.reload(), 650);
+  });
+
   let trBusy = false;
   on('#bTrCopy', async () => {
     if (trBusy) return;
     Sound.tap();
     const btn = $('#bTrCopy');
-    const data = Object.create(null);
-    for (const k of TRANSFER_KEYS) {
-      try {
-        const v = localStorage.getItem(k);
-        if (v !== null) data[k] = v;
-      } catch (e) {}
-    }
+    const data = collectTransferData();
     trBusy = true;
     btn.disabled = true; btn.textContent = '発行中…';
     try {
@@ -6314,11 +6698,9 @@ layout();
         toast('⚠️ ' + (d.error || '復元に失敗しました'), 3400);
         return;
       }
-      for (const [k, v] of Object.entries(d.data)) {
-        if (ALLOW_SET.has(k) && typeof v === 'string') {
-          try { localStorage.setItem(k, v); } catch (e) {}
-        }
-      }
+      applyRestoredData(d.data);
+      await vaultSet('backup', { d: d.data, meta: extractMetaFromData(d.data), updatedAt: Date.now() });
+      await syncCloudNow({ force: true });
       toast('✅ 復元しました！再読み込みします…', 2000);
       setTimeout(() => location.reload(), 600);
     } catch (e) {
