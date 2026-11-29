@@ -718,7 +718,7 @@ function handleTalkLikeClick(e) {
   const clearCard = $('#ov-clear .card');
   if (clearCard && $('#clearTitle') && $('#clearLv')) {
     const ch = document.createElement('div'); ch.className = 'af-clear-head';
-    ch.innerHTML = '<div class="af-clear-stage sc-jump" id="clearStage" role="button" tabindex="0" aria-label="よろこぶアリさん"><div class="af-clear-aura"></div><div class="af-clear-deco" id="clearDeco"><span>⭐</span><span>✦</span><span>🍬</span></div><img class="af-clear-ant" id="clearAntImg" src="assets/ant-clear.png?v=20261128m" alt="クリア！"></div><div class="af-clear-titles"></div>';
+    ch.innerHTML = '<div class="af-clear-stage sc-jump" id="clearStage" role="button" tabindex="0" aria-label="よろこぶアリさん"><div class="af-clear-aura"></div><div class="af-clear-deco" id="clearDeco"><span>⭐</span><span>✦</span><span>🍬</span></div><img class="af-clear-ant" id="clearAntImg" src="assets/ant-clear.png?v=20261128n" alt="クリア！"></div><div class="af-clear-titles"></div>';
     clearCard.insertBefore(ch, $('#clearTitle'));
     const ct = ch.querySelector('.af-clear-titles');
     ct.appendChild($('#clearTitle')); ct.appendChild($('#clearLv'));
@@ -1857,7 +1857,7 @@ function preloadClearScenes() {
   if (_clearScenesPreloaded) return;
   _clearScenesPreloaded = true;
   if (navigator.connection && navigator.connection.saveData) return;
-  const v = window.AF_APP_VER || '20261128m';
+  const v = window.AF_APP_VER || '20261128n';
   CLEAR_SCENES.forEach((sc, i) => setTimeout(() => { const im = new Image(); im.src = sc.img + '?v=' + v; }, i * 180));
 }
 function pickClearScene(ctx) {
@@ -1906,7 +1906,7 @@ function applyClearScene(sc) {
   G.recentClearScenes.push(sc.id);
   if (G.recentClearScenes.length > 4) G.recentClearScenes.shift();
   const stg = $('#clearStage'), img = $('#clearAntImg'), deco = $('#clearDeco'), tag = $('#clearSceneTag');
-  const v = window.AF_APP_VER || '20261128m';
+  const v = window.AF_APP_VER || '20261128n';
   if (img) { img.src = sc.img + '?v=' + v; img.alt = sc.tag; }
   if (stg) {
     stg.className = 'af-clear-stage sc-' + sc.id + (sc.wide ? ' wide' : '');
