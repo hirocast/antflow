@@ -827,6 +827,23 @@ Sound.fever = function () {
   [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.mallet(f, i * 0.06, 0.1));
   this.noise(0, 0.5, 0.04, 3200, 'bandpass', 0.6);
 };
+Sound.poyon = function () {
+  if (!this.ok() || !this.ctx || !this.sfxOut) return;
+  try {
+    const t0 = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240, t0);
+    osc.frequency.exponentialRampToValueAtTime(660, t0 + 0.11);
+    osc.frequency.exponentialRampToValueAtTime(490, t0 + 0.19);
+    osc.frequency.exponentialRampToValueAtTime(620, t0 + 0.27);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(0.16, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.29);
+    osc.connect(g); g.connect(this.sfxOut);
+    osc.start(t0); osc.stop(t0 + 0.3);
+  } catch (e) {}
+};
 Sound.gold = function () {
   if (!this.ok()) return;
   [1318.5, 1760, 2093].forEach((f, i) => this.bell(f, i * 0.07, 0.035, 0.6));
@@ -1660,8 +1677,12 @@ function abandonRunOnHome() {
 }
 function showOv(name) {
   resetRootScroll();
+  const prevOv = G.overlay;
   G.overlay = name;
   pushCrumb(name);
+  if (name && name !== 'title' && name !== 'load' && name !== prevOv && typeof Sound !== 'undefined' && Sound.poyon) {
+    Sound.poyon();
+  }
   if (name === 'title') {
     abandonRunOnHome();
     renderTitle();
@@ -4972,11 +4993,9 @@ document.querySelectorAll('[data-v]').forEach(inp => {
     if (k === 'sfxVol') { Sound.lastPop = 0; Sound.pop(); }
   });
 });
-let logoTaps = 0, logoT = 0, heroBubbleTimer = 0;
+let heroBubbleTimer = 0;
 const HERO_CHATS = ['キャンディ運ぶよ！🍬', 'きょうもいっしょに遊ぼう！✨', '女王さまも応援してるよ👑', '指揮官どの、まかせて！', 'みんな仲良しひだまりコロニー♪', 'おみやげたくさん見つけよう！'];
 function onMascotTap() {
-  const now = Date.now();
-  logoTaps = now - logoT < 600 ? logoTaps + 1 : 1; logoT = now;
   const ant = $('#afHeroAnt'), bbl = $('#afHeroBubble');
   if (ant) { ant.classList.remove('hop'); void ant.offsetWidth; ant.classList.add('hop'); }
   if (Sound && Sound.squeak) Sound.squeak();
@@ -4987,12 +5006,6 @@ function onMascotTap() {
     bbl.classList.add('on');
     clearTimeout(heroBubbleTimer);
     heroBubbleTimer = setTimeout(() => bbl.classList.remove('on'), 2200);
-  }
-  if (logoTaps >= 5) {
-    logoTaps = 0;
-    const nextDev = !isDevMode();
-    toggleDevMode(nextDev);
-    toast(nextDev ? '🛠️ 開発モード ON（開発用セーブ）' : '開発モード OFF（通常セーブ）');
   }
 }
 if ($('#mascot')) $('#mascot').addEventListener('click', onMascotTap);

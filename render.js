@@ -707,7 +707,7 @@ function pickCube(a) {
   G.hudDirty = true;
   let said = false;
   if (R) {
-    R.candies++; R.food += fev ? 2 : 1;
+    R.candies++; a.foodCarry = fev ? 2 : 1;
     if (G.combo > R.maxCombo) R.maxCombo = G.combo;
     if (fev && R.candies % 4 === 0) R.fcoin++;
     if (G.gold.has(a.cell)) {
@@ -799,11 +799,15 @@ function updateAnts(dt, rdt) {
       if (a.state === 'out') { a.state = 'pick'; a.t = 0; pickCube(a); }
       else {
         a.state = 'enter'; a.t = 0; G.nestBounce = 1; Sound.thump();
-        if (G.run && G.storedCandies) {
-          const addN = G.fever.t > 0 ? 2 : 1;
-          for (let q = 0; q < addN; q++) {
-            G.storedCandies.push({ c: a.c, t: G.rt });
-            if (G.storedCandies.length > 72) G.storedCandies.shift();
+        if (G.run) {
+          const addN = a.foodCarry || (G.fever.t > 0 ? 2 : 1);
+          G.run.food += addN;
+          G.foodPopT = G.rt;
+          if (G.storedCandies) {
+            for (let q = 0; q < addN; q++) {
+              G.storedCandies.push({ c: a.c, t: G.rt });
+              if (G.storedCandies.length > 72) G.storedCandies.shift();
+            }
           }
         }
         // フィーバー：どの盤面でも一定個数（FEVER_CANDIES）を巣に入れたら突入（育成・スキン特典で加速、クリア直前の戻り分は次面持ち越し用に蓄積）
@@ -1168,18 +1172,23 @@ function drawFoodStorage() {
   }
   g.restore();
 
-  // 左上に小さな個数バッジ（🍬 数）
+  // 左上に小さな個数バッジ（🍬 数・巣穴に届いた瞬間にポコッと弾む）
   const foodN = G.run.food || 0;
   const bfs = clamp(st.h * 0.32, 8.5, 10.5);
   const txt = '🍬 ' + foodN;
   g.font = fnt(900, bfs);
   const tw = g.measureText(txt).width + 9, th = bfs + 4;
   const bx = st.x + 2, by = st.y - th * 0.45;
+  const pAge = G.foodPopT != null ? (G.rt - G.foodPopT) : 9;
+  const bSc = pAge >= 0 && pAge < 0.18 ? 1 + 0.18 * Math.sin((pAge / 0.18) * Math.PI) : 1;
+  g.save();
+  if (bSc !== 1) { g.translate(bx + tw * 0.5, by + th * 0.5); g.scale(bSc, bSc); g.translate(-(bx + tw * 0.5), -(by + th * 0.5)); }
   g.fillStyle = '#fff8ec';
   roundRect(g, bx, by, tw, th, th * 0.5); g.fill();
   g.strokeStyle = '#dca96c'; g.lineWidth = 1.2; g.stroke();
   g.fillStyle = '#6a3d24'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(txt, bx + tw * 0.5, by + th * 0.52);
+  g.restore();
   g.restore();
 }
 function drawSlots() {
