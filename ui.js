@@ -600,25 +600,36 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-banner{margin:0 0 8px;padding:7px 10px;border-radius:13px;background:#eef9ff;border:2px solid #bde3fa;font-size:11px;font-weight:800;color:#1b5b82;line-height:1.45;text-align:left}
 .shop-banner.dev{background:linear-gradient(135deg,#eafff4,#fff9dc);border-color:#68d39a;color:#16643c}
 .shop-banner.live{background:linear-gradient(135deg,#fff8e2,#ffecf2);border-color:#ffcf6e;color:#7a4400}
-.shop-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}
-.shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 2px;background:#fff1d6;color:var(--ink);font:900 11px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
+.shop-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 7px}
+.shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 1px;background:#fff1d6;color:var(--ink);font:900 10.5px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
 .shop-tab.on{background:linear-gradient(#ff9fc0,#ff6f9e);color:#fff;box-shadow:0 2px 0 #d4507c}
-.shop-list{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;touch-action:pan-y;padding:2px 2px 6px}
+.shop-qty-bar{display:flex;align-items:center;gap:5px;margin:0 0 8px;padding:5px 8px;border-radius:13px;background:#fff8eb;border:2px solid #f5ddb5}
+.shop-qty-bar span{font-size:11px;font-weight:900;color:#8a5600;white-space:nowrap;margin-right:auto}
+.shop-qty{min-width:44px;padding:4px 8px;border-radius:10px;border:2px solid #f0d2a8;background:#fff;color:#7a4b00;font:900 11.5px var(--rf);cursor:pointer;box-shadow:0 2px 0 #e6c695}
+.shop-qty:active{transform:translateY(1px);box-shadow:none}
+.shop-qty.on{background:linear-gradient(135deg,#ff8e47,#ff5a8a);border-color:#fff;color:#fff;box-shadow:0 2px 0 #c93b68}
+.shop-list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;touch-action:pan-y;padding:2px 2px 6px}
 .shop-sec-h{font-size:12px;font-weight:900;color:#c0507a;text-align:left;margin:4px 2px 0;padding-left:4px;border-left:4px solid #ff8fb3}
-.shop-card{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:16px;background:#fff;border:2.5px solid #ffd8e6;box-shadow:0 3px 0 #f2c8d8;text-align:left}
+.shop-card{display:flex;align-items:center;gap:8px;padding:9px 9px;border-radius:16px;background:#fff;border:2.5px solid #ffd8e6;box-shadow:0 3px 0 #f2c8d8;text-align:left}
 .shop-card.featured{background:linear-gradient(135deg,#fffdf2,#fff0f7);border-color:#ffcf4a;box-shadow:0 3px 0 #e0ab2a}
+.shop-card.vip{background:linear-gradient(135deg,#fff7d6,#ffeef9 55%,#eef3ff);border-color:#ff9e2c;box-shadow:0 3px 0 #d47916,0 0 12px rgba(255,190,70,.32)}
 .shop-card.bought{opacity:.65}
-.shop-ico{flex:0 0 42px;height:42px;border-radius:13px;background:#fff6fa;border:2px solid #ffe0ea;display:flex;align-items:center;justify-content:center;font-size:24px}
+.shop-ico{flex:0 0 40px;height:40px;border-radius:13px;background:#fff6fa;border:2px solid #ffe0ea;display:flex;align-items:center;justify-content:center;font-size:23px}
 .shop-card.featured .shop-ico{background:#fff8d6;border-color:#ffe082}
+.shop-card.vip .shop-ico{background:linear-gradient(135deg,#fff0a6,#ffd6ee);border-color:#ffba3b}
 .shop-mid{flex:1;min-width:0}
-.shop-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.shop-name{font-size:13px;font-weight:900;color:var(--ink)}
+.shop-top{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.shop-name{font-size:12.5px;font-weight:900;color:var(--ink)}
 .shop-tag{display:inline-block;padding:1px 6px;border-radius:8px;background:#ffeef4;color:#c03060;font-size:9.5px;font-weight:900;white-space:nowrap}
 .shop-card.featured .shop-tag{background:linear-gradient(90deg,#ff9a3c,#ffcf4a);color:#5a2d00}
+.shop-card.vip .shop-tag{background:linear-gradient(90deg,#ff5a8a,#ffae34,#7b68ee);color:#fff}
+.shop-qty-badge{display:inline-block;padding:1px 6px;border-radius:999px;background:#ff5a8a;color:#fff;font-size:9.5px;font-weight:900;white-space:nowrap}
 .shop-items{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 3px}
 .shop-chip{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:8px;background:#fff7e6;border:1px solid #ffe09a;font-size:10.5px;font-weight:900;color:#7a4b00}
 .shop-desc{font-size:10.5px;font-weight:700;color:#6e5068;line-height:1.35}
-.shop-buy{flex:0 0 auto;min-width:74px;height:38px;padding:0 10px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 13px var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap}
+.shop-buy{flex:0 0 auto;min-width:78px;min-height:38px;padding:4px 8px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 12px/1.15 var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.shop-buy.multi{background:linear-gradient(180deg,#ff92c2,#ff5a8a);color:#fff;box-shadow:0 3px 0 #c93b68}
+.shop-buy small{display:block;font-size:9px;font-weight:900;opacity:.92;margin-top:1px}
 .shop-buy:active{transform:translateY(2px);box-shadow:none}
 .shop-buy:disabled{background:#e9e2e6;color:#8a7882;box-shadow:none;cursor:default}
 .shop-note{font-size:10.5px;font-weight:700;color:#8a6a7a;margin:6px 0 2px;line-height:1.45;text-align:left}
@@ -921,6 +932,13 @@ function handleTalkLikeClick(e) {
         '<button type="button" class="shop-tab" data-cat="set">🌟 セット</button>' +
         '<button type="button" class="shop-tab" data-cat="food">🍬 食べ物</button>' +
         '<button type="button" class="shop-tab" data-cat="coin">🪙 コイン</button>' +
+      '</div>' +
+      '<div class="shop-qty-bar" id="shopQtyBar">' +
+        '<span>⚡ まとめ買い</span>' +
+        '<button type="button" class="shop-qty on" data-qty="1">×1</button>' +
+        '<button type="button" class="shop-qty" data-qty="3">×3</button>' +
+        '<button type="button" class="shop-qty" data-qty="5">×5</button>' +
+        '<button type="button" class="shop-qty" data-qty="10">×10</button>' +
       '</div>' +
       '<div class="shop-list" id="shopList"></div>' +
       '<p class="shop-note">※ 通常プレイのステージ周回でも食べ物・コイン・ガチャ券はすべて獲得できます。ショップは「周回せずにすぐ育成したい」方向けのサポートです。</p>' +
@@ -3392,19 +3410,25 @@ function doGacha(count) {
 /* ================= ショップ（ステップ2：UI・パック構成・開発モードテスト購入基盤） ================= */
 const SHOP_CHECKOUT_URL = '';
 function isLiveShopReady() { return !!SHOP_CHECKOUT_URL; }
-function packRewardsText(p) {
+function shopQtyFor(p, qty) {
+  if (!p || p.once) return 1;
+  return Math.max(1, Math.min(99, Math.floor(qty) || 1));
+}
+function packRewardsText(p, qty) {
+  const n = shopQtyFor(p, qty);
   const parts = [];
-  if (p.undoSubDays > 0) parts.push('♾️ もどす使い放題パス（' + p.undoSubDays + '日間）');
-  if (p.undoT > 0) parts.push('↶ もどす券 +' + p.undoT.toLocaleString() + '回');
-  if (p.food > 0) parts.push('🍬 食べ物 +' + p.food.toLocaleString());
-  if (p.coins > 0) parts.push('🪙 コイン +' + p.coins.toLocaleString());
-  if (p.tickets > 0) parts.push('🎟️ ガチャ券 +' + p.tickets.toLocaleString() + 'まい');
+  if (p.undoSubDays > 0) parts.push('♾️ もどす使い放題パス（' + (p.undoSubDays * n).toLocaleString() + '日間）');
+  if (p.undoT > 0) parts.push('↶ もどす券 +' + (p.undoT * n).toLocaleString() + '回');
+  if (p.food > 0) parts.push('🍬 食べ物 +' + (p.food * n).toLocaleString());
+  if (p.coins > 0) parts.push('🪙 コイン +' + (p.coins * n).toLocaleString());
+  if (p.tickets > 0) parts.push('🎟️ ガチャ券 +' + (p.tickets * n).toLocaleString() + 'まい');
   return parts.join(' ／ ');
 }
 function openShop(from, cat) {
   G.shopFrom = from === undefined ? null : from;
   if (cat) G.shopCat = cat;
   else if (!G.shopCat) G.shopCat = 'all';
+  if (!G.shopQty) G.shopQty = 1;
   renderShop();
   showOv('shop');
 }
@@ -3422,52 +3446,56 @@ function closeShop() {
   else if (f === 'title') showOv('title');
   else hideOv();
 }
-function grantShopPack(packId, receiptId) {
+function grantShopPack(packId, receiptId, qty) {
   const p = SHOP_PACKS.find(x => x.id === packId);
   if (!p) return { ok: false, reason: 'not_found' };
+  const n = shopQtyFor(p, qty);
   const rid = String(receiptId || ('rcpt_' + Date.now()));
   if (!Array.isArray(save.shopReceipts)) save.shopReceipts = [];
   if (save.shopReceipts.indexOf(rid) >= 0) return { ok: false, reason: 'duplicate' };
   if (!save.shopBought || typeof save.shopBought !== 'object') save.shopBought = {};
   if (p.once && save.shopBought[p.id]) return { ok: false, reason: 'already_bought' };
-  if (p.food > 0) save.food += p.food;
-  if (p.coins > 0) save.coins += p.coins;
-  if (p.tickets > 0) save.tickets += p.tickets;
-  if (p.undoT > 0) save.undoT = (save.undoT || 0) + p.undoT;
+  if (p.food > 0) save.food += p.food * n;
+  if (p.coins > 0) save.coins += p.coins * n;
+  if (p.tickets > 0) save.tickets += p.tickets * n;
+  if (p.undoT > 0) save.undoT = (save.undoT || 0) + p.undoT * n;
   if (p.undoSubDays > 0) {
     const base = Math.max(Date.now(), save.undoSubUntil || 0);
-    save.undoSubUntil = base + p.undoSubDays * 86400000;
+    save.undoSubUntil = base + p.undoSubDays * n * 86400000;
   }
-  save.shopBought[p.id] = (save.shopBought[p.id] || 0) + 1;
+  save.shopBought[p.id] = (save.shopBought[p.id] || 0) + n;
   save.shopReceipts.push(rid);
   if (save.shopReceipts.length > 100) save.shopReceipts = save.shopReceipts.slice(-100);
   persist();
   updateCoins(true);
   Sound.fanfare();
   haptic(18);
-  Fx.burst(innerWidth / 2, innerHeight * 0.35, 70, 380, ['star', 'conf', 'dot']);
+  Fx.burst(innerWidth / 2, innerHeight * 0.35, n > 1 || p.vip ? 110 : 70, 420, ['star', 'conf', 'dot']);
   if (G.overlay === 'shop') renderShop();
   if (G.overlay === 'colony') renderColony();
   if (G.overlay === 'skins') renderSkins();
   updateClearQueenBtn();
-  return { ok: true, pack: p };
+  return { ok: true, pack: p, qty: n };
 }
-function buyShopPack(packId) {
+function buyShopPack(packId, qty) {
   const p = SHOP_PACKS.find(x => x.id === packId);
   if (!p) return;
   if (p.once && save.shopBought && save.shopBought[p.id]) {
     toast('このパックは1回限定のため購入済みだよ！'); Sound.deny(); return;
   }
-  const rewards = packRewardsText(p);
+  const n = shopQtyFor(p, qty == null ? (G.shopQty || 1) : qty);
+  const totalJpy = p.priceJpy * n;
+  const qtyTag = n > 1 ? (' ×' + n) : '';
+  const rewards = packRewardsText(p, n);
   if (save.settings.dev) {
     confirmSpend({
-      title: '🛠️ テスト購入：' + p.e + ' ' + p.n,
-      desc: '【開発モード専用】実際の決済（¥' + p.priceJpy.toLocaleString() + '）は行われず、開発用セーブデータにアイテムが付与されます。\n\n付与内容：' + rewards,
-      costText: 'テスト価格：¥' + p.priceJpy.toLocaleString() + '（無料テスト）',
+      title: '🛠️ テスト購入：' + p.e + ' ' + p.n + qtyTag,
+      desc: '【開発モード専用】実際の決済（¥' + totalJpy.toLocaleString() + '）は行われず、開発用セーブデータにアイテムが付与されます。\n\n付与内容：' + rewards,
+      costText: 'テスト価格：¥' + totalJpy.toLocaleString() + (n > 1 ? '（' + n + '個まとめて）' : '') + '（無料テスト）',
       okLabel: '🧪 テスト購入する'
     }, () => {
       const rid = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const r = grantShopPack(p.id, rid);
+      const r = grantShopPack(p.id, rid, n);
       if (r.ok) toast('✨ テスト購入完了！' + rewards, 3200);
     });
     return;
@@ -3475,9 +3503,9 @@ function buyShopPack(packId) {
   if (!isLiveShopReady()) {
     Sound.tap();
     confirmSpend({
-      title: '🛍️ ' + p.e + ' ' + p.n + '（¥' + p.priceJpy.toLocaleString() + '）',
+      title: '🛍️ ' + p.e + ' ' + p.n + qtyTag + '（¥' + totalJpy.toLocaleString() + '）',
       desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからアイテムやパスを直接購入できるようになります。\n\n内容：' + rewards + '\n※ 開発モードONでテスト購入の動きをお試しいただけます。',
-      costText: '予定価格：¥' + p.priceJpy.toLocaleString() + '（現在準備中）',
+      costText: '予定価格：¥' + totalJpy.toLocaleString() + (n > 1 ? '（' + n + '個まとめて）' : '') + '（現在準備中）',
       okLabel: 'とじる',
       okOnly: true
     }, () => {});
@@ -3486,6 +3514,7 @@ function buyShopPack(packId) {
 }
 function renderShop() {
   const cat = G.shopCat || 'all';
+  const qty = Math.max(1, Math.min(99, G.shopQty || 1));
   const dev = !!save.settings.dev;
   const wallet = $('#shopWallet');
   if (wallet) {
@@ -3502,16 +3531,18 @@ function renderShop() {
   if (banner) {
     banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
     banner.textContent = dev
-      ? '🛠️ 開発モード中：すべてのパックを無料テスト購入できます（テスト用セーブにのみ反映）'
+      ? '🛠️ 開発モード中：最大¥100,000パック＆まとめ買い（×1〜×10）を無料テスト購入できます'
       : isLiveShopReady()
-        ? '✨ もどす補充や後半の★★★達成・スキン強化のサポートパックです！'
-        : '🛍️ 決済機能は準備中です（ラインナップ・価格をご確認いただけます。開発モードONでテスト購入可）';
+        ? '✨ 最大¥100,000の大容量パック＆まとめ買い（×1〜×10）で一気に育成・ガチャ補充できます！'
+        : '🛍️ 決済機能は準備中です（最大¥100,000パック＆まとめ買い×1〜×10対応。開発モードONでテスト購入可）';
   }
   $('#shopTabs').querySelectorAll('.shop-tab').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
+  const qBar = $('#shopQtyBar');
+  if (qBar) qBar.querySelectorAll('.shop-qty').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.qty) === qty));
   const listEl = $('#shopList');
   if (!listEl) return;
   const groups = cat === 'all'
-    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット'], ['food', '🍬 女王さまの食べ物'], ['coin', '🪙 コイン（おたからばこ）']]
+    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜¥100,000）'], ['food', '🍬 女王さまの食べ物（〜¥50,000）'], ['coin', '🪙 コイン（〜¥100,000）']]
     : [[cat, cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
   let html = '';
   for (const [gCat, gTitle] of groups) {
@@ -3520,23 +3551,28 @@ function renderShop() {
     if (cat === 'all') html += '<div class="shop-sec-h">' + gTitle + '</div>';
     for (const p of items) {
       const boughtOnce = !!(p.once && save.shopBought && save.shopBought[p.id]);
-      const featured = p.id === 'undo_sub' || p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set';
+      const n = shopQtyFor(p, qty);
+      const totalJpy = p.priceJpy * n;
+      const featured = p.id === 'undo_sub' || p.id === 'undo_sub_yr' || p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set' || p.id === 'royal_set' || p.id === 'emperor_set';
       const chips = [];
-      if (p.undoSubDays > 0) chips.push('<span class="shop-chip">♾️ 使い放題 ' + p.undoSubDays + '日間</span>');
-      if (p.undoT > 0) chips.push('<span class="shop-chip">↶ もどす ' + p.undoT + '回</span>');
-      if (p.food > 0) chips.push('<span class="shop-chip">🍬 ' + p.food.toLocaleString() + '</span>');
-      if (p.coins > 0) chips.push('<span class="shop-chip">🪙 ' + p.coins.toLocaleString() + '</span>');
-      if (p.tickets > 0) chips.push('<span class="shop-chip">🎟️ ' + p.tickets + 'まい</span>');
-      const btnLbl = boughtOnce ? '購入ずみ' : (dev ? '🧪 ¥' + p.priceJpy.toLocaleString() : '¥' + p.priceJpy.toLocaleString());
+      if (p.undoSubDays > 0) chips.push('<span class="shop-chip">♾️ 使い放題 ' + (p.undoSubDays * n).toLocaleString() + '日間</span>');
+      if (p.undoT > 0) chips.push('<span class="shop-chip">↶ もどす ' + (p.undoT * n).toLocaleString() + '回</span>');
+      if (p.food > 0) chips.push('<span class="shop-chip">🍬 ' + (p.food * n).toLocaleString() + '</span>');
+      if (p.coins > 0) chips.push('<span class="shop-chip">🪙 ' + (p.coins * n).toLocaleString() + '</span>');
+      if (p.tickets > 0) chips.push('<span class="shop-chip">🎟️ ' + (p.tickets * n).toLocaleString() + 'まい</span>');
+      const btnPrice = '¥' + totalJpy.toLocaleString();
+      const btnLbl = boughtOnce
+        ? '購入ずみ'
+        : ((dev ? '🧪 ' : '') + btnPrice + (n > 1 ? '<small>×' + n + ' まとめ</small>' : ''));
       html +=
-        '<div class="shop-card' + (featured ? ' featured' : '') + (boughtOnce ? ' bought' : '') + '">' +
+        '<div class="shop-card' + (p.vip ? ' vip' : featured ? ' featured' : '') + (boughtOnce ? ' bought' : '') + '">' +
           '<div class="shop-ico">' + p.e + '</div>' +
           '<div class="shop-mid">' +
-            '<div class="shop-top"><span class="shop-name">' + p.n + '</span><span class="shop-tag">' + p.tag + '</span></div>' +
+            '<div class="shop-top"><span class="shop-name">' + p.n + '</span><span class="shop-tag">' + p.tag + '</span>' + (n > 1 ? '<span class="shop-qty-badge">×' + n + '</span>' : '') + '</div>' +
             '<div class="shop-items">' + chips.join('') + '</div>' +
             '<div class="shop-desc">' + p.desc + '</div>' +
           '</div>' +
-          '<button type="button" class="shop-buy" data-pack="' + p.id + '"' + (boughtOnce ? ' disabled' : '') + '>' + btnLbl + '</button>' +
+          '<button type="button" class="shop-buy' + (n > 1 ? ' multi' : '') + '" data-pack="' + p.id + '"' + (boughtOnce ? ' disabled' : '') + '>' + btnLbl + '</button>' +
         '</div>';
     }
   }
@@ -5096,11 +5132,18 @@ $('#shopTabs').addEventListener('click', e => {
   G.shopCat = btn.dataset.cat;
   renderShop();
 });
+$('#shopQtyBar')?.addEventListener('click', e => {
+  const btn = e.target.closest('.shop-qty');
+  if (!btn || !btn.dataset.qty) return;
+  Sound.tap();
+  G.shopQty = Math.max(1, Math.min(99, Number(btn.dataset.qty) || 1));
+  renderShop();
+});
 $('#shopList').addEventListener('click', e => {
   const btn = e.target.closest('.shop-buy[data-pack]');
   if (!btn || btn.disabled) return;
   Sound.init();
-  buyShopPack(btn.dataset.pack);
+  buyShopPack(btn.dataset.pack, G.shopQty || 1);
 });
 function claimDailyReward() {
   Sound.init();
