@@ -98,7 +98,43 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .queen-stage img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;transition:transform .2s}
 .queen-stage.bounce{animation:afQueenBounce .45s cubic-bezier(.25,1.6,.5,1)}
 @keyframes afQueenBounce{0%{transform:scale(1)}40%{transform:scale(1.04) translateY(-5px)}100%{transform:scale(1)}}
-.queen-badge{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:999px;background:rgba(255,252,240,.92);border:2px solid #ffcf4a;color:#7a4b00;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.queen-badge{position:absolute;left:8px;bottom:8px;z-index:3;padding:3px 10px;border-radius:999px;background:rgba(255,252,240,.92);border:2px solid #ffcf4a;color:#7a4b00;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.queen-stage img{opacity:.52;filter:saturate(1.08)}
+.queen-live-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+.queen-state-badge{position:absolute;right:8px;top:8px;z-index:3;padding:3px 9px;border-radius:999px;background:rgba(255,244,250,.94);border:2px solid #ff8fb3;color:#b83062;font-size:10.5px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.queen-state-badge.preg{background:linear-gradient(90deg,#fff0f6,#fff8dc);border-color:#ff7aa8;color:#c2255c;animation:afSpark 1.8s ease-in-out infinite alternate}
+.qstory-alert{display:block;width:100%;margin:6px 0;padding:9px 12px;border:2.5px solid #ff7aa8;border-radius:16px;background:linear-gradient(135deg,#fff0f6,#fff7d6);color:#b02058;font:900 12.5px var(--rf);box-shadow:0 3px 0 #e483a4;cursor:pointer;text-align:center}
+.qstory-alert:active{transform:translateY(2px);box-shadow:none}
+.qkids{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.qkid{background:#fff;border:2px solid #ffd8e6;border-radius:13px;padding:6px 8px;text-align:left;cursor:pointer;box-shadow:0 2px 0 #f2cbd9;font-size:11px;line-height:1.35;color:var(--ink)}
+.qkid:active{transform:translateY(1px);box-shadow:none}
+.qkid.lock{opacity:.52;cursor:default;background:#f7f2f5;border-color:#e5d9e0;box-shadow:none}
+.qkid-h{display:flex;align-items:center;gap:4px;font-weight:900;color:#b83868;font-size:11.5px}
+.qkid-h small{margin-left:auto;font-size:9.5px;color:#9a7b8c;font-weight:800}
+.qkid p{margin:2px 0 0!important;font-size:10px!important;opacity:.82;line-height:1.3!important}
+.qstories{display:flex;flex-direction:column;gap:5px;max-height:210px;overflow:auto;padding:2px 1px;text-align:left}
+.qst{display:flex;align-items:center;gap:7px;width:100%;padding:6px 9px;border-radius:12px;border:2px solid #ffe0ea;background:#fff;color:var(--ink);font:800 11px var(--rf);cursor:pointer;text-align:left}
+.qst.new{background:linear-gradient(90deg,#fff2f7,#fffbe6);border-color:#ff7aa8}
+.qst.lock{opacity:.48;cursor:default;background:#f5f0f3;border-color:#e6dce2}
+.qst b{color:#c04074;min-width:44px;font-size:10.5px}
+.qst span{flex:1;min-width:0}
+.qst em{font-style:normal;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#ff5a8a;color:#fff;white-space:nowrap}
+.qst em.done{background:#e8f8ee;color:#1f7a4d}
+.resqueen-story{display:block;width:100%;margin-top:6px;padding:7px 10px;border:2px solid #ff7aa8;border-radius:12px;background:linear-gradient(90deg,#fff0f6,#fff8d6);color:#b02058;font:900 11.5px var(--rf);cursor:pointer;box-shadow:0 2px 0 #e483a4}
+.resqueen-story:active{transform:translateY(1px);box-shadow:none}
+#ov-story .card{border-color:#ff94b8;background:linear-gradient(180deg,#fffdf8,#fff1f7)}
+.story-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:linear-gradient(90deg,#ff7aa8,#ffb347);color:#fff;font-size:11px;font-weight:900;margin-bottom:6px;box-shadow:0 2px 0 rgba(180,60,100,.25)}
+.story-title{margin:0 0 8px;font-size:16px;font-weight:900;color:#a82458}
+#storyCv{display:block;width:100%;max-width:300px;aspect-ratio:300/165;margin:0 auto 8px;border-radius:18px;border:3px solid #fff;box-shadow:0 4px 0 #e9b6c9,0 6px 14px rgba(120,40,80,.15);background:#fff5e8}
+.story-log{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto;padding:2px;margin:4px 0 8px;text-align:left}
+.story-line{display:flex;align-items:flex-start;gap:7px;padding:7px 9px;border-radius:14px;background:#fff;border:2px solid #ffd9e6;box-shadow:0 2px 0 #f4d2df;animation:storyIn .28s ease-out}
+.story-line.queen{background:#fff8fb;border-color:#ff9ec0}
+.story-line.kid{background:#fffdf0;border-color:#ffd24c}
+.story-line i{flex:0 0 auto;font-style:normal;font-size:20px;line-height:1.1}
+.story-line b{display:block;font-size:10.5px;color:#b83868;margin-bottom:1px}
+.story-line p{margin:0!important;font-size:12px!important;line-height:1.45!important;color:var(--ink)}
+.story-note{margin:4px 0 6px;padding:6px 10px;border-radius:12px;background:#eafaf0;border:1.5px solid #9fe0b8;color:#1c6e42;font-size:11px;font-weight:800;line-height:1.45}
+@keyframes storyIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 #ov-title.first-run .card{padding:20px 16px 22px!important}
 #ov-title.first-run .card > :not(#afHero):not(#bPlay):not(p:not(.fine)){display:none!important}
 #ov-title.first-run .af-hero{padding:18px 12px 12px;margin-bottom:10px}
@@ -647,7 +683,16 @@ function handleTalkLikeClick(e) {
   }
   $('#clearName').insertAdjacentHTML('afterend', '<p class="csay" id="clearSay"></p>');
   $('#clearStars').insertAdjacentHTML('afterend', '<p class="ctime" id="clearTime"></p><div class="res" id="resList"></div><div class="restot">🪙 +<b id="resTotal">0</b><small id="resFood"></small></div><div class="resqueen" id="resQueenBox"></div><div class="restalk" id="resTalkBox"></div><div class="resvote" id="resCustomVote"></div>');
-  $('#resQueenBox').addEventListener('click', () => { Sound.tap(); openColony('clear'); });
+  $('#resQueenBox').addEventListener('click', e => {
+    const sb = e.target.closest('[data-qstory]');
+    if (sb) {
+      e.stopPropagation();
+      Sound.tap();
+      openQueenStory(Number(sb.dataset.qstory), 'clear');
+      return;
+    }
+    Sound.tap(); openColony('clear');
+  });
   const clearTeaser = $('#ov-clear .teaser');
   if (clearTeaser && $('#clearTime')) $('#clearTime').insertAdjacentElement('afterend', clearTeaser);
   $('#resCustomVote').addEventListener('click', async e => {
@@ -713,10 +758,13 @@ function handleTalkLikeClick(e) {
     '<button class="big mint" id="bHPractice">🎓 れんしゅうステージで教えてもらう</button>';
   $('#fx').insertAdjacentHTML('beforebegin',
     '<div class="ov" id="ov-colony"><div class="card">' +
-      '<h2>👑 女王さまのへや</h2><div class="queen-stage" id="queenStage"><img src="assets/queen-room.jpg?v=20261124b" alt="女王さまのへや"><span class="queen-badge" id="queenStageLv">👑 Lv.1</span></div><canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
+      '<h2>👑 女王さまのへや</h2><div class="queen-stage" id="queenStage"><img src="assets/queen-room.jpg?v=20261124b" alt="女王さまのへや"><canvas id="qLiveCv" class="queen-live-cv"></canvas><span class="queen-badge" id="queenStageLv">👑 Lv.1</span><span class="queen-state-badge" id="queenStateBadge"></span></div><canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
+      '<button type="button" class="qstory-alert" id="bQueenStoryAlert" style="display:none"></button>' +
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
       '<p class="fine" id="qFood"></p><div class="feedrow"><button class="big" id="bFeed">🍬 ごはんをあげる</button><button class="big sec" id="bFeedAll">ぜんぶ</button></div>' +
       '<button type="button" class="big gold-soft" id="bQueenShop">🛒 ショップで食べ物を増やす</button>' +
+      '<h3 id="qKidsHead">👶 王国の特別な子供アリ（0/10）</h3><div class="qkids" id="qKids"></div>' +
+      '<h3>📖 王国ストーリー（50Lvごと）</h3><div class="qstories" id="qStories"></div>' +
       '<h3>コロニーのおへや</h3><div class="rooms" id="qRooms"></div>' +
       '<h3>女王さまの力</h3><div class="perks" id="qPerks"></div>' +
       '<button class="big sec" id="bQClose">とじる</button></div></div>' +
@@ -762,7 +810,15 @@ function handleTalkLikeClick(e) {
       '<button class="link" id="bDayHome" style="display:block;margin:8px auto 0">🏠 ホームを見る</button></div></div>' +
     '<div class="ov" id="ov-confirm"><div class="card">' +
       '<h2 id="cfTitle"></h2><p class="cfdesc" id="cfDesc"></p><div class="cfcost" id="cfCost"></div>' +
-      '<div class="cfrow"><button class="big sec" id="bCfCancel">やめる</button><button class="big mint" id="bCfOk">つかう！</button></div></div></div>');
+      '<div class="cfrow"><button class="big sec" id="bCfCancel">やめる</button><button class="big mint" id="bCfOk">つかう！</button></div></div></div>' +
+    '<div class="ov" id="ov-story"><div class="card">' +
+      '<div class="story-badge" id="storyBadge"></div>' +
+      '<h3 class="story-title" id="storyTitle"></h3>' +
+      '<canvas id="storyCv"></canvas>' +
+      '<div class="story-log" id="storyLog"></div>' +
+      '<div class="story-note" id="storyNote" style="display:none"></div>' +
+      '<div class="cfrow"><button class="big pulse" id="bStoryNext">つぎへ ▶</button><button class="big sec" id="bStoryAll">ぜんぶ見る</button></div>' +
+    '</div></div>');
 })();
 
 /* ================= 効果音の追加（sound.js は変更不要） ================= */
@@ -787,7 +843,7 @@ Sound.lastSpurt = function () { if (this.ok()) [523.25, 659.25, 783.99, 1046.5].
 
 /* ================= 育成・経済（セーブに項目を足す。古いセーブもそのまま使える） ================= */
 // tut：見おわったチュートリアルの記録
-const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [] };
+const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [] };
 let seenTalkSet = new Set();
 function metaInit(force) {
   for (const k in META_DEF) {
@@ -830,6 +886,7 @@ function metaInit(force) {
   for (const k in save.best) if (!(+k >= 1 && +k <= TOTAL) || !save.best[k] || typeof save.best[k].t !== 'number') delete save.best[k];
   if (!Array.isArray(save.mis.list)) save.mis = JSON.parse(JSON.stringify(META_DEF.mis));
   if (!Array.isArray(save.seenTalk)) save.seenTalk = [];
+  if (!Array.isArray(save.seenStories)) save.seenStories = [];
   if (!save.bingo || typeof save.bingo !== 'object') save.bingo = { card: 0, claimed: {} };
   if (!save.bingo.claimed || typeof save.bingo.claimed !== 'object') save.bingo.claimed = {};
   save.bingo.card = clamp(Math.floor(save.bingo.card) || 0, 0, BINGO_CARDS.length - 1);
@@ -1625,7 +1682,7 @@ function showOv(name) {
   if (name === 'title' || name === 'daily') {
     if (Sound.stageBgm) { Sound.stageBgm = null; Sound.step = 0; Sound.lyricQ = []; }
     if (typeof Sound.setScene === 'function') Sound.setScene('home');
-  } else if (name === 'colony') {
+  } else if (name === 'colony' || name === 'story') {
     if (typeof Sound.setScene === 'function') Sound.setScene('queen');
   } else if (name === 'clear') {
     if (typeof Sound.setScene === 'function') Sound.setScene('result');
@@ -1735,7 +1792,7 @@ function showClear() {
   const food = Math.round(R.food * P.food);
   save.food += food;
   let fedFood = 0;
-  const qGains = [];
+  const qGains = [], qNewStories = [];
   if (save.qlv < Q_MAX && save.food > 0) {
     fedFood = save.food;
     save.qexp += fedFood;
@@ -1749,6 +1806,14 @@ function showClear() {
     if (save.qlv > qBeforeLv) {
       ROOMS.forEach(r => { if (r[0] > qBeforeLv && r[0] <= save.qlv) qGains.push(r[1] + r[2]); });
       Q_PERKS.forEach(p => { if (p[0] > qBeforeLv && p[0] <= save.qlv) qGains.push(p[1]); });
+      if (typeof QUEEN_STORY_LVS !== 'undefined') {
+        QUEEN_STORY_LVS.forEach(slv => {
+          if (slv > qBeforeLv && slv <= save.qlv) {
+            const ev = queenStoryEvent(slv);
+            if (ev) { qNewStories.push(ev); qGains.push(ev.kind === 'birth' ? (ev.kid.e + ' ' + ev.kid.name + '誕生！') : ('🤰 ' + ev.title)); }
+          }
+        });
+      }
       G.perk = perks(); G.spdMul = G.perk.speed;
     }
   }
@@ -1880,6 +1945,7 @@ function showClear() {
     const leveled = save.qlv > qBeforeLv;
     const toNext = qMax ? 0 : Math.max(0, qAfterNeed - save.qexp);
     const qEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const storyEv = qNewStories.length ? qNewStories[0] : (unseenQueenStories().length ? queenStoryEvent(unseenQueenStories()[0]) : null);
     qb.innerHTML =
       '<div class="resqueen-top">' +
         '<span>👑 ' + (leveled ? 'Lv.' + qBeforeLv + ' → <b>Lv.' + save.qlv + '</b>' : '女王さま Lv.' + save.qlv) + ' · ' + qEsc(qTitle(save.qlv)) + '</span>' +
@@ -1888,6 +1954,7 @@ function showClear() {
       '<div class="resqueen-bar"><i id="resQBar" style="width:' + (leveled ? 0 : beforePct).toFixed(1) + '%"></i></div>' +
       '<div class="resqueen-sub"><span>' + (qMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + toNext + 'こ') + '</span><span>' + (qMax ? 'MAX' : save.qexp + ' / ' + qAfterNeed) + '</span></div>' +
       (qGains.length ? '<div class="resqueen-gain">✨ 新解放：' + qEsc(qGains.join('・')) + '</div>' : '') +
+      (storyEv ? '<button type="button" class="resqueen-story" data-qstory="' + storyEv.lv + '">🎀 特別イベント「' + qEsc(storyEv.title) + '」を見る ▶</button>' : '') +
       (leveled ? '<div class="resqueen-say">👑「' + qEsc(talkLine('queen')) + '」</div>' : '');
     setTimeout(() => {
       if (tok !== G.clearTok) return;
@@ -2105,14 +2172,29 @@ function queenStatus() {
   const unlocks = [];
   ROOMS.forEach(r => { if (r[0] > save.qlv && r[0] <= lv) unlocks.push(r[1] + r[2]); });
   Q_PERKS.forEach(p => { if (p[0] > save.qlv && p[0] <= lv) unlocks.push(p[1]); });
+  if (typeof QUEEN_STORY_LVS !== 'undefined') {
+    QUEEN_STORY_LVS.forEach(slv => {
+      if (slv > save.qlv && slv <= lv) {
+        const ev = queenStoryEvent(slv);
+        if (ev) unlocks.push(ev.kind === 'birth' ? (ev.kid.e + ev.kid.name + '誕生') : ('🤰第' + ev.kid.id + '子ご懐妊'));
+      }
+    });
+  }
   let nextLv = Q_MAX + 1;
   const nextLabels = [];
   ROOMS.forEach(r => { if (r[0] > save.qlv && r[0] < nextLv) nextLv = r[0]; });
   Q_PERKS.forEach(p => { if (p[0] > save.qlv && p[0] < nextLv) nextLv = p[0]; });
+  if (typeof QUEEN_STORY_LVS !== 'undefined') {
+    QUEEN_STORY_LVS.forEach(slv => { if (slv > save.qlv && slv < nextLv) nextLv = slv; });
+  }
   let nextUnlock = null, toUnlock = 0;
   if (nextLv <= Q_MAX) {
     ROOMS.forEach(r => { if (r[0] === nextLv) nextLabels.push(r[1] + r[2]); });
     Q_PERKS.forEach(p => { if (p[0] === nextLv) nextLabels.push(p[1]); });
+    if (typeof queenStoryEvent === 'function') {
+      const ev = queenStoryEvent(nextLv);
+      if (ev) nextLabels.push(ev.kind === 'birth' ? (ev.kid.e + ev.kid.name + '誕生') : ('🤰第' + ev.kid.id + '子ご懐妊'));
+    }
     let sum = -save.qexp;
     for (let l = save.qlv; l < nextLv; l++) sum += qNeed(l);
     nextUnlock = { lv: nextLv, label: nextLabels.join('・') };
@@ -2208,7 +2290,7 @@ function renderTitle() {
   const need = qNeed(lv), qPct = maxQ ? 100 : clamp(100 * save.qexp / need, 0, 100);
   el.innerHTML = '<button type="button" class="tinfo-btn" data-hub="shop">🪙 ' + save.coins.toLocaleString() + ' ＋</button><button type="button" class="tinfo-btn" data-hub="mis">⭐ ' + ts + '</button><button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button><button type="button" class="tinfo-btn" data-hub="bingo">💬 ' + talkCur + '/' + talkTot + '</button>' + (save.tickets > 0 ? '<span>🎟️ ' + save.tickets + '</span>' : '');
   $('#misDot').classList.toggle('on', save.mis.list.some(m => !m.done));
-  $('#queenDot').classList.toggle('on', qs.canUnlock);
+  $('#queenDot').classList.toggle('on', qs.canUnlock || unseenQueenStories().length > 0);
   const bDot = $('#bingoDot');
   if (bDot) bDot.classList.toggle('on', bg.ready > 0);
 
@@ -2288,16 +2370,65 @@ function closeMeta() {
   const f = G.metaFrom;
   if (f === 'title') showOv('title'); else if (f === 'clear') showOv('clear'); else hideOv();
 }
+function unseenQueenStories() {
+  if (typeof QUEEN_STORY_LVS === 'undefined' || !save) return [];
+  const seen = Array.isArray(save.seenStories) ? save.seenStories : [];
+  return QUEEN_STORY_LVS.filter(lv => save.qlv >= lv && seen.indexOf(lv) < 0);
+}
+function queenGreeting() {
+  const vst = typeof queenVisualState === 'function' ? queenVisualState(save.qlv) : null;
+  if (vst && vst.pregnant && vst.expectingKid && Math.random() < 0.65) {
+    const pLines = [
+      'お腹の中で元気な気配がしますわ💗 Lv.' + vst.expectingKid.birthLv + ' が待ち遠しいですの♪',
+      '指揮官どののおかげで、お腹の赤ちゃんもすくすく育っていますわ✨',
+      '第' + vst.expectingKid.id + '子に会える日まで、みんなで力を合わせましょうね💗',
+      'おいしい食べ物のおかげで、お腹がぽかぽかですわ♪'
+    ];
+    return '👑「' + pick(pLines) + '」';
+  }
+  if (vst && vst.bornCount > 0 && Math.random() < 0.45) {
+    const k = pick(vst.bornKids);
+    return k.e + ' ' + k.name + '「' + pick(k.lines) + '」';
+  }
+  return '👑「' + talkLine('queen') + '」';
+}
 function openColony(from) {
   G.metaFrom = from;
   renderColony();
-  $('#qSay').textContent = '👑「' + talkLine('queen') + '」';
+  $('#qSay').textContent = queenGreeting();
   showOv('colony');
+  if ($('#qLiveCv')) drawQueenScene($('#qLiveCv'), G.rt);
 }
 function renderColony() {
   const lv = save.qlv, max = lv >= Q_MAX, need = qNeed(lv), chunk = Math.min(save.food, 100), qs = queenStatus();
+  const vst = typeof queenVisualState === 'function' ? queenVisualState(lv) : null;
   $('#qLv').textContent = 'Lv.' + lv;
-  const qsl = $('#queenStageLv'); if (qsl) qsl.textContent = '👑 Lv.' + lv;
+  const qsl = $('#queenStageLv'); if (qsl) qsl.textContent = '👑 Lv.' + lv + (vst ? ' · ' + vst.tierName : '');
+  const qsb = $('#queenStateBadge');
+  if (qsb && vst) {
+    if (vst.pregnant && vst.expectingKid) {
+      qsb.className = 'queen-state-badge preg';
+      qsb.textContent = '🤰 第' + vst.expectingKid.id + '子ご懐妊中（Lv.' + vst.expectingKid.birthLv + 'で誕生）';
+    } else if (vst.bornCount > 0) {
+      qsb.className = 'queen-state-badge';
+      qsb.textContent = '👶 特別アリ ' + vst.bornCount + '/' + QUEEN_KIDS.length + '人';
+    } else {
+      qsb.className = 'queen-state-badge';
+      qsb.textContent = '💗 Lv.50で初イベント！';
+    }
+  }
+  const unseen = unseenQueenStories();
+  const alertBtn = $('#bQueenStoryAlert');
+  if (alertBtn) {
+    if (unseen.length) {
+      const ev = queenStoryEvent(unseen[0]);
+      alertBtn.style.display = 'block';
+      alertBtn.dataset.lv = String(unseen[0]);
+      alertBtn.textContent = '🎀 未視聴の特別イベント「' + (ev ? ev.title : 'Lv.' + unseen[0]) + '」を見る ▶' + (unseen.length > 1 ? '（ほか' + (unseen.length - 1) + '話）' : '');
+    } else {
+      alertBtn.style.display = 'none';
+    }
+  }
   $('#qTitle').textContent = qTitle(lv);
   $('#qBar').style.width = (max ? 100 : clamp(100 * save.qexp / need, 0, 100)) + '%';
   $('#qExp').textContent = max ? 'さいだいレベル！' : 'つぎのレベルまで あと ' + qs.toNext + ' こ（' + save.qexp + ' / ' + need + '）';
@@ -2310,6 +2441,31 @@ function renderColony() {
   $('#bFeed').textContent = save.food && !max ? '🍬 ごはん（+' + chunk + '）' : '🍬 ごはんをあげる';
   $('#bFeedAll').disabled = !save.food || max;
   $('#bFeedAll').style.display = save.food > 100 && !max ? '' : 'none';
+  if (typeof QUEEN_KIDS !== 'undefined') {
+    const kh = $('#qKidsHead'), kg = $('#qKids');
+    const bornN = vst ? vst.bornCount : 0;
+    if (kh) kh.textContent = '👶 王国の特別な子供アリ（' + bornN + '/' + QUEEN_KIDS.length + '人・ステージに登場！）';
+    if (kg) {
+      kg.innerHTML = QUEEN_KIDS.map(k => {
+        const born = lv >= k.birthLv, preg = !born && lv >= k.pregLv;
+        return '<button type="button" class="qkid' + (born ? '' : ' lock') + '" data-kid="' + k.id + '">' +
+          '<div class="qkid-h"><span>' + (born ? k.e + ' ' + k.name : preg ? '🤰 お腹の中…' : '🔒 ???') + '</span><small>Lv.' + k.birthLv + '</small></div>' +
+          '<p>' + (born ? k.role + '｜' + k.trait : preg ? 'Lv.' + k.birthLv + 'でご誕生予定💗' : 'Lv.' + k.pregLv + 'ご懐妊→Lv.' + k.birthLv + '誕生') + '</p>' +
+        '</button>';
+      }).join('');
+    }
+    const sg = $('#qStories'), seenSet = new Set(save.seenStories || []);
+    if (sg) {
+      sg.innerHTML = QUEEN_STORY_LVS.map(slv => {
+        const ev = queenStoryEvent(slv), open = lv >= slv, isNew = open && !seenSet.has(slv);
+        const ico = ev.kind === 'preg' ? '🤰' : ev.kid.e;
+        return '<button type="button" class="qst' + (open ? (isNew ? ' new' : '') : ' lock') + '" data-qstory="' + slv + '"' + (open ? '' : ' disabled') + '>' +
+          '<b>Lv.' + slv + '</b><span>' + (open ? ico + ' ' + ev.title : (ev.kind === 'preg' ? '🔒 第' + ev.kid.id + '子 ご懐妊イベント' : '🔒 第' + ev.kid.id + '子 ご誕生イベント')) + '</span>' +
+          (open ? (isNew ? '<em>NEW</em>' : '<em class="done">みる</em>') : '') +
+        '</button>';
+      }).join('');
+    }
+  }
   $('#qRooms').innerHTML = ROOMS.map(r => '<div class="room' + (lv >= r[0] ? '' : ' lock') + '"><i>' + (lv >= r[0] ? r[1] : '🔒') + '</i>' + (lv >= r[0] ? r[2] : 'Lv.' + r[0]) + '</div>').join('');
   $('#qPerks').innerHTML = '<div class="pk on"><b>いつも</b>クリアのコイン +' + (lv - 1) * 2 + '%（レベルごとに+2%）</div>' +
     Q_PERKS.map(p => '<div class="pk' + (lv >= p[0] ? ' on' : '') + '"><b>Lv.' + p[0] + '</b>' + (lv >= p[0] ? '✅ ' : '') + p[1] + '</div>').join('');
@@ -2329,61 +2485,293 @@ function doFeed(all) {
   if (save.qlv >= Q_MAX) save.qexp = 0;
   persist();
   G.qBounce = 1; bounceQueenStage(); Sound.albumIn(); haptic(15);
+  const newStoryLvs = [];
   if (save.qlv > before) {
     const lv = save.qlv, gain = [];
     ROOMS.forEach(r => { if (r[0] > before && r[0] <= lv) gain.push(r[1] + r[2]); });
     Q_PERKS.forEach(p => { if (p[0] > before && p[0] <= lv) gain.push(p[1]); });
+    if (typeof QUEEN_STORY_LVS !== 'undefined') {
+      QUEEN_STORY_LVS.forEach(slv => {
+        if (slv > before && slv <= lv) {
+          newStoryLvs.push(slv);
+          const ev = queenStoryEvent(slv);
+          if (ev) gain.push(ev.kind === 'birth' ? (ev.kid.e + ev.kid.name + '誕生！') : ('🤰' + ev.title));
+        }
+      });
+    }
     toast('👑 女王さまが Lv.' + lv + ' に！' + (gain.length ? ' あたらしく：' + gain.join('・') : ''), 3600);
     Sound.fanfare();
     Fx.burst(innerWidth / 2, innerHeight * 0.3, 60, 380, ['star', 'conf', 'dot']);
   }
-  $('#qSay').textContent = '👑「' + talkLine('queen') + '」';
+  $('#qSay').textContent = queenGreeting();
   G.perk = perks(); G.spdMul = G.perk.speed;
   misAdd('feed', 1, null);
   renderColony(); updateCoins();
   updateClearQueenBtn();
+  if (newStoryLvs.length) {
+    G.storyQueue = newStoryLvs.slice(1);
+    setTimeout(() => openQueenStory(newStoryLvs[0], 'colony'), 420);
+  }
+}
+function openQueenStory(lv, retOv) {
+  const ev = typeof queenStoryEvent === 'function' ? queenStoryEvent(lv) : null;
+  if (!ev) return;
+  G.storyCur = { ev, step: 1, ret: retOv || 'colony' };
+  if (!Array.isArray(save.seenStories)) save.seenStories = [];
+  if (save.seenStories.indexOf(lv) < 0) { save.seenStories.push(lv); persist(); }
+  $('#storyBadge').textContent = ev.badge;
+  $('#storyTitle').textContent = ev.title;
+  renderStoryStep();
+  showOv('story');
+  if ($('#storyCv')) drawStoryScene($('#storyCv'), G.rt);
+  Sound.fanfare();
+  Fx.burst(innerWidth / 2, innerHeight * 0.28, ev.kind === 'birth' ? 95 : 65, 420, ['star', 'conf', 'dot']);
+}
+function renderStoryStep() {
+  const st = G.storyCur;
+  if (!st) return;
+  const ev = st.ev, total = ev.dialog.length, shown = Math.min(total, st.step);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const log = $('#storyLog');
+  if (log) {
+    log.innerHTML = ev.dialog.slice(0, shown).map(d => {
+      const cls = d.who.indexOf('女王') >= 0 ? ' queen' : (d.who === ev.kid.name || d.who.indexOf(ev.kid.name) >= 0 ? ' kid' : '');
+      return '<div class="story-line' + cls + '"><i>' + esc(d.ico) + '</i><div><b>' + esc(d.who) + '</b><p>' + esc(d.text) + '</p></div></div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+  const done = shown >= total;
+  const note = $('#storyNote');
+  if (note) {
+    if (done) {
+      note.style.display = 'block';
+      note.textContent = ev.kind === 'birth'
+        ? '✨ これからは特別な子供アリ「' + ev.kid.e + ' ' + ev.kid.name + '」が各ステージにときどき登場し、専用セリフを話してくれるよ！'
+        : '💗 女王さまのお腹がすくすく育っていくよ！ Lv.' + ev.kid.birthLv + ' で第' + ev.kid.id + '子のご誕生イベントが発生します！';
+    } else {
+      note.style.display = 'none';
+    }
+  }
+  const bn = $('#bStoryNext'), ba = $('#bStoryAll');
+  if (bn) bn.textContent = done ? (G.storyQueue && G.storyQueue.length ? 'つぎのイベントへ ▶' : '✨ よろこびを分かち合う！') : 'つぎへ ▶（' + shown + '/' + total + '）';
+  if (ba) ba.style.display = done ? 'none' : '';
+}
+function advanceQueenStory(showAll) {
+  const st = G.storyCur;
+  if (!st) return;
+  const total = st.ev.dialog.length;
+  if (showAll) {
+    Sound.tap(); st.step = total; renderStoryStep();
+    Fx.burst(innerWidth / 2, innerHeight * 0.3, 55, 340, ['star', 'conf']);
+    return;
+  }
+  if (st.step < total) {
+    Sound.squeak(); st.step++; renderStoryStep();
+    if (st.step === total) Fx.burst(innerWidth / 2, innerHeight * 0.28, 70, 380, ['star', 'conf', 'dot']);
+    return;
+  }
+  Sound.tap();
+  if (G.storyQueue && G.storyQueue.length) {
+    const nxt = G.storyQueue.shift();
+    openQueenStory(nxt, st.ret);
+    return;
+  }
+  const ret = st.ret;
+  G.storyCur = null;
+  if (ret === 'colony') { renderColony(); showOv('colony'); if ($('#qLiveCv')) drawQueenScene($('#qLiveCv'), G.rt); }
+  else if (ret === 'clear') { updateClearQueenBtn(); showOv('clear'); }
+  else showOv('title');
+}
+// 女王さま本体（Lvによる成長・衣装/王冠の進化・妊娠中のふっくらお腹＆ハート演出）
+function drawQueenCharacter(g, cx, cy, u, t, vst, bounce) {
+  const tier = vst ? vst.tier : 0;
+  const b = bounce || 0, bob = -Math.abs(Math.sin(t * 2.2)) * 2.8;
+  g.save();
+  g.translate(cx, cy + bob);
+  g.scale(1 + 0.14 * b, 1 - 0.09 * b);
+  // 背後オーラ（Lvが上がるほど華やかに）
+  if (tier >= 1) {
+    const auraR = u * (1.45 + tier * 0.16);
+    const ag = g.createRadialGradient(0, -0.1 * u, u * 0.2, 0, -0.1 * u, auraR);
+    if (tier >= 5) {
+      ag.addColorStop(0, 'rgba(255,245,160,.62)'); ag.addColorStop(0.55, 'rgba(255,150,210,.34)'); ag.addColorStop(1, 'rgba(130,210,255,0)');
+    } else if (tier >= 3) {
+      ag.addColorStop(0, 'rgba(255,232,120,.52)'); ag.addColorStop(0.6, 'rgba(255,140,185,.24)'); ag.addColorStop(1, 'rgba(255,180,220,0)');
+    } else {
+      ag.addColorStop(0, 'rgba(255,205,225,.48)'); ag.addColorStop(1, 'rgba(255,205,225,0)');
+    }
+    g.fillStyle = ag;
+    ell(g, 0, -0.1 * u, auraR, auraR * 0.85); g.fill();
+  }
+  // ロイヤルマント / ドレス（tier >= 2）
+  if (tier >= 2) {
+    const robeCol = tier >= 5 ? '#ff9be0' : tier >= 4 ? '#ffd24c' : tier >= 3 ? '#b388ff' : '#ff8fb8';
+    const trimCol = tier >= 4 ? '#fff8cc' : '#ffd23f';
+    g.fillStyle = robeCol; g.strokeStyle = '#6c3858'; g.lineWidth = Math.max(1.4, u * 0.09);
+    g.beginPath();
+    g.moveTo(-1.12 * u, 0.56 * u);
+    g.quadraticCurveTo(-0.75 * u, -0.25 * u, 0.25 * u, 0.02 * u);
+    g.lineTo(0.28 * u, 0.62 * u);
+    g.quadraticCurveTo(-0.42 * u, 0.78 * u, -1.12 * u, 0.56 * u);
+    g.closePath();
+    g.fill(); g.stroke();
+    g.strokeStyle = trimCol; g.lineWidth = Math.max(1.2, u * 0.08);
+    g.beginPath(); g.moveTo(-1.05 * u, 0.52 * u); g.quadraticCurveTo(-0.4 * u, 0.7 * u, 0.22 * u, 0.56 * u); g.stroke();
+  }
+  // 女王さま本体
+  const qSkin = tier >= 5 ? 'rainbow' : tier >= 4 ? 'tiara' : 'crown';
+  const qCol = tier >= 4 ? 18 : tier >= 3 ? 9 : 10;
+  drawAntShape(g, u, qCol, 0, Math.floor(t * 3) & 3, qSkin);
+  // 妊娠中：お腹が愛らしくふっくら＋やさしいピンクゴールドの光輪＋浮かぶハート
+  if (vst && vst.pregnant) {
+    const p = clamp(vst.pregProg || 0, 0, 1);
+    const rx = u * (0.56 + 0.2 * p), ry = u * (0.5 + 0.18 * p);
+    const bx = -0.62 * u, by = 0.14 * u;
+    const glow = 0.55 + 0.35 * Math.sin(t * 4);
+    g.fillStyle = 'rgba(255,205,230,' + (0.35 * glow) + ')';
+    ell(g, bx, by, rx * 1.28, ry * 1.28); g.fill();
+    g.fillStyle = '#ff9bc4'; g.strokeStyle = '#8b3a62'; g.lineWidth = Math.max(1.2, u * 0.09);
+    ell(g, bx, by, rx, ry); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.58)';
+    ell(g, bx - rx * 0.25, by - ry * 0.3, rx * 0.34, ry * 0.18, -0.35); g.fill();
+    // お腹の中央に小さなピンクゴールドハート
+    g.fillStyle = '#fff5fa';
+    g.font = Math.round(u * (0.44 + 0.1 * p)) + 'px sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('💗', bx, by + u * 0.04);
+    // ふわふわ上昇するハート＆星
+    for (let k = 0; k < 3; k++) {
+      const ph = (t * 0.55 + k / 3) % 1;
+      g.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
+      g.font = Math.round(u * 0.38) + 'px sans-serif';
+      g.fillText(k === 1 ? '✨' : '💗', bx + Math.sin(ph * 5 + k * 2) * u * 0.45, by - u * 0.5 - ph * u * 1.25);
+    }
+    g.globalAlpha = 1;
+  }
+  // 高レベル女王のきらめき星（tier >= 3）
+  if (tier >= 3) {
+    const cnt = tier >= 5 ? 5 : 3;
+    for (let k = 0; k < cnt; k++) {
+      const a = t * 1.6 + k * (Math.PI * 2 / cnt);
+      g.fillStyle = k % 2 ? '#fff' : '#ffd23f';
+      starPath(g, Math.cos(a) * u * 1.35, -0.25 * u + Math.sin(a) * u * 0.72, u * 0.17, u * 0.07, 4);
+      g.fill();
+    }
+  }
+  g.restore();
+}
+function drawQueenScene(cv, t) {
+  if (!cv) return;
+  const Wc = 300, Hc = 228;
+  if (cv.width !== Math.round(Wc * dpr) || cv.height !== Math.round(Hc * dpr)) {
+    cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr);
+  }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, Wc, Hc);
+  const vst = typeof queenVisualState === 'function' ? queenVisualState(save.qlv) : { lv: save.qlv, tier: 0, bornCount: 0, bornKids: [], pregnant: false, pregProg: 0 };
+  // 下部に暖かな王宮クッション／ステージ床
+  const fg = g.createLinearGradient(0, Hc * 0.55, 0, Hc);
+  fg.addColorStop(0, 'rgba(255,244,220,0)');
+  fg.addColorStop(0.45, 'rgba(255,240,210,0.68)');
+  fg.addColorStop(1, 'rgba(246,214,168,0.92)');
+  g.fillStyle = fg; g.fillRect(0, Hc * 0.55, Wc, Hc * 0.45);
+  // 王座クッション（Lv帯で色・装飾が豪華に）
+  const cushCol = vst.tier >= 5 ? '#ffe0f2' : vst.tier >= 3 ? '#e8d6ff' : '#ffd1dc';
+  g.fillStyle = cushCol; g.strokeStyle = '#ffcf4a'; g.lineWidth = 2.5;
+  ell(g, Wc * 0.5, Hc * 0.74, 72 + vst.tier * 4, 22); g.fill(); g.stroke();
+  // 女王さま本体
+  const u = clamp(24 + vst.tier * 2.4 + Math.min(save.qlv, Q_MAX) * 0.008, 24, 38);
+  drawQueenCharacter(g, Wc * 0.5, Hc * 0.62, u, t, vst, G.qBounce || 0);
+  // 誕生済みの特別な子供アリたち（女王さまの左右に可愛く集合！）
+  if (vst.bornKids && vst.bornKids.length) {
+    const spots = [
+      [54, 158, 1], [246, 158, -1], [32, 130, 1], [268, 130, -1], [82, 184, 1],
+      [218, 184, -1], [52, 102, 1], [248, 102, -1], [116, 192, 1], [184, 192, -1]
+    ];
+    vst.bornKids.forEach((kid, idx) => {
+      const sp = spots[idx]; if (!sp) return;
+      const hop = -Math.abs(Math.sin(t * 3.4 + idx * 0.9)) * 4.5;
+      g.save();
+      g.translate(sp[0], sp[1] + hop);
+      g.scale(sp[2], 1);
+      drawAntShape(g, 11.5, kid.col, 0, Math.floor(t * 6 + idx) & 3, kid.skin);
+      g.restore();
+    });
+  }
+  // タップ・給餌時の星エフェクト
+  const b = G.qBounce || 0;
+  if (b > 0) for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2 + t * 3, r = 46 + (1 - b) * 34;
+    g.fillStyle = k % 2 ? '#ff8fb3' : '#ffd23f';
+    starPath(g, Wc * 0.5 + Math.cos(a) * r, Hc * 0.54 + Math.sin(a) * r * 0.65, 5.5, 2.4, 5);
+    g.fill();
+  }
+}
+function drawStoryScene(cv, t) {
+  if (!cv || !G.storyCur) return;
+  const Wc = 300, Hc = 165;
+  if (cv.width !== Math.round(Wc * dpr) || cv.height !== Math.round(Hc * dpr)) {
+    cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr);
+  }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, Wc, Hc);
+  const ev = G.storyCur.ev;
+  // お祝い背景グラデ
+  const bg = g.createLinearGradient(0, 0, 0, Hc);
+  if (ev.kind === 'birth') {
+    bg.addColorStop(0, '#fff4cf'); bg.addColorStop(0.6, '#ffe5f0'); bg.addColorStop(1, '#f7d8a8');
+  } else {
+    bg.addColorStop(0, '#ffeef7'); bg.addColorStop(0.6, '#fff6de'); bg.addColorStop(1, '#f4d6ad');
+  }
+  g.fillStyle = bg; g.fillRect(0, 0, Wc, Hc);
+  // キラキラ紙吹雪／ハート背景
+  for (let i = 0; i < 14; i++) {
+    const px = ((i * 57 + t * (16 + (i % 4) * 5)) % (Wc + 20)) - 10;
+    const py = ((i * 39 + t * (22 + (i % 3) * 8)) % (Hc + 16)) - 8;
+    g.fillStyle = POP[i % POP.length];
+    g.globalAlpha = 0.55;
+    if (ev.kind === 'preg' && i % 3 === 0) {
+      g.font = '12px sans-serif'; g.textAlign = 'center'; g.fillText('💗', px, py);
+    } else {
+      starPath(g, px, py, 4.5, 2, 5); g.fill();
+    }
+  }
+  g.globalAlpha = 1;
+  // 絨毯
+  g.fillStyle = '#ffd1dc'; g.strokeStyle = '#ffcf4a'; g.lineWidth = 2;
+  ell(g, Wc * 0.5, 134, 118, 22); g.fill(); g.stroke();
+  // 王国の祝福アリたち（左右で飛び跳ねる）
+  const cheerSpots = [[36, 128, 1, 0], [66, 138, 1, 7], [264, 128, -1, 2], [234, 138, -1, 3]];
+  cheerSpots.forEach((s, i) => {
+    const hop = -Math.abs(Math.sin(t * 6.5 + i * 1.1)) * 9;
+    g.save(); g.translate(s[0], s[1] + hop); g.scale(s[2], 1);
+    drawAntShape(g, 11, s[3], 1, Math.floor(t * 10 + i) & 3, i === 0 ? 'party' : null);
+    g.restore();
+  });
+  // 女王さま
+  const vst = queenVisualState(ev.lv);
+  if (ev.kind === 'preg') {
+    const pVst = Object.assign({}, vst, { pregnant: true, pregProg: 0.45 + 0.15 * Math.sin(t * 2) });
+    drawQueenCharacter(g, Wc * 0.5, 108, 28, t, pVst, 0);
+  } else {
+    drawQueenCharacter(g, Wc * 0.42, 108, 27, t, vst, 0);
+    // 生まれた特別な子供アリ（キラキラオーラ付きで中央右にぴょんぴょん！）
+    const kx = Wc * 0.66, ky = 118 - Math.abs(Math.sin(t * 5.2)) * 8;
+    g.fillStyle = 'rgba(255,220,90,.48)';
+    ell(g, kx, ky - 4, 24, 20); g.fill();
+    g.save(); g.translate(kx, ky); g.scale(-1, 1);
+    drawAntShape(g, 16, ev.kid.col, 0, Math.floor(t * 8) & 3, ev.kid.skin);
+    g.restore();
+    g.fillStyle = '#fff8e6'; g.strokeStyle = '#ff9a3c'; g.lineWidth = 1.6;
+    roundRect(g, kx - 30, 56, 60, 19, 9.5); g.fill(); g.stroke();
+    g.fillStyle = '#b02858'; g.font = fnt(900, 10.5); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ev.kid.e + ' ' + ev.kid.name, kx, 66);
+  }
 }
 function drawColony(cv, t) {
-  const Wc = 300, Hc = 170;
-  if (cv.width !== Math.round(Wc * dpr)) { cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); }
-  const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
-  g.fillStyle = '#bfeaff'; g.fillRect(0, 0, Wc, 26);
-  g.fillStyle = '#8fd46a'; g.fillRect(0, 20, Wc, 10);
-  const sg = g.createLinearGradient(0, 28, 0, Hc);
-  sg.addColorStop(0, '#e7bf87'); sg.addColorStop(1, '#b97f4a');
-  g.fillStyle = sg; g.fillRect(0, 28, Wc, Hc - 28);
-  g.strokeStyle = 'rgba(255,236,200,.55)'; g.lineWidth = 12; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(150, 26); g.lineTo(150, 100); g.moveTo(60, 70); g.lineTo(120, 115); g.moveTo(240, 72); g.lineTo(185, 115); g.stroke();
-  g.fillStyle = 'rgba(255,236,200,.55)';
-  ell(g, 150, 135, 125, 30); g.fill(); ell(g, 60, 68, 40, 16); g.fill(); ell(g, 240, 70, 44, 16); g.fill();
-  const spots = [
-    [60, 66], [240, 68], [26, 118], [274, 118], [102, 96], [198, 96], [20, 50], [280, 50],
-    [100, 48], [200, 48], [58, 96], [242, 96], [150, 54], [36, 80], [264, 80], [82, 134],
-    [218, 134], [20, 144], [280, 144], [150, 84]
-  ];
-  const unlockedRooms = ROOMS.filter(r => save.qlv >= r[0]);
-  g.font = (unlockedRooms.length > 8 ? '15px' : '18px') + ' sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  unlockedRooms.forEach((r, i) => { if (spots[i]) g.fillText(r[1], spots[i][0], spots[i][1]); });
-  const n = Math.min(16, 2 + Math.floor(save.qlv / 24));
-  for (let k = 0; k < n; k++) {
-    const sp = 26 + (k % 3) * 8, dir = k % 2 ? 1 : -1, span = Wc + 40;
-    let x = ((t * sp + k * 53) % span) - 20;
-    if (dir < 0) x = Wc - x;
-    g.save(); g.translate(x, 156 - (k % 3) * 4); g.scale(dir, 1);
-    drawAntShape(g, 7, k % 9, 1, Math.floor(t * 10 + k) & 3, null);
-    paintCandy(g, 7 * 0.36 - 4.55, -7 * 1.02 - 9.1, 9.1, (k * 3) % 21);
-    g.restore();
-  }
-  const lvClamped = Math.min(save.qlv, Q_MAX);
-  const u = 20 + Math.min(lvClamped, 100) * 0.125 + Math.max(0, lvClamped - 100) * 0.011, b = G.qBounce || 0, bob = -Math.abs(Math.sin(t * 2.2)) * 3;
-  g.save(); g.translate(150, 132 + bob); g.scale(1 + 0.15 * b, 1 - 0.1 * b);
-  drawAntShape(g, u, 10, 0, Math.floor(t * 3) & 3, 'crown');
-  g.restore();
-  if (b > 0) for (let k = 0; k < 6; k++) {
-    const a = k / 6 * Math.PI * 2 + t * 3, r = 40 + (1 - b) * 30;
-    g.fillStyle = '#ffd23f'; starPath(g, 150 + Math.cos(a) * r, 100 + Math.sin(a) * r * 0.6, 5, 2.2, 5); g.fill();
-  }
+  drawQueenScene(cv, t);
 }
 function openMissions(from) { G.metaFrom = from; renderMissions(); showOv('missions'); }
 function renderMissions() {
@@ -4168,9 +4556,31 @@ on('#bClearShop', () => { Sound.init(); openShop('clear'); });
 on('#bClearQueen', () => openColony('clear'));
 on('#bFeed', () => doFeed(false));
 on('#bFeedAll', () => doFeed(true));
-const onQueenTap = () => { G.qBounce = 1; bounceQueenStage(); Sound.squeak(); $('#qSay').textContent = '👑「' + talkLine('queen') + '」'; };
+const onQueenTap = () => { G.qBounce = 1; bounceQueenStage(); Sound.squeak(); $('#qSay').textContent = queenGreeting(); };
 on('#qCv', onQueenTap);
 on('#queenStage', onQueenTap);
+on('#bQueenStoryAlert', () => {
+  const b = $('#bQueenStoryAlert'), lv = b && Number(b.dataset.lv);
+  if (lv) { Sound.tap(); openQueenStory(lv, 'colony'); }
+});
+$('#qKids')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-kid]');
+  if (!b || b.classList.contains('lock') || typeof QUEEN_KIDS === 'undefined') return;
+  const kid = QUEEN_KIDS.find(k => k.id === Number(b.dataset.kid));
+  if (!kid) return;
+  Sound.squeak();
+  $('#qSay').textContent = kid.e + ' ' + kid.name + '「' + pick(kid.lines) + '」';
+  bounceQueenStage();
+});
+$('#qStories')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-qstory]');
+  if (!b || b.disabled) return;
+  Sound.tap();
+  openQueenStory(Number(b.dataset.qstory), 'colony');
+});
+on('#bStoryNext', () => advanceQueenStory(false));
+on('#bStoryAll', () => advanceQueenStory(true));
+$('#storyCv')?.addEventListener('click', () => advanceQueenStory(false));
 on('#bQClose', closeMeta);
 on('#bMisClose', closeMeta);
 on('#bBingoClose', closeMeta);
@@ -4652,6 +5062,8 @@ function frame(now) {
     if (G.overlay && now - lastOvDrawT >= 32) {
       lastOvDrawT = now;
       if (G.overlay === 'skins') drawSkinPrev($('#skCv'), G.rt);
+      else if (G.overlay === 'colony') drawQueenScene($('#qLiveCv'), G.rt);
+      else if (G.overlay === 'story') drawStoryScene($('#storyCv'), G.rt);
       else if (G.overlay === 'help') drawHelp($('#hCv'), HELP_PAGES[G.helpPage || 0].k, G.rt - (G.helpT || 0));
     }
     // 女王さまをタップ・ごはんをあげたときの「はずみ」を少しずつ戻す

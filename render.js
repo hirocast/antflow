@@ -287,7 +287,7 @@ function drawHat(g, u, skin) {
     }
   }
 }
-function paintBubble(g, x, y, text, fs, sc, al) {
+function paintBubble(g, x, y, text, fs, sc, al, special) {
   g.save();
   g.globalAlpha = al;
   g.font = fnt(800, fs);
@@ -297,11 +297,13 @@ function paintBubble(g, x, y, text, fs, sc, al) {
   const dx = (cx - x) / s, yy = clamp(y, 6 - by * s, Math.max(6 - by * s, CH - 6));
   const tx = clamp(0, dx - bw / 2 + fs * 0.6, dx + bw / 2 - fs * 0.6);
   g.translate(x, yy); g.scale(sc, sc);
-  g.fillStyle = '#fff'; g.strokeStyle = '#5a3d5c'; g.lineWidth = Math.max(1.2, fs * 0.12);
+  g.fillStyle = special ? '#fff5fa' : '#fff';
+  g.strokeStyle = special ? '#ff6fa3' : '#5a3d5c';
+  g.lineWidth = Math.max(1.2, fs * (special ? 0.16 : 0.12));
   g.beginPath(); g.moveTo(tx - fs * 0.3, -fs * 0.5); g.lineTo(tx, 0); g.lineTo(tx + fs * 0.3, -fs * 0.5); g.closePath(); g.fill(); g.stroke();
   roundRect(g, dx - bw / 2, by, bw, bh, bh / 2); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(tx - fs * 0.2, -fs * 0.52); g.lineTo(tx, -fs * 0.12); g.lineTo(tx + fs * 0.2, -fs * 0.52); g.closePath(); g.fill();
-  g.fillStyle = '#5a3d5c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = special ? '#9d2555' : '#5a3d5c'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, dx, by + bh / 2 + fs * 0.04, bw - fs * 0.6);
   g.restore();
 }
@@ -480,8 +482,9 @@ function buildSprites() {
   cubeRes = HEX.map((h, i) => makeCube(i, px, true));
   candySpr = HEX.map((h, i) => makeCube(i, cp, false));
 }
-function antSprite(c, pose, fr, flip) {
-  const fl = flip ? 1 : 0, k = c * 32 + pose * 8 + fr * 2 + fl;
+function antSprite(c, pose, fr, flip, skinOverride) {
+  const fl = flip ? 1 : 0, baseK = c * 32 + pose * 8 + fr * 2 + fl;
+  const k = skinOverride ? (skinOverride + '|' + baseK) : baseK;
   let cv = antCache.get(k);
   if (!cv) {
     const u = antU * dpr;
@@ -490,7 +493,7 @@ function antSprite(c, pose, fr, flip) {
     const g = cv.getContext('2d');
     if (fl) { g.translate(u * 1.35, u * 2.0); g.scale(-1, 1); }
     else g.translate(u * 1.25, u * 2.0);
-    drawAntShape(g, u, c, pose, fr, save.skin);
+    drawAntShape(g, u, c, pose, fr, skinOverride || save.skin);
     antCache.set(k, cv);
   }
   return cv;
@@ -577,10 +580,20 @@ function tryDispatch(b) {
       const path = pathFrom(dist, best, EW, EH), pts = [{ x: (slotX(b.slot) - ox) / cs + 0.5, y: (slotY - slotSize * 0.3 - oy) / cs + 0.5 }];
       for (const ei of path) pts.push({ x: ei % EW, y: Math.floor(ei / EW) });
       const p0 = pts[0], p1 = pts[1] || p0, dx0 = p1.x - p0.x, dy0 = p1.y - p0.y, L0 = Math.sqrt(dx0 * dx0 + dy0 * dy0) || 1;
-      const ant = { vb: b, c: b.c, cell, tx: x + 1, ty: y + 1, pts, i: 0, d: 0, x: p0.x, y: p0.y, face: 1, state: 'out', t: 0, phase: Math.random() * 6, speed: G.antSpeed * G.spdMul * (0.97 + Math.random() * 0.06), sweat: Math.random() * 2, said: false, lifted: false, trav: 0, hx: dx0 / L0, hy: dy0 / L0 };
+      const ant = { vb: b, c: b.c, cell, tx: x + 1, ty: y + 1, pts, i: 0, d: 0, x: p0.x, y: p0.y, face: 1, state: 'out', t: 0, phase: Math.random() * 6, speed: G.antSpeed * G.spdMul * (0.97 + Math.random() * 0.06), sweat: Math.random() * 2, said: false, lifted: false, trav: 0, hx: dx0 / L0, hy: dy0 / L0, kid: null };
+      if (typeof queenVisualState === 'function' && save && save.qlv >= 100) {
+        const vst = queenVisualState(save.qlv);
+        if (vst.bornCount > 0) {
+          let activeKids = 0;
+          for (let ai = 0; ai < G.ants.length; ai++) if (G.ants[ai].kid) activeKids++;
+          const chance = activeKids === 0 ? 0.14 : activeKids === 1 ? 0.04 : 0;
+          if (chance > 0 && Math.random() < chance) ant.kid = pick(vst.bornKids);
+        }
+      }
       G.ants.push(ant);
       G.lastOut[b.slot] = ant;
-      if (b.dispatched === 1 || (b.wakeT && G.rt - b.wakeT < 1.0 && !b._wakeSaid)) { if (b.wakeT) b._wakeSaid = true; maybeSay(ant, 'go', b.wakeT ? 0.65 : 0.3); }
+      if (ant.kid) maybeSay(ant, 'kid', 1, G.rt - G.lastSay >= 0.9);
+      else if (b.dispatched === 1 || (b.wakeT && G.rt - b.wakeT < 1.0 && !b._wakeSaid)) { if (b.wakeT) b._wakeSaid = true; maybeSay(ant, 'go', b.wakeT ? 0.65 : 0.3); }
       return;
     }
     if (ent.ver === G.pver) break;
@@ -614,6 +627,18 @@ function maybeSay(a, kind, p, force) {
   }
   if (G.bubbles.length >= 3) G.bubbles.shift();
   G.saidOnce = true; G.lastSay = G.rt;
+  if (a.kid && a.kid.lines && a.kid.lines.length) {
+    const line = pick(a.kid.lines);
+    G.bubbles.push({ a, text: a.kid.e + ' ' + a.kid.name + '「' + line + '」', t: 0, life: 3.5, special: true });
+    Sound.squeak();
+    return;
+  }
+  const vst = typeof queenVisualState === 'function' && save ? queenVisualState(save.qlv) : null;
+  if (!force && wasSaidOnce && vst && vst.pregnant && (kind === 'go' || kind === 'carry') && typeof QUEEN_PREG_TALKS !== 'undefined' && Math.random() < 0.07) {
+    G.bubbles.push({ a, text: '💗 ' + pick(QUEEN_PREG_TALKS), t: 0, life: 3.1, special: true });
+    Sound.squeak();
+    return;
+  }
   const canTip = !force && wasSaidOnce && (kind === 'go' || kind === 'carry') && G.level && posOf(G.levelId) >= 2 && (!G.lastTipSay || G.rt - G.lastTipSay >= 20) && typeof pickTipLine === 'function';
   if (canTip && Math.random() < 0.09) {
     const tipText = pickTipLine(!(save.flags && save.flags.lp), G.lastTipText);
@@ -1431,11 +1456,17 @@ function drawAnts() {
     const wx = ox + (a.x - 0.5) * cs, wy0 = oy + (a.y - 0.5) * cs;
     const fr = Math.floor(a.phase) & 3;
     // 行き（手ぶら）：回転・拡縮なしのため左右キャッシュ済みスプライトを save/restore なしで1発描画
+    const kidSkin = a.kid ? a.kid.skin : null;
     if (a.state === 'out') {
       if (dirtyTf) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); dirtyTf = false; }
       const by = -Math.abs(Math.sin(a.phase * 0.8)) * u25;
       const flip = a.face < 0;
-      ctx.drawImage(antSprite(a.c, 0, fr, flip), wx + (flip ? oxL : oxR), wy0 - u25 + by + oyA, sw, sh);
+      if (kidSkin) {
+        const sp = 0.5 + 0.5 * Math.sin(G.rt * 7 + a.phase);
+        ctx.fillStyle = 'rgba(255,214,88,' + (0.35 + 0.35 * sp) + ')';
+        starPath(ctx, wx, wy0 - u * 1.1 + by, u * 0.34, u * 0.14, 4); ctx.fill();
+      }
+      ctx.drawImage(antSprite(a.c, 0, fr, flip, kidSkin), wx + (flip ? oxL : oxR), wy0 - u25 + by + oyA, sw, sh);
       continue;
     }
     let pose = 1, sx = 1, sy = 1, rot = 0, by = 0, lift = 1;
@@ -1465,7 +1496,11 @@ function drawAnts() {
       ctx.stroke();
       ctx.restore();
     }
-    ctx.drawImage(antSprite(a.c, pose, pose === 2 ? 0 : fr, false), oxR, oyA, sw, sh);
+    if (kidSkin) {
+      ctx.fillStyle = 'rgba(255,214,88,0.55)';
+      starPath(ctx, -u * 0.55, -u * 0.95, u * 0.28, u * 0.12, 4); ctx.fill();
+    }
+    ctx.drawImage(antSprite(a.c, pose, pose === 2 ? 0 : fr, false, kidSkin), oxR, oyA, sw, sh);
     if (lift >= 0) {
       const cx = lerp(u * 1.0, u * 0.36, clamp(lift, 0, 1)), cy = lerp(u * 0.8 - hcsz, -u * 1.02 - hcsz, lift);
       if (a.state === 'back') {
@@ -1507,7 +1542,7 @@ function drawFxLocal() {
     }
     const topY = Math.max(yy, 6 - by) + by;
     placed.push({ l: cx - bw / 2, r: cx + bw / 2, t: topY, b: topY + bh });
-    paintBubble(ctx, w.x, yy, b.text, fsB, sc, k > 0.8 ? (1 - k) / 0.2 : 1);
+    paintBubble(ctx, w.x, yy, b.text, fsB, sc, k > 0.8 ? (1 - k) / 0.2 : 1, b.special);
   }
 }
 function drawPopups() {
