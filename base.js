@@ -1313,20 +1313,23 @@ const BINGO_CARDS = [
 ];
 
 /* ================= 育成・経済のデータ ================= */
-// PRICE：便利機能とおたからばこの値段（コイン）
-const PRICE = { undo: 20, hint: 30, rewind: 40, box: 3000, scan: 200 };
+// PRICE：便利機能とおたからばこの値段（コイン）※もどすはチケット／使い放題パス方式
+const PRICE = { undo: 0, hint: 150, rewind: 40, box: 30000, scan: 200 };
 // FEVER_CANDIES：どの盤面でも巣に入れたキャンディ基本520個でフィーバー突入（育成・スキン特典で短縮）
 const FEVER_CANDIES = 520;
-// SHOP_PACKS：ショップの販売パック定義（標準ガチャ相場 ¥300〜320/回・10連 ¥3,200 基準）
+// SHOP_PACKS：ショップの販売パック定義（もどす ¥100/5回・¥200/10回・月¥500使い放題、ガチャ相場 ¥300〜320/回・10連 ¥3,200 基準）
 const SHOP_PACKS = [
-  { id: 'starter', cat: 'set', e: '🌱', n: 'おためし応援パック', tag: '1回限定・超おとく', priceJpy: 480, food: 30000, coins: 6000, tickets: 3, once: true, desc: 'ガチャ券3まい＋コイン6,000（計5回分）＋エサ3万のお得スターター！' },
+  { id: 'undo_5', cat: 'undo', e: '↶', n: 'もどすチケット 5回', tag: 'おためし', priceJpy: 100, undoT: 5, desc: '「もどす」を5回使えるチケット。ミスした手をすぐやり直せます！' },
+  { id: 'undo_10', cat: 'undo', e: '⏪', n: 'もどすチケット 10回', tag: 'ストック用', priceJpy: 200, undoT: 10, desc: '「もどす」を10回使えるチケット。難関ステージの攻略に安心！' },
+  { id: 'undo_sub', cat: 'undo', e: '♾️', n: 'もどす使い放題パス（1か月）', tag: '月額サブスク・人気', priceJpy: 500, undoSubDays: 30, desc: '30日間「もどす」が回数制限なしで使い放題！どれだけ試しても安心です。' },
+  { id: 'starter', cat: 'set', e: '🌱', n: 'おためし応援パック', tag: '1回限定・超おとく', priceJpy: 480, food: 30000, coins: 30000, tickets: 3, undoT: 10, once: true, desc: 'ガチャ券3まい＋コイン30,000（1回分）＋エサ3万＋もどす10回のお得スターター！' },
   { id: 'food_s', cat: 'food', e: '🍬', n: 'エサ小袋', tag: '女王さま育成', priceJpy: 320, food: 25000, coins: 0, tickets: 0, desc: '女王さまをすぐ数レベルアップ！中盤の壁突破にもおすすめ' },
   { id: 'food_m', cat: 'food', e: '🍯', n: 'エサ中袋', tag: '人気', priceJpy: 1000, food: 90000, coins: 0, tickets: 0, desc: '数時間分の周回をショートカット！後半戦の★★★狙いに' },
   { id: 'food_l', cat: 'food', e: '👑', n: '女王さま満腹セット', tag: 'おとく +20%', priceJpy: 3000, food: 300000, coins: 0, tickets: 0, desc: '女王さまの大幅育成＆後半の加速・★タイム緩和帯へ一気に近づく大ボリューム！' },
-  { id: 'coin_s', cat: 'coin', e: '🪙', n: 'コイン小袋', tag: 'ガチャ2回分', priceJpy: 650, food: 0, coins: 6000, tickets: 0, desc: 'おたからばこ2回分（1回3,000🪙）や便利アイテムの補充に' },
-  { id: 'coin_m', cat: 'coin', e: '💰', n: 'コイン宝箱', tag: '10連＋おまけ', priceJpy: 3200, food: 0, coins: 33000, tickets: 0, desc: 'おたからばこ10連（30,000🪙）＋おまけ3,000🪙（合計11回分）！' },
-  { id: 'coin_l', cat: 'coin', e: '💎', n: 'コイン大宝箱', tag: '30連＋おまけ', priceJpy: 9800, food: 0, coins: 110000, tickets: 0, desc: 'おたからばこ10連×3回分（90,000🪙）＋おまけ20,000🪙の大容量パック！' },
-  { id: 'dx_set', cat: 'set', e: '✨', n: 'ありんこ隊まるごとDX', tag: 'いちばんおとく', priceJpy: 4900, food: 450000, coins: 30000, tickets: 3, desc: 'エサ45万＋コイン3万（10連1回分）＋ガチャ券3まいの豪華フル強化セット！' }
+  { id: 'coin_s', cat: 'coin', e: '🪙', n: 'コイン小袋', tag: 'ガチャ2回分', priceJpy: 650, food: 0, coins: 60000, tickets: 0, desc: 'おたからばこ2回分（1回30,000🪙）や便利アイテムの補充に' },
+  { id: 'coin_m', cat: 'coin', e: '💰', n: 'コイン宝箱', tag: '10連＋おまけ', priceJpy: 3200, food: 0, coins: 330000, tickets: 0, desc: 'おたからばこ10連（300,000🪙）＋おまけ30,000🪙（合計11回分）！' },
+  { id: 'coin_l', cat: 'coin', e: '💎', n: 'コイン大宝箱', tag: '30連＋おまけ', priceJpy: 9800, food: 0, coins: 1100000, tickets: 0, desc: 'おたからばこ10連×3回分（900,000🪙）＋おまけ200,000🪙の大容量パック！' },
+  { id: 'dx_set', cat: 'set', e: '✨', n: 'ありんこ隊まるごとDX', tag: 'いちばんおとく', priceJpy: 4900, food: 450000, coins: 300000, tickets: 3, undoT: 20, desc: 'エサ45万＋コイン30万（10連1回分）＋ガチャ券3まい＋もどす20回の豪華セット！' }
 ];
 // SKINS：きせかえ。fx はそれぞれの特別な力（perks で合計する）
 const SKINS = [

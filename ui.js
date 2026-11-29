@@ -743,6 +743,7 @@ function handleTalkLikeClick(e) {
       '<div class="shop-banner" id="shopBanner"></div>' +
       '<div class="shop-tabs" id="shopTabs">' +
         '<button type="button" class="shop-tab on" data-cat="all">すべて</button>' +
+        '<button type="button" class="shop-tab" data-cat="undo">↶ もどす</button>' +
         '<button type="button" class="shop-tab" data-cat="set">🌟 セット</button>' +
         '<button type="button" class="shop-tab" data-cat="food">🍬 エサ</button>' +
         '<button type="button" class="shop-tab" data-cat="coin">🪙 コイン</button>' +
@@ -782,7 +783,7 @@ Sound.lastSpurt = function () { if (this.ok()) [523.25, 659.25, 783.99, 1046.5].
 
 /* ================= 育成・経済（セーブに項目を足す。古いセーブもそのまま使える） ================= */
 // tut：見おわったチュートリアルの記録
-const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [] };
+const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [] };
 let seenTalkSet = new Set();
 function metaInit(force) {
   for (const k in META_DEF) {
@@ -816,6 +817,12 @@ function metaInit(force) {
   save.tickets = Math.max(0, Math.floor(save.tickets) || 0);
   save.hintT = Math.max(0, Math.floor(save.hintT) || 0);
   save.scanT = Math.max(0, Math.floor(save.scanT) || 0);
+  save.undoT = Math.max(0, Math.floor(save.undoT) || 0);
+  save.undoSubUntil = Math.max(0, Math.floor(save.undoSubUntil) || 0);
+  if (!save.flags.undoGift1) {
+    save.undoT += 10;
+    save.flags.undoGift1 = 1;
+  }
   for (const k in save.best) if (!(+k >= 1 && +k <= TOTAL) || !save.best[k] || typeof save.best[k].t !== 'number') delete save.best[k];
   if (!Array.isArray(save.mis.list)) save.mis = JSON.parse(JSON.stringify(META_DEF.mis));
   if (!Array.isArray(save.seenTalk)) save.seenTalk = [];
@@ -1103,10 +1110,17 @@ function claimBingo() {
 function dayKey(off) { const d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function strHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function totalStars() { let n = 0; for (let i = 1; i <= TOTAL; i++) if (save.cleared[i]) n += save.best[i] ? save.best[i].s : 1; return n; }
+function hasUndoSub() { return !!(save && save.undoSubUntil > Date.now()); }
+function undoSubDaysLeft() { return hasUndoSub() ? Math.max(1, Math.ceil((save.undoSubUntil - Date.now()) / 86400000)) : 0; }
 function priceOf(k) { return k === 'hint' ? Math.round(PRICE.hint * (1 - perks().hintCut)) : PRICE[k]; }
 function priceLabel(k) {
   const R = G.run;
-  if (k === 'undo' && R && R.freeU > 0) return 'むりょう×' + R.freeU;
+  if (k === 'undo') {
+    if (hasUndoSub()) return '♾️パス';
+    if (R && R.freeU > 0) return 'むりょう×' + R.freeU;
+    if (save.undoT > 0) return '🎟️×' + save.undoT;
+    return '🛒補充';
+  }
   if (k === 'hint') {
     if (R && R.freeH > 0) return 'むりょう';
     if (save.hintT > 0) return '🎟️×' + save.hintT;
@@ -1139,10 +1153,16 @@ function updateCoins(bump) {
   refreshPrices();
   if (G.overlay === 'title') renderTitle();
 }
-// 支払い：むりょう回数・無料チケット → コインの順に使う。足りなければ false
+// 支払い：使い放題パス・むりょう回数・無料チケット → コインの順に使う（もどすはコイン購入不可）
 function payInfo(k) {
   const R = G.run;
-  if (k === 'undo' && R && R.freeU > 0) return { ok: true, cost: 'このステージのむりょう回数 1かい（のこり ' + R.freeU + ' → ' + (R.freeU - 1) + '）' };
+  if (k === 'undo') {
+    if (hasUndoSub()) return { ok: true, cost: '♾️ もどす使い放題パス有効中（あと' + undoSubDaysLeft() + '日）' };
+    if (R && R.freeU > 0) return { ok: true, cost: 'このステージのむりょう回数 1かい（のこり ' + R.freeU + ' → ' + (R.freeU - 1) + '）' };
+    if (save.undoT > 0) return { ok: true, cost: '🎟️ もどすチケット 1かい（のこり ' + save.undoT + ' → ' + (save.undoT - 1) + '）' };
+    return { ok: false, needShop: 'undo' };
+  }
+  if (k === 'rewind' && hasUndoSub()) return { ok: true, cost: '♾️ もどす使い放題パス有効中' };
   if (k === 'hint') {
     if (R && R.freeH > 0) return { ok: true, cost: 'このステージのむりょう回数 1かい（のこり ' + R.freeH + ' → 0）' };
     if (save.hintT > 0) return { ok: true, cost: '🎟️ ヒント無料チケット 1まい（のこり ' + save.hintT + ' → ' + (save.hintT - 1) + '）' };
@@ -1165,7 +1185,20 @@ function confirmSpend(opts, onOk) {
 }
 function pay(k) {
   const R = G.run;
-  if (k === 'undo' && R && R.freeU > 0) { R.freeU--; refreshPrices(); return true; }
+  if (k === 'undo') {
+    if (hasUndoSub()) return true;
+    if (R && R.freeU > 0) { R.freeU--; refreshPrices(); return true; }
+    if (save.undoT > 0) { save.undoT--; persist(); refreshPrices(); return true; }
+    Sound.deny();
+    confirmSpend({
+      title: '↶ もどす回数がなくなりました',
+      desc: '「もどす」を使うにはチケット（5回¥100 / 10回¥200）または「使い放題パス（月¥500）」が必要です。\n※「⟳ さいしょからやりなおし」はいつでも無料です！',
+      costText: 'のこり：むりょう 0回 · 🎟️もどす券 0回',
+      okLabel: '🛒 ショップで補充する'
+    }, () => openShop(null, 'undo'));
+    return false;
+  }
+  if (k === 'rewind' && hasUndoSub()) return true;
   if (k === 'hint') {
     if (R && R.freeH > 0) { R.freeH--; refreshPrices(); return true; }
     if (save.hintT > 0) { save.hintT--; persist(); refreshPrices(); return true; }
@@ -2006,7 +2039,7 @@ function showJam() {
       return;
     }
     G.rewindTo = t; btn.disabled = false;
-    const rLbl = save.coins >= PRICE.rewind ? ('🪙' + PRICE.rewind) : '🐜応援むりょう！';
+    const rLbl = hasUndoSub() ? '♾️パス' : save.coins >= PRICE.rewind ? ('🪙' + PRICE.rewind) : '🐜応援むりょう！';
     btn.textContent = '⏪ ' + cnt + '手もどす（' + rLbl + '）';
     $('#jamMsg').textContent = say + ' あとちょっと！⏪で解ける所まで一気に戻れるよ';
   };
@@ -2524,6 +2557,8 @@ const SHOP_CHECKOUT_URL = '';
 function isLiveShopReady() { return !!SHOP_CHECKOUT_URL; }
 function packRewardsText(p) {
   const parts = [];
+  if (p.undoSubDays > 0) parts.push('♾️ もどす使い放題パス（' + p.undoSubDays + '日間）');
+  if (p.undoT > 0) parts.push('↶ もどす券 +' + p.undoT.toLocaleString() + '回');
   if (p.food > 0) parts.push('🍬 エサ +' + p.food.toLocaleString());
   if (p.coins > 0) parts.push('🪙 コイン +' + p.coins.toLocaleString());
   if (p.tickets > 0) parts.push('🎟️ ガチャ券 +' + p.tickets.toLocaleString() + 'まい');
@@ -2561,6 +2596,11 @@ function grantShopPack(packId, receiptId) {
   if (p.food > 0) save.food += p.food;
   if (p.coins > 0) save.coins += p.coins;
   if (p.tickets > 0) save.tickets += p.tickets;
+  if (p.undoT > 0) save.undoT = (save.undoT || 0) + p.undoT;
+  if (p.undoSubDays > 0) {
+    const base = Math.max(Date.now(), save.undoSubUntil || 0);
+    save.undoSubUntil = base + p.undoSubDays * 86400000;
+  }
   save.shopBought[p.id] = (save.shopBought[p.id] || 0) + 1;
   save.shopReceipts.push(rid);
   if (save.shopReceipts.length > 100) save.shopReceipts = save.shopReceipts.slice(-100);
@@ -2599,7 +2639,7 @@ function buyShopPack(packId) {
     Sound.tap();
     confirmSpend({
       title: '🛍️ ' + p.e + ' ' + p.n + '（¥' + p.priceJpy.toLocaleString() + '）',
-      desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからエサやコインを直接購入できるようになります。\n\n内容：' + rewards + '\n※ 開発モードONでテスト購入の動きをお試しいただけます。',
+      desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからアイテムやパスを直接購入できるようになります。\n\n内容：' + rewards + '\n※ 開発モードONでテスト購入の動きをお試しいただけます。',
       costText: '予定価格：¥' + p.priceJpy.toLocaleString() + '（現在準備中）',
       okLabel: 'とじる',
       okOnly: true
@@ -2612,11 +2652,14 @@ function renderShop() {
   const dev = !!save.settings.dev;
   const wallet = $('#shopWallet');
   if (wallet) {
+    const undoBadge = hasUndoSub()
+      ? '<span class="sk-pill">♾️ もどす <b>残' + undoSubDaysLeft() + '日</b></span>'
+      : '<span class="sk-pill">↶ もどす <b>' + (save.undoT || 0) + '回</b></span>';
     wallet.innerHTML =
+      undoBadge +
       '<span class="sk-pill">🍬 エサ <b>' + save.food.toLocaleString() + '</b></span>' +
       '<span class="sk-pill coin">🪙 コイン <b>' + save.coins.toLocaleString() + '</b></span>' +
-      '<span class="sk-pill">🎟️ 券 <b>' + save.tickets.toLocaleString() + '</b></span>' +
-      '<span class="sk-pill">👑 女王 <b>Lv.' + save.qlv + '</b></span>';
+      '<span class="sk-pill">🎟️ 券 <b>' + save.tickets.toLocaleString() + '</b></span>';
   }
   const banner = $('#shopBanner');
   if (banner) {
@@ -2624,15 +2667,15 @@ function renderShop() {
     banner.textContent = dev
       ? '🛠️ 開発モード中：すべてのパックを無料テスト購入できます（テスト用セーブにのみ反映）'
       : isLiveShopReady()
-        ? '✨ 後半の★★★達成やスキン強化をすぐ進めたいときのサポートパックです！'
+        ? '✨ もどす補充や後半の★★★達成・スキン強化のサポートパックです！'
         : '🛍️ 決済機能は準備中です（ラインナップ・価格をご確認いただけます。開発モードONでテスト購入可）';
   }
   $('#shopTabs').querySelectorAll('.shop-tab').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
   const listEl = $('#shopList');
   if (!listEl) return;
   const groups = cat === 'all'
-    ? [['set', '🌟 おとくセット'], ['food', '🍬 女王さまのエサ'], ['coin', '🪙 コイン（おたからばこ）']]
-    : [[cat, cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまのエサ' : '🪙 コイン']];
+    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット'], ['food', '🍬 女王さまのエサ'], ['coin', '🪙 コイン（おたからばこ）']]
+    : [[cat, cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまのエサ' : '🪙 コイン']];
   let html = '';
   for (const [gCat, gTitle] of groups) {
     const items = SHOP_PACKS.filter(x => x.cat === gCat);
@@ -2640,8 +2683,10 @@ function renderShop() {
     if (cat === 'all') html += '<div class="shop-sec-h">' + gTitle + '</div>';
     for (const p of items) {
       const boughtOnce = !!(p.once && save.shopBought && save.shopBought[p.id]);
-      const featured = p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set';
+      const featured = p.id === 'undo_sub' || p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set';
       const chips = [];
+      if (p.undoSubDays > 0) chips.push('<span class="shop-chip">♾️ 使い放題 ' + p.undoSubDays + '日間</span>');
+      if (p.undoT > 0) chips.push('<span class="shop-chip">↶ もどす ' + p.undoT + '回</span>');
       if (p.food > 0) chips.push('<span class="shop-chip">🍬 ' + p.food.toLocaleString() + '</span>');
       if (p.coins > 0) chips.push('<span class="shop-chip">🪙 ' + p.coins.toLocaleString() + '</span>');
       if (p.tickets > 0) chips.push('<span class="shop-chip">🎟️ ' + p.tickets + 'まい</span>');
