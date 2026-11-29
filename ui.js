@@ -149,8 +149,6 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .queen-stage.bounce{animation:afQueenBounce .45s cubic-bezier(.25,1.6,.5,1)}
 @keyframes afQueenBounce{0%{transform:scale(1)}40%{transform:scale(1.04) translateY(-5px)}100%{transform:scale(1)}}
 .queen-badge{position:absolute;left:8px;bottom:8px;z-index:3;padding:3px 10px;border-radius:999px;background:rgba(255,252,240,.92);border:2px solid #ffcf4a;color:#7a4b00;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.queen-stage img{opacity:.52;filter:saturate(1.08)}
-.queen-live-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
 .queen-state-badge{position:absolute;right:8px;top:8px;z-index:3;padding:3px 9px;border-radius:999px;background:rgba(255,244,250,.94);border:2px solid #ff8fb3;color:#b83062;font-size:10.5px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .queen-state-badge.preg{background:linear-gradient(90deg,#fff0f6,#fff8dc);border-color:#ff7aa8;color:#c2255c;animation:afSpark 1.8s ease-in-out infinite alternate}
 .qstory-alert{display:block;width:100%;margin:6px 0;padding:9px 12px;border:2.5px solid #ff7aa8;border-radius:16px;background:linear-gradient(135deg,#fff0f6,#fff7d6);color:#b02058;font:900 12.5px var(--rf);box-shadow:0 3px 0 #e483a4;cursor:pointer;text-align:center}
@@ -828,7 +826,7 @@ function handleTalkLikeClick(e) {
     '<button class="big mint" id="bHPractice">🎓 れんしゅうステージで教えてもらう</button>';
   $('#fx').insertAdjacentHTML('beforebegin',
     '<div class="ov" id="ov-colony"><div class="card">' +
-      '<h2>👑 女王さまのへや</h2><div class="queen-stage" id="queenStage"><img src="assets/queen-room.jpg?v=20261124b" alt="女王さまのへや"><canvas id="qLiveCv" class="queen-live-cv"></canvas><span class="queen-badge" id="queenStageLv">👑 Lv.1</span><span class="queen-state-badge" id="queenStateBadge"></span></div><canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
+      '<h2>👑 女王さまのへや</h2><div class="queen-stage" id="queenStage"><img id="queenStageImg" src="assets/queen-room.jpg?v=20261124b" alt="女王さまのへや"><span class="queen-badge" id="queenStageLv">👑 Lv.1</span><span class="queen-state-badge" id="queenStateBadge"></span></div><canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
       '<button type="button" class="qstory-alert" id="bQueenStoryAlert" style="display:none"></button>' +
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
       '<p class="fine" id="qFood"></p><div class="feedrow"><button class="big" id="bFeed">🍬 ごはんをあげる</button><button class="big sec" id="bFeedAll">ぜんぶ</button></div>' +
@@ -2689,7 +2687,6 @@ function openColony(from) {
   renderColony();
   $('#qSay').textContent = queenGreeting();
   showOv('colony');
-  if ($('#qLiveCv')) drawQueenScene($('#qLiveCv'), G.rt);
 }
 function renderColony() {
   const lv = save.qlv, max = lv >= Q_MAX, need = qNeed(lv), chunk = Math.min(save.food, 100), qs = queenStatus();
@@ -2870,7 +2867,7 @@ function advanceQueenStory(showAll) {
   }
   const ret = st.ret;
   G.storyCur = null;
-  if (ret === 'colony') { renderColony(); showOv('colony'); if ($('#qLiveCv')) drawQueenScene($('#qLiveCv'), G.rt); }
+  if (ret === 'colony') { renderColony(); showOv('colony'); }
   else if (ret === 'clear') { updateClearQueenBtn(); showOv('clear'); }
   else showOv('title');
 }
@@ -2952,54 +2949,6 @@ function drawQueenCharacter(g, cx, cy, u, t, vst, bounce) {
   }
   g.restore();
 }
-function drawQueenScene(cv, t) {
-  if (!cv) return;
-  const Wc = 300, Hc = 228;
-  if (cv.width !== Math.round(Wc * dpr) || cv.height !== Math.round(Hc * dpr)) {
-    cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr);
-  }
-  const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, Wc, Hc);
-  const vst = typeof queenVisualState === 'function' ? queenVisualState(save.qlv) : { lv: save.qlv, tier: 0, bornCount: 0, bornKids: [], pregnant: false, pregProg: 0 };
-  // 下部に暖かな王宮クッション／ステージ床
-  const fg = g.createLinearGradient(0, Hc * 0.55, 0, Hc);
-  fg.addColorStop(0, 'rgba(255,244,220,0)');
-  fg.addColorStop(0.45, 'rgba(255,240,210,0.68)');
-  fg.addColorStop(1, 'rgba(246,214,168,0.92)');
-  g.fillStyle = fg; g.fillRect(0, Hc * 0.55, Wc, Hc * 0.45);
-  // 王座クッション（Lv帯で色・装飾が豪華に）
-  const cushCol = vst.tier >= 5 ? '#ffe0f2' : vst.tier >= 3 ? '#e8d6ff' : '#ffd1dc';
-  g.fillStyle = cushCol; g.strokeStyle = '#ffcf4a'; g.lineWidth = 2.5;
-  ell(g, Wc * 0.5, Hc * 0.74, 72 + vst.tier * 4, 22); g.fill(); g.stroke();
-  // 女王さま本体
-  const u = clamp(24 + vst.tier * 2.4 + Math.min(save.qlv, Q_MAX) * 0.008, 24, 38);
-  drawQueenCharacter(g, Wc * 0.5, Hc * 0.62, u, t, vst, G.qBounce || 0);
-  // 誕生済みの特別な子供アリたち（女王さまの左右に可愛く集合！）
-  if (vst.bornKids && vst.bornKids.length) {
-    const spots = [
-      [54, 158, 1], [246, 158, -1], [32, 130, 1], [268, 130, -1], [82, 184, 1],
-      [218, 184, -1], [52, 102, 1], [248, 102, -1], [116, 192, 1], [184, 192, -1]
-    ];
-    vst.bornKids.forEach((kid, idx) => {
-      const sp = spots[idx]; if (!sp) return;
-      const hop = -Math.abs(Math.sin(t * 3.4 + idx * 0.9)) * 4.5;
-      g.save();
-      g.translate(sp[0], sp[1] + hop);
-      g.scale(sp[2], 1);
-      drawAntShape(g, 11.5, kid.col, 0, Math.floor(t * 6 + idx) & 3, kid.skin);
-      g.restore();
-    });
-  }
-  // タップ・給餌時の星エフェクト
-  const b = G.qBounce || 0;
-  if (b > 0) for (let k = 0; k < 8; k++) {
-    const a = k / 8 * Math.PI * 2 + t * 3, r = 46 + (1 - b) * 34;
-    g.fillStyle = k % 2 ? '#ff8fb3' : '#ffd23f';
-    starPath(g, Wc * 0.5 + Math.cos(a) * r, Hc * 0.54 + Math.sin(a) * r * 0.65, 5.5, 2.4, 5);
-    g.fill();
-  }
-}
 function drawStoryScene(cv, t) {
   if (!cv || !G.storyCur) return;
   const Wc = 300, Hc = 165;
@@ -3061,9 +3010,6 @@ function drawStoryScene(cv, t) {
     g.fillStyle = '#b02858'; g.font = fnt(900, 10.5); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(ev.kid.e + ' ' + ev.kid.name, kx, 66);
   }
-}
-function drawColony(cv, t) {
-  drawQueenScene(cv, t);
 }
 function openMissions(from) { G.metaFrom = from; renderMissions(); showOv('missions'); }
 function renderMissions() {
@@ -5346,7 +5292,6 @@ function frame(now) {
     if (G.overlay && now - lastOvDrawT >= 32) {
       lastOvDrawT = now;
       if (G.overlay === 'skins') drawSkinPrev($('#skCv'), G.rt);
-      else if (G.overlay === 'colony') drawQueenScene($('#qLiveCv'), G.rt);
       else if (G.overlay === 'story') drawStoryScene($('#storyCv'), G.rt);
       else if (G.overlay === 'help') drawHelp($('#hCv'), HELP_PAGES[G.helpPage || 0].k, G.rt - (G.helpT || 0));
     }
