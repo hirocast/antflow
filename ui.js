@@ -316,7 +316,7 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .quick-back{position:fixed;top:max(1px,calc(env(safe-area-inset-top,0px) - 34px));left:2px;z-index:25;border:2px solid #fff;border-radius:999px;padding:4px 9px 4px 7px;background:linear-gradient(#fffdf8,#fff1d6);color:var(--ink);font:900 10.5px/1 var(--rf);box-shadow:0 2px 0 rgba(90,61,92,.22),0 3px 8px rgba(90,61,92,.14);cursor:pointer;display:none;align-items:center;gap:3px;white-space:nowrap}
 .quick-back.on{display:inline-flex}
 @media (max-width:600px){
- #bQClose,#bMisClose,#bBingoClose,#bHelpClose,#bAlbumClose,#bViewBack,#bDevClose,#bMkClose,#bGalClose,#bgmCloseBtn,#bBgmGalClose,#bStBgmBack,#bBgmBuiltinBack,#bCtClose,#bA2hsClose,#bTrClose,#bInboxClose,#bShopClose,#ov-settings .set-foot,#ov-clear .clear-foot,#ov-skins .sk-foot{position:sticky;bottom:0;z-index:6;box-shadow:0 4px 0 #e1c48e,0 0 0 4px #fffdf8}
+ #bQClose,#bMisClose,#bBingoClose,#bHelpClose,#bAlbumClose,#bViewBack,#bDevClose,#bMkClose,#bGalClose,#bgmCloseBtn,#bBgmGalClose,#bStBgmBack,#bBgmBuiltinBack,#bCtClose,#bA2hsClose,#bTrClose,#bInboxClose,#bShopClose,#bRankClose,#ov-settings .set-foot,#ov-clear .clear-foot,#ov-skins .sk-foot{position:sticky;bottom:0;z-index:6;box-shadow:0 4px 0 #e1c48e,0 0 0 4px #fffdf8}
  #ov-settings .set-foot,#ov-clear .clear-foot,#ov-skins .sk-foot{background:#fffdf8;box-shadow:0 -6px 12px #fffdf8;padding-top:6px;margin-top:10px}
  #ov-settings .set-foot .big,#ov-clear .clear-foot .big{margin-top:0}
  #ov-skins .sk-foot .gacha-row{margin-top:0}
@@ -1507,8 +1507,9 @@ function showDaily() {
 }
 
 /* ================= 進行制御 ================= */
-function loadLevel(id) {
+function loadLevel(id, opts) {
   id = clamp(id, 1, TOTAL);
+  if (!(opts && opts.daily)) G.dailyChallenge = null;
   G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.pendingJam = false;
   const tok = ++G.loadTok;
   const tm = setTimeout(() => { if (tok === G.loadTok && G.loading && !G.overlay) showOv('load'); }, 150);
@@ -1519,6 +1520,15 @@ function loadLevel(id) {
     if (G.overlay === 'load') hideOv();
   });
 }
+window.AF_startDailyChallenge = function (stagePos, dayId) {
+  const pos = clamp(Math.floor(Number(stagePos) || 5), 1, TOTAL);
+  const id = idAt(pos);
+  G.dailyChallenge = { dayId: String(dayId || ''), stagePos: pos, levelId: id };
+  G.reveal = null; G.clearTok++;
+  hideOv();
+  loadLevel(id, { daily: true });
+  toast('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！');
+};
 function pickGold(L) {
   const set = new Set(), cells = [];
   if (posOf(L.id) <= 2 || Math.random() > (G.perk.gold >= 2 ? 0.9 : 0.6)) return set;
@@ -1538,13 +1548,13 @@ function applyLevel(id, L) {
   G.run = { started: false, done: false, time: 0, candies: 0, food: 0, maxCombo: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0, freeU: G.perk.freeUndo, freeH: G.perk.freeHint, newTalks: [], bingoSnap: bingoSnapshot() };
   G.par = parTimes(L); G.waitIds = new Set(); G.timerShown = -9;
   endFever();
-  const carryFever = (!L.custom && !G.firstSim) ? clamp(save.feverG || 0, 0, 0.85) : 0;
-  const streakCharge = (!G.firstSim && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
+  const carryFever = (!L.custom && !G.firstSim && !G.dailyChallenge) ? clamp(save.feverG || 0, 0, 0.85) : 0;
+  const streakCharge = (!G.firstSim && !G.dailyChallenge && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
   G.fever.g = Math.min(0.85, carryFever + streakCharge);
   G.skill = null;
   G.gold = pickGold(L);
   if (posOf(id) !== 1) G.firstSim = false;
-  if (!L.custom && !G.firstSim) { save.level = id; persist(); }
+  if (!L.custom && !G.firstSim && !G.dailyChallenge) { save.level = id; persist(); }
   layout(); resetVisual();
   G.clearShown = false; G.loading = false;
   G.oneColNotified = false; G.oneColT = 0; G.lpNotified = false; G.almostNotified = false; G.lastTapT = G.rt;
@@ -2153,22 +2163,25 @@ function playClearSceneFx(sc, tok) {
 setTimeout(preloadClearScenes, 2200);
 function showClear() {
   const isCustom = !!(G.level && G.level.custom);
-  const id = G.levelId, pos = isCustom ? 1 : posOf(id), first = !isCustom && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
+  const id = G.levelId, isDaily = !!(G.dailyChallenge && !isCustom && G.dailyChallenge.levelId === id);
+  const pos = isCustom ? 1 : posOf(id), first = !isCustom && !isDaily && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
   const R = G.run || { time: 0, candies: 0, food: 0, maxCombo: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0 };
   G.clearShown = true; G.nextBusy = false; G.scanId = 0; refreshPrices();
   endFever();
-  if (!isCustom && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
+  if (!isCustom && !isDaily && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
   G.streak = (G.streak || 0) + 1;
   const t = Math.max(0.1, Math.round(R.time * 10) / 10), par = G.par || parTimes(G.level), st = timeStars(t, par);
-  const prev = !isCustom && save.best[id], firstS3 = !isCustom && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
-  if (!isCustom) {
+  const prev = !isCustom && save.best[id], firstS3 = !isCustom && !isDaily && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
+  if (!isCustom && (!isDaily || save.cleared[id])) {
     save.best[id] = { s: Math.max(st, prev ? prev.s : 0), t: prev ? Math.min(prev.t, t) : t };
-    save.cleared[id] = 1;
-    if (first && save.newArts.indexOf(id) < 0) save.newArts.push(id);
-    if (pos <= save.maxLevel) save.maxLevel = Math.max(save.maxLevel, Math.min(TOTAL, pos + 1));
+    if (!isDaily) {
+      save.cleared[id] = 1;
+      if (first && save.newArts.indexOf(id) < 0) save.newArts.push(id);
+      if (pos <= save.maxLevel) save.maxLevel = Math.max(save.maxLevel, Math.min(TOTAL, pos + 1));
+    }
   }
-  const nx = isCustom ? 0 : nextOf(id);
-  if (!isCustom) save.level = nx || id;
+  const nx = (isCustom || isDaily) ? 0 : nextOf(id);
+  if (!isCustom && !isDaily) save.level = nx || id;
 
   // ---- コインの計算（上手なほど増える） ----
   const lines = [], d = starsAt(pos);
@@ -2239,9 +2252,22 @@ function showClear() {
 
   Sound.fanfare(); haptic(30); Sound.duck(1.25);
   popText($('#clearTitle'), st === 3 ? 'パーフェクト！' : 'クリア！');
-  $('#clearLv').textContent = isCustom ? 'オリジナルステージ' : 'レベル ' + pos;
+  $('#clearLv').textContent = isCustom ? 'オリジナルステージ' : (isDaily ? '⚡ きょうのチャレンジ（Lv.' + pos + '）' : 'レベル ' + pos);
   $('#clearName').textContent = '「' + G.level.name + '」がかんせい！';
-  G.lastShare = { pos, name: G.level.name, stars: st, sec: t, custom: isCustom, url: isCustom && G.level.shareUrl ? G.level.shareUrl : 'https://hirocast.github.io/antflow/' };
+  G.lastShare = { pos, name: G.level.name, stars: st, sec: t, custom: isCustom, daily: isDaily, url: isCustom && G.level.shareUrl ? G.level.shareUrl : 'https://hirocast.github.io/antflow/' };
+  if (typeof window.AF_onStageClear === 'function') {
+    window.AF_onStageClear({
+      candies: R.candies || 0,
+      maxCombo: R.maxCombo || 0,
+      timeSec: t,
+      stars: st,
+      cells: (G.level && G.level.total) || R.candies || 0,
+      isCustom,
+      isDaily,
+      stagePos: isDaily ? G.dailyChallenge.stagePos : pos,
+      dayId: isDaily ? G.dailyChallenge.dayId : ''
+    });
+  }
   $('#clearSay').textContent = '🐜「' + talkLine(st === 3 ? 'star3' : 'clear') + '」';
   const voteBox = $('#resCustomVote');
   if (voteBox) {
@@ -2390,6 +2416,11 @@ function showClear() {
     $('#nextLabel').textContent = 'オリジナルステージ';
     $('#nextName').textContent = 'シェアボタンで友達にも遊んでもらおう！';
     bn.textContent = '🎨 つくる / もどる';
+  } else if (isDaily) {
+    nc.style.display = 'none';
+    $('#nextLabel').textContent = '⚡ きょうのチャレンジ記録';
+    $('#nextName').textContent = 'タイム ' + t.toFixed(1) + '秒 · ランキングで確認しよう！';
+    bn.textContent = '🏆 ランキングを見る';
   } else if (nx) {
     const na = getArt(nx);
     drawThumb(nc, na, 52, !save.cleared[nx]); nc.style.display = '';
@@ -5240,6 +5271,11 @@ on('#bNext', () => {
     if (window.AF_openMaker) window.AF_openMaker(); else showOv('title');
     return;
   }
+  if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) {
+    G.reveal = null; G.clearTok++;
+    if (window.AF_openRanking) window.AF_openRanking('daily', 'title'); else showOv('title');
+    return;
+  }
   const id = G.levelId, nx = nextOf(id);
   if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
   G.reveal = null; G.clearTok++;
@@ -5249,6 +5285,7 @@ on('#bNext', () => {
 on('#bReplay', () => {
   G.reveal = null; G.clearTok++; updateBadge(); hideOv();
   if (G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel) window.AF_loadCustomLevel(G.customArt);
+  else if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) loadLevel(G.levelId, { daily: true });
   else loadLevel(G.levelId);
 });
 on('#bClearShare', async () => {
@@ -5948,7 +5985,7 @@ layout();
     bgm: '#bgmCloseBtn', 'bgm-gal': '#bBgmGalClose', 'stage-bgm': '#bStBgmBack',
     'bgm-builtin': '#bBgmBuiltinBack', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
-    contest: '#bCtClose', 'contest-judge': '#bDjClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
+    contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {
@@ -6788,7 +6825,9 @@ layout();
     'antflow-nick-v1',
     'antflow-fb-nick-v1',
     'antflow-anon-name-v1',
-    'antflow-seen-ver'
+    'antflow-seen-ver',
+    'antflow-rank-claimed-v1',
+    'antflow-rank-cfg-v1'
   ];
   const ALLOW_SET = new Set(TRANSFER_KEYS);
   const WORKER_BASE = (window.AF_POST_API || 'https://antflow.hiroshi-artcast.workers.dev/post').replace(/\/post\/?$/, '').replace(/\/$/, '');
@@ -7107,6 +7146,10 @@ layout();
   ];
   let ownerStatus = 'pending'; // 'pending' | 'owner' | 'denied'
   window.AF_getPlayerId = () => (cloudAcc && cloudAcc.uid) ? shortPlayerId(cloudAcc.uid) : '';
+  window.AF_getCloudCreds = async function () {
+    const acc = cloudAcc || await ensureCloudAccount();
+    return acc && acc.uid && acc.token ? { uid: acc.uid, token: acc.token } : null;
+  };
   window.AF_getOwnerHash = async function () {
     const pid = window.AF_getPlayerId();
     if (!pid || !window.crypto || !crypto.subtle) return '';
@@ -7156,6 +7199,7 @@ layout();
     } catch (e) {}
     const acc = await ensureCloudAccount();
     await verifyOwnerAccess();
+    if (typeof window.AF_onCloudReady === 'function') window.AF_onCloudReady();
     const localData = collectTransferData();
     const localMeta = extractMetaFromData(localData);
     const looksFresh = localMeta.cleared === 0 && localMeta.receipts === 0 && localMeta.qlv <= 1;

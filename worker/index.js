@@ -1268,7 +1268,9 @@ const TRANSFER_ALLOW_KEYS = new Set([
   'antflow-nick-v1',
   'antflow-fb-nick-v1',
   'antflow-anon-name-v1',
-  'antflow-seen-ver'
+  'antflow-seen-ver',
+  'antflow-rank-claimed-v1',
+  'antflow-rank-cfg-v1'
 ]);
 const KANJI_TRANSFER_ALLOW_KEYS = new Set([
   'kanji_flow_v1',
@@ -1517,6 +1519,464 @@ async function handleCloudRestore(request, env, cors) {
   }, 200, cors);
 }
 
+/* ================= ユーザーランキング（週間コロニー杯・きょうのチャレンジ・総合殿堂） ================= */
+const RANK_WEEKLY_TTL_SEC = 60 * 60 * 24 * 35; // 35日保持（先週報酬の受取猶予込み）
+const RANK_DAILY_TTL_SEC = 60 * 60 * 24 * 14;  // 14日保持
+const RANK_MAX_PLAYERS = 300;
+const RANK_TOP_LIMIT = 25;
+const WEEKLY_COLONY_GOAL = 20000;
+const RANK_CLEAR_COOLDOWN_MS = 4000;
+const rankClearMem = new Map();
+
+function jstDateStr(ms) {
+  const d = new Date(ms + 9 * 3600 * 1000);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getJstPeriods(nowMs) {
+  const now = typeof nowMs === 'number' ? nowMs : Date.now();
+  const jst = new Date(now + 9 * 3600 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = jst.getUTCMonth();
+  const d = jst.getUTCDate();
+  const dow = jst.getUTCDay(); // 0=Sun, 1=Mon...
+  const daysFromMon = (dow + 6) % 7;
+  const todayStartUtc = Date.UTC(y, m, d) - 9 * 3600 * 1000;
+  const weekStartUtc = todayStartUtc - daysFromMon * 86400 * 1000;
+  const prevWeekStartUtc = weekStartUtc - 7 * 86400 * 1000;
+  const nextWeekUtc = weekStartUtc + 7 * 86400 * 1000;
+  const nextDayUtc = todayStartUtc + 86400 * 1000;
+  return {
+    dayId: jstDateStr(todayStartUtc),
+    weekId: 'W-' + jstDateStr(weekStartUtc),
+    prevWeekId: 'W-' + jstDateStr(prevWeekStartUtc),
+    nextWeekMs: nextWeekUtc,
+    nextDayMs: nextDayUtc
+  };
+}
+
+function dailyStagePosFor(dayId) {
+  // 公式ステージ Lv.5〜Lv.50（46ステージ）から日付ごとに決定論的に1面を選出
+  let h = 2166136261;
+  const s = 'af-daily-v1:' + String(dayId || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 5 + ((h >>> 0) % 46);
+}
+
+function shortRankPlayerId(uid) {
+  const clean = String(uid || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return 'AF-' + (clean.slice(0, 4) || '0000') + '-' + (clean.slice(-4) || '0000');
+}
+
+async function rankPlayerKey(uid, env) {
+  const secret = String((env && env.ANON_SECRET) || 'antflow-rank-v1');
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret + ':rk:' + String(uid || '')));
+  return Array.from(new Uint8Array(buf)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyRankAuth(uid, token, pidKey, env) {
+  const tokHash = await cloudTokenHash(uid, token, env);
+  const cloudRec = await env.RATE_LIMIT_KV.get('cloud-save:' + uid, 'json');
+  if (cloudRec && cloudRec.th) {
+    return cloudRec.th === tokHash;
+  }
+  const authKey = 'rank:auth:' + pidKey;
+  const authRec = await env.RATE_LIMIT_KV.get(authKey, 'json');
+  if (authRec && authRec.th) {
+    return authRec.th === tokHash;
+  }
+  try {
+    await env.RATE_LIMIT_KV.put(authKey, JSON.stringify({ th: tokHash, at: Date.now() }), { expirationTtl: CLOUD_TTL_SEC });
+  } catch {}
+  return true;
+}
+
+function pruneMapEntries(playersObj, sortFn, limit) {
+  const entries = Object.entries(playersObj || {});
+  if (entries.length <= limit) return playersObj || {};
+  entries.sort((a, b) => sortFn(a[1], b[1]));
+  const next = Object.create(null);
+  for (let i = 0; i < limit; i++) next[entries[i][0]] = entries[i][1];
+  return next;
+}
+
+function buildRankedView(playersObj, sortFn, myKey, formatFn) {
+  const arr = Object.entries(playersObj || {}).map(([k, v]) => ({ k, v }));
+  arr.sort((a, b) => sortFn(a.v, b.v));
+  const total = arr.length;
+  const top = arr.slice(0, RANK_TOP_LIMIT).map((item, idx) => formatFn(item.v, idx + 1, item.k === myKey));
+  let me = null;
+  if (myKey) {
+    const myIdx = arr.findIndex(item => item.k === myKey);
+    if (myIdx >= 0) {
+      const above = [];
+      for (let i = Math.max(0, myIdx - 2); i < myIdx; i++) {
+        above.push(formatFn(arr[i].v, i + 1, false));
+      }
+      const below = [];
+      for (let i = myIdx + 1; i <= Math.min(total - 1, myIdx + 2); i++) {
+        below.push(formatFn(arr[i].v, i + 1, false));
+      }
+      me = {
+        rank: myIdx + 1,
+        total,
+        entry: formatFn(arr[myIdx].v, myIdx + 1, true),
+        above,
+        below
+      };
+    }
+  }
+  return { count: total, top, me };
+}
+
+function sortWeekly(a, b) {
+  return (b.c || 0) - (a.c || 0) || (b.cl || 0) - (a.cl || 0) || (a.at || 0) - (b.at || 0);
+}
+function sortDaily(a, b) {
+  return (a.t || 9999) - (b.t || 9999) || (b.mc || 0) - (a.mc || 0) || (a.at || 0) - (b.at || 0);
+}
+function sortQueen(a, b) {
+  return (b.qlv || 1) - (a.qlv || 1) || (b.st || 0) - (a.st || 0) || (a.at || 0) - (b.at || 0);
+}
+function sortStars(a, b) {
+  return (b.st || 0) - (a.st || 0) || (b.s3 || 0) - (a.s3 || 0) || (a.at || 0) - (b.at || 0);
+}
+function sortTalk(a, b) {
+  return (b.tk || 0) - (a.tk || 0) || (b.cl || 0) - (a.cl || 0) || (a.at || 0) - (b.at || 0);
+}
+
+function fmtWeeklyRow(v, rank, isMe) {
+  return { rank, isMe, id: v.id || '', n: v.n || 'ありんこ', sk: v.sk || 'none', c: v.c || 0, cl: v.cl || 0, mc: v.mc || 0, qlv: v.qlv || 1 };
+}
+function fmtDailyRow(v, rank, isMe) {
+  return { rank, isMe, id: v.id || '', n: v.n || 'ありんこ', sk: v.sk || 'none', t: v.t || 0, mc: v.mc || 0, st: v.st || 1, qlv: v.qlv || 1 };
+}
+function fmtOverallRow(v, rank, isMe) {
+  return { rank, isMe, id: v.id || '', n: v.n || 'ありんこ', sk: v.sk || 'none', qlv: v.qlv || 1, st: v.st || 0, s3: v.s3 || 0, tk: v.tk || 0, cl: v.cl || 0 };
+}
+
+async function handleRankingGet(request, env, cors) {
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: 'ランキング機能が利用できません（KV未設定）' }, 503, cors);
+  }
+  const url = new URL(request.url);
+  const rawUid = String(url.searchParams.get('uid') || '').trim();
+  const myKey = /^[A-Za-z0-9_-]{12,32}$/.test(rawUid) ? await rankPlayerKey(rawUid, env) : '';
+  const p = getJstPeriods();
+  const stagePos = dailyStagePosFor(p.dayId);
+
+  const [wkRaw, prevWkRaw, dayRaw, ovRaw] = await Promise.all([
+    env.RATE_LIMIT_KV.get('rank:weekly:' + p.weekId, 'json'),
+    env.RATE_LIMIT_KV.get('rank:weekly:' + p.prevWeekId, 'json'),
+    env.RATE_LIMIT_KV.get('rank:daily:' + p.dayId, 'json'),
+    env.RATE_LIMIT_KV.get('rank:overall', 'json')
+  ]);
+
+  const wk = (wkRaw && typeof wkRaw === 'object') ? wkRaw : { weekId: p.weekId, totalCandies: 0, totalClears: 0, goal: WEEKLY_COLONY_GOAL, players: {} };
+  const day = (dayRaw && typeof dayRaw === 'object') ? dayRaw : { dayId: p.dayId, stagePos, players: {} };
+  const ov = (ovRaw && typeof ovRaw === 'object') ? ovRaw : { players: {} };
+
+  const weeklyView = buildRankedView(wk.players, sortWeekly, myKey, fmtWeeklyRow);
+  const dailyView = buildRankedView(day.players, sortDaily, myKey, fmtDailyRow);
+  const queenView = buildRankedView(ov.players, sortQueen, myKey, fmtOverallRow);
+  const starsView = buildRankedView(ov.players, sortStars, myKey, fmtOverallRow);
+  const talkView = buildRankedView(ov.players, sortTalk, myKey, fmtOverallRow);
+
+  let prevWeekly = null;
+  if (prevWkRaw && typeof prevWkRaw === 'object' && prevWkRaw.players) {
+    const prevArr = Object.entries(prevWkRaw.players).map(([k, v]) => ({ k, v })).sort((a, b) => sortWeekly(a.v, b.v));
+    const prevIdx = myKey ? prevArr.findIndex(x => x.k === myKey) : -1;
+    const prevGoal = Number(prevWkRaw.goal) || WEEKLY_COLONY_GOAL;
+    const prevTotal = Number(prevWkRaw.totalCandies) || 0;
+    prevWeekly = {
+      weekId: p.prevWeekId,
+      count: prevArr.length,
+      totalCandies: prevTotal,
+      goal: prevGoal,
+      goalReached: prevTotal >= prevGoal,
+      myRank: prevIdx >= 0 ? prevIdx + 1 : 0,
+      myCandies: prevIdx >= 0 ? (prevArr[prevIdx].v.c || 0) : 0,
+      top3: prevArr.slice(0, 3).map((x, idx) => fmtWeeklyRow(x.v, idx + 1, x.k === myKey))
+    };
+  }
+
+  const goal = Number(wk.goal) || WEEKLY_COLONY_GOAL;
+  const totalCandies = Number(wk.totalCandies) || 0;
+
+  return jsonRes({
+    ok: true,
+    now: Date.now(),
+    weekId: p.weekId,
+    nextWeekMs: p.nextWeekMs,
+    dayId: p.dayId,
+    nextDayMs: p.nextDayMs,
+    dailyStagePos: stagePos,
+    weekly: {
+      totalCandies,
+      totalClears: Number(wk.totalClears) || 0,
+      goal,
+      goalReached: totalCandies >= goal,
+      ...weeklyView
+    },
+    prevWeekly,
+    daily: {
+      dayId: p.dayId,
+      stagePos,
+      ...dailyView
+    },
+    overall: {
+      queen: queenView,
+      stars: starsView,
+      talk: talkView
+    }
+  }, 200, cors);
+}
+
+async function handleRankingSubmit(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 16384);
+  if (errorRes) return errorRes;
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: 'ランキング機能が利用できません（KV未設定）' }, 503, cors);
+  }
+  if (body.dev === true) {
+    return jsonRes({ ok: false, error: '開発モード中はランキング送信できません' }, 403, cors);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (checkBurstLimit(ip)) {
+    return jsonRes({ ok: false, error: '送信が集中しています。少し待ってね' }, 429, cors);
+  }
+  const uid = String(body.uid || '').trim();
+  const token = String(body.token || '').trim();
+  if (!/^[A-Za-z0-9_-]{12,32}$/.test(uid) || token.length < 24 || token.length > 96) {
+    return jsonRes({ ok: false, error: 'アカウント認証情報が正しくありません' }, 400, cors);
+  }
+
+  const pidKey = await rankPlayerKey(uid, env);
+  const authed = await verifyRankAuth(uid, token, pidKey, env);
+  if (!authed) {
+    return jsonRes({ ok: false, error: 'アカウント認証に失敗しました' }, 403, cors);
+  }
+
+  const p = getJstPeriods();
+  const stagePos = dailyStagePosFor(p.dayId);
+  const pubId = shortRankPlayerId(uid);
+
+  // 非公開（ランキング不参加）設定：既存ボードから自分を除外
+  if (body.optOut === true) {
+    const [wkRaw, dayRaw, ovRaw] = await Promise.all([
+      env.RATE_LIMIT_KV.get('rank:weekly:' + p.weekId, 'json'),
+      env.RATE_LIMIT_KV.get('rank:daily:' + p.dayId, 'json'),
+      env.RATE_LIMIT_KV.get('rank:overall', 'json')
+    ]);
+    const puts = [];
+    if (wkRaw && wkRaw.players && wkRaw.players[pidKey]) {
+      delete wkRaw.players[pidKey];
+      puts.push(env.RATE_LIMIT_KV.put('rank:weekly:' + p.weekId, JSON.stringify(wkRaw), { expirationTtl: RANK_WEEKLY_TTL_SEC }));
+    }
+    if (dayRaw && dayRaw.players && dayRaw.players[pidKey]) {
+      delete dayRaw.players[pidKey];
+      puts.push(env.RATE_LIMIT_KV.put('rank:daily:' + p.dayId, JSON.stringify(dayRaw), { expirationTtl: RANK_DAILY_TTL_SEC }));
+    }
+    if (ovRaw && ovRaw.players && ovRaw.players[pidKey]) {
+      delete ovRaw.players[pidKey];
+      puts.push(env.RATE_LIMIT_KV.put('rank:overall', JSON.stringify(ovRaw)));
+    }
+    if (puts.length) await Promise.all(puts).catch(() => {});
+    return jsonRes({ ok: true, optOut: true }, 200, cors);
+  }
+
+  let nick = cleanMdLine(body.nick, 14);
+  if (nick && (hasNgWord(nick) || isReservedAuthor(nick))) {
+    if (body.strictNick) {
+      return jsonRes({ ok: false, error: 'そのニックネームは使用できません（別の名前にしてね）' }, 400, cors);
+    }
+    nick = '';
+  }
+  if (!nick || nick === '名無しのありんこ' || nick === '名無し') {
+    nick = await makeAnonName(env, ip, uid);
+  }
+  const skin = /^[a-z0-9_-]{1,20}$/i.test(String(body.skin || '')) ? String(body.skin) : 'none';
+  const now = Date.now();
+
+  const clearIn = (body.clear && typeof body.clear === 'object') ? body.clear : null;
+  const ovIn = (body.overall && typeof body.overall === 'object') ? body.overall : null;
+  const renameOnly = !!body.renameOnly;
+
+  // クリア加算の連投防止
+  let acceptClear = false;
+  let addCandies = 0, addMaxCombo = 0;
+  let acceptDaily = false, dailyTime = 0, dailyStars = 1;
+  if (clearIn) {
+    const lastT = rankClearMem.get(pidKey) || 0;
+    if (now - lastT >= RANK_CLEAR_COOLDOWN_MS) {
+      const cVal = Math.floor(Number(clearIn.candies) || 0);
+      const mcVal = Math.floor(Number(clearIn.maxCombo) || 0);
+      const cells = Math.floor(Number(clearIn.cells) || 0);
+      const tVal = Math.round((Number(clearIn.timeSec) || 0) * 10) / 10;
+      const stVal = Math.max(1, Math.min(3, Math.floor(Number(clearIn.stars) || 1)));
+      if (cVal > 0 && cVal <= 5000 && tVal >= 1.5 && tVal <= 7200) {
+        acceptClear = true;
+        addCandies = cVal;
+        addMaxCombo = Math.max(0, Math.min(2500, mcVal));
+        rankClearMem.set(pidKey, now);
+        if (rankClearMem.size > 4000) {
+          for (const [k, ts] of rankClearMem) { if (now - ts > 30000) rankClearMem.delete(k); }
+        }
+        const minPlausibleTime = Math.max(2.0, Math.min(25, Math.floor(cells * 0.005 * 10) / 10));
+        if (clearIn.isDaily && Number(clearIn.stagePos) === stagePos && tVal >= minPlausibleTime && tVal <= 3600) {
+          acceptDaily = true;
+          dailyTime = tVal;
+          dailyStars = stVal;
+        }
+      }
+    }
+  }
+
+  const needWk = acceptClear || renameOnly;
+  const needDay = acceptDaily || renameOnly;
+  const needOv = !!ovIn || renameOnly;
+
+  const [wkRaw, dayRaw, ovRaw] = await Promise.all([
+    needWk ? env.RATE_LIMIT_KV.get('rank:weekly:' + p.weekId, 'json') : Promise.resolve(null),
+    needDay ? env.RATE_LIMIT_KV.get('rank:daily:' + p.dayId, 'json') : Promise.resolve(null),
+    needOv ? env.RATE_LIMIT_KV.get('rank:overall', 'json') : Promise.resolve(null)
+  ]);
+
+  const puts = [];
+  let weeklyRank = 0, weeklyCandies = 0, totalCandies = 0, goal = WEEKLY_COLONY_GOAL;
+  let dailyRank = 0, dailyBest = 0;
+
+  const qlvClean = ovIn ? Math.max(1, Math.min(1000, Math.floor(Number(ovIn.qlv) || 1))) : 0;
+
+  if (needWk) {
+    const wk = (wkRaw && typeof wkRaw === 'object') ? wkRaw : { weekId: p.weekId, totalCandies: 0, totalClears: 0, goal: WEEKLY_COLONY_GOAL, players: {} };
+    if (!wk.players || typeof wk.players !== 'object') wk.players = {};
+    const cur = wk.players[pidKey];
+    if (acceptClear) {
+      const nextC = Math.min(5000000, ((cur && cur.c) || 0) + addCandies);
+      const nextCl = Math.min(10000, ((cur && cur.cl) || 0) + 1);
+      const nextMc = Math.max((cur && cur.mc) || 0, addMaxCombo);
+      wk.players[pidKey] = {
+        id: pubId, n: nick, sk: skin,
+        c: nextC, cl: nextCl, mc: nextMc,
+        qlv: qlvClean || (cur && cur.qlv) || 1,
+        at: now
+      };
+      wk.totalCandies = (Number(wk.totalCandies) || 0) + addCandies;
+      wk.totalClears = (Number(wk.totalClears) || 0) + 1;
+      wk.players = pruneMapEntries(wk.players, sortWeekly, RANK_MAX_PLAYERS);
+      puts.push(env.RATE_LIMIT_KV.put('rank:weekly:' + p.weekId, JSON.stringify(wk), { expirationTtl: RANK_WEEKLY_TTL_SEC }));
+    } else if (renameOnly && cur) {
+      cur.n = nick; cur.sk = skin; cur.id = pubId;
+      puts.push(env.RATE_LIMIT_KV.put('rank:weekly:' + p.weekId, JSON.stringify(wk), { expirationTtl: RANK_WEEKLY_TTL_SEC }));
+    }
+    goal = Number(wk.goal) || WEEKLY_COLONY_GOAL;
+    totalCandies = Number(wk.totalCandies) || 0;
+    if (wk.players[pidKey]) {
+      weeklyCandies = wk.players[pidKey].c || 0;
+      const arr = Object.entries(wk.players).sort((a, b) => sortWeekly(a[1], b[1]));
+      const idx = arr.findIndex(([k]) => k === pidKey);
+      if (idx >= 0) weeklyRank = idx + 1;
+    }
+  }
+
+  if (needDay) {
+    const day = (dayRaw && typeof dayRaw === 'object') ? dayRaw : { dayId: p.dayId, stagePos, players: {} };
+    if (!day.players || typeof day.players !== 'object') day.players = {};
+    const cur = day.players[pidKey];
+    let dirty = false;
+    if (acceptDaily) {
+      if (!cur || dailyTime < cur.t || (dailyTime === cur.t && addMaxCombo > (cur.mc || 0))) {
+        day.players[pidKey] = {
+          id: pubId, n: nick, sk: skin,
+          t: dailyTime, mc: Math.max((cur && cur.mc) || 0, addMaxCombo),
+          st: Math.max((cur && cur.st) || 1, dailyStars),
+          qlv: qlvClean || (cur && cur.qlv) || 1,
+          at: now
+        };
+        day.players = pruneMapEntries(day.players, sortDaily, RANK_MAX_PLAYERS);
+        dirty = true;
+      } else if (cur && (cur.n !== nick || cur.sk !== skin)) {
+        cur.n = nick; cur.sk = skin; dirty = true;
+      }
+    } else if (renameOnly && cur) {
+      cur.n = nick; cur.sk = skin; cur.id = pubId; dirty = true;
+    }
+    if (dirty) {
+      puts.push(env.RATE_LIMIT_KV.put('rank:daily:' + p.dayId, JSON.stringify(day), { expirationTtl: RANK_DAILY_TTL_SEC }));
+    }
+    if (day.players[pidKey]) {
+      dailyBest = day.players[pidKey].t || 0;
+      const arr = Object.entries(day.players).sort((a, b) => sortDaily(a[1], b[1]));
+      const idx = arr.findIndex(([k]) => k === pidKey);
+      if (idx >= 0) dailyRank = idx + 1;
+    }
+  }
+
+  if (needOv) {
+    const ov = (ovRaw && typeof ovRaw === 'object') ? ovRaw : { players: {} };
+    if (!ov.players || typeof ov.players !== 'object') ov.players = {};
+    const cur = ov.players[pidKey];
+    let dirty = false;
+    if (ovIn) {
+      const st = Math.max(0, Math.min(450, Math.floor(Number(ovIn.stars) || 0)));
+      const s3 = Math.max(0, Math.min(150, Math.floor(Number(ovIn.s3) || 0)));
+      const tk = Math.max(0, Math.min(6000, Math.floor(Number(ovIn.talks) || 0)));
+      const cl = Math.max(0, Math.min(150, Math.floor(Number(ovIn.cleared) || 0)));
+      const qlv = Math.max(1, Math.min(1000, Math.floor(Number(ovIn.qlv) || 1)));
+      if (cl > 0 || qlv > 1 || tk > 0) {
+        const changed = !cur || cur.n !== nick || cur.sk !== skin || cur.qlv !== qlv || cur.st !== st || cur.s3 !== s3 || cur.tk !== tk || cur.cl !== cl;
+        if (changed) {
+          ov.players[pidKey] = { id: pubId, n: nick, sk: skin, qlv, st, s3, tk, cl, at: now };
+          if (Object.keys(ov.players).length > RANK_MAX_PLAYERS) {
+            // 3部門の上位者をすべて残してプルーニング
+            const keep = new Set();
+            for (const fn of [sortQueen, sortStars, sortTalk]) {
+              Object.entries(ov.players).sort((a, b) => fn(a[1], b[1])).slice(0, 120).forEach(([k]) => keep.add(k));
+            }
+            const next = Object.create(null);
+            for (const k of keep) if (ov.players[k]) next[k] = ov.players[k];
+            ov.players = next;
+          }
+          dirty = true;
+        }
+      }
+    } else if (renameOnly && cur) {
+      cur.n = nick; cur.sk = skin; cur.id = pubId; dirty = true;
+    }
+    if (dirty) {
+      puts.push(env.RATE_LIMIT_KV.put('rank:overall', JSON.stringify(ov)));
+    }
+  }
+
+  if (puts.length) {
+    try { await Promise.all(puts); } catch {
+      return jsonRes({ ok: false, error: 'ランキング保存に失敗しました' }, 502, cors);
+    }
+  }
+
+  return jsonRes({
+    ok: true,
+    nick,
+    weekId: p.weekId,
+    dayId: p.dayId,
+    dailyStagePos: stagePos,
+    weeklyRank,
+    weeklyCandies,
+    totalCandies,
+    goal,
+    goalReached: totalCandies >= goal,
+    dailyRank,
+    dailyBest
+  }, 200, cors);
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -1562,6 +2022,12 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/cloud/restore') {
       return handleCloudRestore(request, env, cors);
+    }
+    if (request.method === 'GET' && url.pathname === '/ranking') {
+      return handleRankingGet(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/ranking/submit') {
+      return handleRankingSubmit(request, env, cors);
     }
 
     if (request.method !== 'POST' || (url.pathname !== '/post' && url.pathname !== '/')) {
