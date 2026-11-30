@@ -864,7 +864,10 @@ function handleTalkLikeClick(e) {
   const setTalkRow = $('#ov-settings input[data-k="talk"]')?.closest('.row');
   if (setTalkRow) setTalkRow.insertAdjacentHTML('beforebegin', '<h3>🎨 表示・サポート</h3>');
   const setDevRow = $('#ov-settings input[data-k="dev"]')?.closest('.row');
-  if (setDevRow) setDevRow.insertAdjacentHTML('beforebegin', '<h3>⚙️ その他・データ</h3>');
+  if (setDevRow) {
+    setDevRow.classList.add('owner-dev-row');
+    setDevRow.insertAdjacentHTML('beforebegin', '<h3>⚙️ その他・データ</h3>');
+  }
   $('#bSetHelp').insertAdjacentHTML('beforebegin', '<button class="big sec" id="bSetTut">🎓 チュートリアルをもう一度</button><button class="big sec" id="bSetFeedback">💬 要望・不具合を送る</button><button class="big sec" id="bSetA2hs">📲 ホーム画面に追加（アプリ化）</button>');
   $('#bJamClose').insertAdjacentHTML('afterend', '<button class="link" id="bJamHome" style="display:block;margin:10px auto 0">🏠 ホームへもどる</button>');
   $('#bAlbumClose').insertAdjacentHTML('afterend', '<button class="link" id="bAlbumHome" style="display:none;margin:10px auto 0">🏠 ホームへもどる</button>');
@@ -3546,9 +3549,10 @@ function buyShopPack(packId, qty) {
   }
   if (!isLiveShopReady()) {
     Sound.tap();
+    const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
     confirmSpend({
       title: '🛍️ ' + p.e + ' ' + p.n + qtyTag,
-      desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからアイテムやパスを直接購入できるようになります。\n\n' + calcLine + '\n内容：' + rewards + '\n※ 開発モードONでテスト購入の動きをお試しいただけます。',
+      desc: '現在ショップの決済連携を準備中です。本決済が有効になると、ここからアイテムやパスを直接購入できるようになります。\n\n' + calcLine + '\n内容：' + rewards + (isOwn ? '\n※ 開発モードONでテスト購入の動きをお試しいただけます。' : ''),
       costText: n > 1
         ? ('お支払い総額：' + totalTxt + '\n（単価 ' + unitTxt + ' × ' + n + '個・現在準備中）')
         : ('予定総額：' + totalTxt + '（現在準備中）'),
@@ -3575,12 +3579,15 @@ function renderShop() {
   }
   const banner = $('#shopBanner');
   if (banner) {
+    const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
     banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
     banner.textContent = dev
       ? '🛠️ 開発モード中：単価最大100万円パック＆まとめ買い×10（総額最大1,000万円）を無料テスト購入できます'
       : isLiveShopReady()
         ? '✨ 単価最大100万円の大容量パック＆まとめ買い×10（総額最大1,000万円）で一気に育成・ガチャ補充できます！'
-        : '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応。開発モードONでテスト購入可）';
+        : (isOwn
+          ? '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応。開発モードONでテスト購入可）'
+          : '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応）');
   }
   $('#shopTabs').querySelectorAll('.shop-tab').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
   const qBar = $('#shopQtyBar');
@@ -4853,14 +4860,21 @@ function syncSettingsUI() {
   });
 }
 function applyDev() {
-  document.body.classList.toggle('dev', !!save.settings.dev);
-  $('[data-k="dev"]').checked = !!save.settings.dev;
-  if (!save.settings.dev) setAuto(false);
+  const allow = typeof window.AF_isVerifiedOwner === 'function' ? (window.AF_getOwnerStatus && window.AF_getOwnerStatus() === 'denied' ? false : true) : true;
+  const on = allow && !!save.settings.dev;
+  document.body.classList.toggle('dev', on);
+  const devChk = $('[data-k="dev"]');
+  if (devChk) devChk.checked = on;
+  if (!on) setAuto(false);
   G.hudDirty = true;
   if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
 }
-function toggleDevMode(nextDev) {
+function toggleDevMode(nextDev, force) {
   nextDev = !!nextDev;
+  if (nextDev && !force && !(typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner())) {
+    applyDev();
+    return false;
+  }
   if (!switchSaveMode(nextDev)) {
     applyDev();
     return false;
@@ -5538,7 +5552,10 @@ document.querySelectorAll('[data-k]').forEach(inp => {
   inp.checked = !!save.settings[k];
   inp.addEventListener('change', () => {
     if (k === 'dev') {
-      toggleDevMode(inp.checked);
+      if (!toggleDevMode(inp.checked)) {
+        inp.checked = isDevMode();
+        return;
+      }
       toast(isDevMode() ? '🛠️ 開発モード ON（開発用セーブ）' : '開発モード OFF（通常セーブ）');
       return;
     }
@@ -7078,16 +7095,17 @@ layout();
     cloudState.provider = info.provider || 'gamecenter';
     cloudState.displayName = String(info.displayName || '').slice(0, 24);
     saveCloudAccLocal({ uid: cleanId, token, provider: cloudState.provider, displayName: cloudState.displayName, updatedAt: Date.now() });
+    await verifyOwnerAccess();
     showLoginBanner('🎮', 'Game Center 自動ログイン', (cloudState.displayName || shortPlayerId(cleanId)) + ' · クラウド保護ON', 2100);
     await syncCloudNow();
   };
 
-  // 運営者アカウント識別（テスト作業中の選考忘れ防止リマインダー専用）
-  // 空のときは「🛠️ 開発モードON」のテスト端末に表示。特定アカウント限定にしたい場合は
-  // プレイヤーID（例: AF-XXXX-XXXX）の SHA-256('af-owner:' + ID) をここに追加する。
+  // 運営者アカウント識別（開発モード＆テスト作業中の選考忘れ防止リマインダー専用）
+  // プレイヤーID（例: AF-XXXX-XXXX）の SHA-256('af-owner:' + ID) を登録する。
   const OWNER_PLAYER_ID_HASHES = [
     '51b41d0e9b39e9357cf5b7c734c6b1146e6a939c1b318f35ad265134a5a4ea8d'
   ];
+  let ownerStatus = 'pending'; // 'pending' | 'owner' | 'denied'
   window.AF_getPlayerId = () => (cloudAcc && cloudAcc.uid) ? shortPlayerId(cloudAcc.uid) : '';
   window.AF_getOwnerHash = async function () {
     const pid = window.AF_getPlayerId();
@@ -7100,12 +7118,33 @@ layout();
     }
   };
   window.AF_hasOwnerPin = () => OWNER_PLAYER_ID_HASHES.length > 0;
+  window.AF_getOwnerStatus = () => ownerStatus;
+  window.AF_isVerifiedOwner = () => ownerStatus === 'owner';
+  async function verifyOwnerAccess() {
+    if (!cloudAcc) await ensureCloudAccount();
+    let ok = false;
+    if (!OWNER_PLAYER_ID_HASHES.length) {
+      ok = true;
+    } else {
+      const h = await window.AF_getOwnerHash();
+      ok = !!h && OWNER_PLAYER_ID_HASHES.includes(h);
+    }
+    ownerStatus = ok ? 'owner' : 'denied';
+    document.body.classList.toggle('af-owner', ok);
+    if (!ok && typeof isDevMode === 'function' && isDevMode()) {
+      toggleDevMode(false, true);
+    } else if (typeof applyDev === 'function') {
+      applyDev();
+    }
+    if (G.overlay === 'shop' && typeof renderShop === 'function') renderShop();
+    if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
+    return ok;
+  }
+  window.AF_verifyOwnerAccess = verifyOwnerAccess;
   window.AF_isOwnerAccount = async function () {
     if (typeof save === 'undefined' || !save || !save.settings || !save.settings.dev) return false;
-    if (!OWNER_PLAYER_ID_HASHES.length) return true;
-    if (!cloudAcc) await ensureCloudAccount();
-    const h = await window.AF_getOwnerHash();
-    return !!h && OWNER_PLAYER_ID_HASHES.includes(h);
+    if (ownerStatus === 'pending') await verifyOwnerAccess();
+    return ownerStatus === 'owner';
   };
 
   // 起動時：永続ストレージ要求 → アカウント自動ログイン → 消失時自動復元 → Game Center風バナー表示
@@ -7116,7 +7155,7 @@ layout();
       }
     } catch (e) {}
     const acc = await ensureCloudAccount();
-    if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
+    await verifyOwnerAccess();
     const localData = collectTransferData();
     const localMeta = extractMetaFromData(localData);
     const looksFresh = localMeta.cleared === 0 && localMeta.receipts === 0 && localMeta.qlv <= 1;

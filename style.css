@@ -102,6 +102,8 @@ footer{flex:0 0 64px;display:flex;gap:8px;justify-content:center;align-items:fle
 #fx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
 .bootErr{color:#c0303a;font-size:12px!important;line-height:1.5!important;word-break:break-all}
 .dev-only{display:none!important}
+.owner-dev-row{display:none!important}
+body.af-owner .owner-dev-row{display:flex!important}
 body.dev .ib.dev-only{display:inline-block!important}
 body.dev .big.dev-only{display:block!important}
 body.dev .dev-stage-bar.dev-only{display:flex!important}
