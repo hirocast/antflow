@@ -97,7 +97,7 @@
     enabled: true,
     startAt: '2026-11-19T00:00:00+09:00',
     endAt: '2026-11-29T23:59:59+09:00',
-    judged: false,
+    judged: true,
     title: '🏆 第1回 みんなに投稿ステージコンテスト開催中！',
     period: '11/29（日）まで · テーマ自由！',
     note: '参加賞：🪙5,000 ／ 特別賞：🪙30,000 ／ 最優秀賞：🪙60,000',
@@ -1519,7 +1519,8 @@
       '.dev-judge-item{background:#fff;border:2px solid #ffd8e6;border-radius:12px;padding:7px 9px;font-size:11.5px;line-height:1.45}' +
       '.dev-judge-item b{color:#c03060;font-size:12px}' +
       '.dev-judge-item small{display:block;color:#7a5a6e;font-size:10.5px;margin-top:2px}' +
-      '.dev-judge-pid{background:#f5f2ff;border:1.5px solid #d5c8ff;border-radius:12px;padding:7px 9px;margin:6px 0 8px;text-align:left;font-size:10.5px;line-height:1.5;color:#4a3b7a}';
+      '.dev-judge-pid{background:#f5f2ff;border:1.5px solid #d5c8ff;border-radius:12px;padding:7px 9px;margin:6px 0 8px;text-align:left;font-size:10.5px;line-height:1.5;color:#4a3b7a}' +
+      '.mk-rule-note{margin:6px 0;padding:7px 9px;border-radius:12px;background:#fff6f0;border:1.5px solid #ffc099;text-align:left;font-size:10.5px;line-height:1.5;color:#8a3d14;font-weight:800}';
     document.head.appendChild(style);
 
     const cov = document.createElement('div');
@@ -1540,6 +1541,7 @@
       '<div>🥈 <b>特別賞</b>：🪙30,000</div>' +
       '<div>🏆 <b>最優秀賞</b>：🪙60,000</div>' +
       '</div>' +
+      '<div class="mk-rule-note">⚠️ <b>オリジナル作品のみ応募・公開できます：</b><br>アニメ・ゲーム・絵本などの既存キャラクターを題材にした作品は、著作権保護のため選考・公開の対象外となります。</div>' +
       '<div class="contest-note">📬 <b>結果と賞品の受け取り方：</b><br>発表・賞品はホームの「📬 おしらせ・受賞メール」に届き、コインが自動でもらえます！（ひとり何作品でも応募OK）</div>' +
       '<div class="cfrow">' +
       '<button class="big" id="bCtMake">🎨 さっそくつくる</button>' +
@@ -1741,6 +1743,7 @@
       '<input id="postNick" type="text" maxlength="16" placeholder="ニックネーム（空欄なら「名無しのありんこ」）" style="width:100%;box-sizing:border-box;border:2px solid #f0c6d6;border-radius:12px;padding:8px 10px;font:800 13px var(--rf);color:var(--ink);margin:8px 0;text-align:center;background:#fff">' +
       '<label class="mkperm" style="margin:6px 0"><input type="checkbox" id="postAllowOfficial" checked> <span id="postOfficialLbl">' + (isContestOpen() ? '🏆 コンテスト応募・公式ステージ採用OK' : '✨ 公式ステージ採用・今後のコンテスト候補OK') + '</span></label>' +
       '<p class="fine" id="postOfficialHint" style="font-size:10px;margin:0 0 6px;line-height:1.4">' + (isContestOpen() ? '※ ONのまま投稿すると「' + CONTEST.name + '」に応募されます！（応募者全員に参加賞 🪙5,000）' : '※ 許可した作品の中から、素敵なステージが「公式ステージ」や今後のコンテスト受賞作（報酬つき！）に選ばれることがあります。') + '</p>' +
+      '<div class="mk-rule-note">⚠️ <b>オリジナル作品のみ投稿できます：</b><br>アニメ・ゲーム・絵本などの既存キャラクターを題材にした作品は、著作権保護のため公開・コンテスト選考の対象外となります。</div>' +
       '<p class="fine" id="postSummary" style="margin:4px 0 8px"></p>' +
       '</div>' +
       '<div id="postGhBox">' +
