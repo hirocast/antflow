@@ -1550,7 +1550,7 @@ function renderTrayTo(g, needHc) {
         g.fillStyle = '#fff'; g.font = fnt(900, wr * 1.25); g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText('!', wx, wy + 0.5);
       }
-      if (k === 0 && (G.scanId === G.levelId || isDanger) && rr >= b.n) {
+      if (k === 0 && G.scanId === G.levelId && rr >= b.n) {
         const p = 0.5 + 0.5 * Math.sin(G.rt * 6);
         g.strokeStyle = 'rgba(63,174,127,' + (0.75 + 0.25 * p) + ')'; g.lineWidth = 3.5;
         roundRect(g, x - s * 0.54, y - s * 0.45, s * 1.08, s * 0.9, s * 0.26); g.stroke();

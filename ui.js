@@ -1612,55 +1612,6 @@ function niceRead() {
   Sound.nice();
   showMicroGuide('nice', '✨', 'ナイス先読み！', 'クリア時にボーナスコイン +🪙', 3.2);
 }
-function feverDeliverBox(targetBoxId, maxCells) {
-  if (!G.s || !G.s.boxes.length) return 0;
-  let bi = -1;
-  if (targetBoxId) {
-    bi = G.s.boxes.findIndex(x => x.id === targetBoxId);
-  } else {
-    let bestRem = 9999;
-    for (let i = 0; i < G.s.boxes.length; i++) {
-      if (G.s.boxes[i].rem > 0 && G.s.boxes[i].rem < bestRem) { bestRem = G.s.boxes[i].rem; bi = i; }
-    }
-  }
-  if (bi < 0) return 0;
-  const b = G.s.boxes[bi];
-  const vb = G.vboxes.find(v => v.id === b.id);
-  const W = G.s.W;
-  let delivered = 0;
-  for (let i = 0; i < G.s.grid.length && b.rem > 0 && delivered < maxCells; i++) {
-    if (G.s.grid[i] !== b.c) continue;
-    G.s.grid[i] = -1; G.s.left--; b.rem--;
-    if (G.vgrid[i] >= 0) { G.vgrid[i] = -1; G.vver++; G.vleft--; eraseCell(i); G.boardSoft = true; }
-    if (G.pgrid && G.pgrid[i] >= 0) { G.pgrid[i] = -1; G.pver++; }
-    if (vb) { vb.picked++; vb.dispatched++; }
-    const x = i % W, y = (i - x) / W, w = toW(x + 1, y + 1);
-    for (let p = 0; p < 4; p++) G.parts.push({ x: w.x, y: w.y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 120 - 25, life: 0, max: 0.42, col: HEX[b.c], s: Math.max(2.5, antPx * 0.18), star: p === 0 });
-    if (G.run) {
-      G.run.candies++; G.run.food += 1;
-      if (G.gold.has(i)) { G.gold.delete(i); G.run.gold++; }
-    }
-    delivered++;
-  }
-  if (b.rem <= 0) {
-    if (vb) vb.logicalDone = true;
-    G.waitIds.delete(b.id);
-    G.s.boxes.splice(bi, 1);
-  }
-  if (delivered > 0) {
-    G.solDirty = true;
-    const ev = [];
-    resolve(G.s, ev);
-    for (const e of ev) {
-      const evb = G.vboxes.find(v => v.id === e.id);
-      if (!evb) continue;
-      if (e.type === 'assign') evb.queue.push(...e.cells);
-      else if (e.type === 'done') { evb.logicalDone = true; G.waitIds.delete(e.id); }
-    }
-    G.rc = reachableCounts(G.s); G.hc = null; G.boardDirty = true; G.hudDirty = true;
-  }
-  return delivered;
-}
 function onTapCol(j) {
   if (G.overlay || !G.s || G.pendingWin || G.loading) return;
   const s = G.s;
@@ -1733,15 +1684,6 @@ function onTapCol(j) {
     const tx = trayX(j), ty = trayHeadY;
     for (let p = 0; p < 6; p++) G.parts.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 150, vy: -Math.random() * 120 - 30, life: 0, max: 0.38, col: p === 0 ? '#ffd23f' : HEX[newC], s: Math.max(2.5, headSize * 0.11), star: p <= 2 });
   }
-  if (G.fever.t > 0 && newId >= 0 && got === 0 && s.left > 0) {
-    const dig = feverDeliverBox(newId, 3);
-    if (dig > 0) {
-      got += dig;
-      G.fever.t = Math.max(0, G.fever.t - 0.6);
-      popup('FEVER掘り! -0.6s', bcx(), oy + G.s.H * cs * 0.38, '#ff7aa6', true);
-      if (G.fever.t <= 0) endFever();
-    }
-  }
   if (newId >= 0 && got === 0) G.waitIds.add(newId);
   G.trayOff[j] = trayGap;
   G.rc = reachableCounts(s);
@@ -1757,23 +1699,7 @@ function onTapCol(j) {
     if (typeof Sound.lastSpurt === 'function') Sound.lastSpurt();
     popup('🎉 CLEAR! ラストスパート！', bcx(), oy + G.s.H * cs * 0.45, '#ffd23f', true);
   } else if (isJam(s)) {
-    if (G.fever.t > 0) {
-      let rescued = false;
-      while (s.left > 0 && isJam(s) && s.boxes.length > 0) {
-        if (feverDeliverBox(0, 999) <= 0) break;
-        rescued = true;
-      }
-      if (rescued) {
-        G.fever.t = Math.max(0, G.fever.t - 1.5);
-        popup('FEVER救済! -1.5s', bcx(), oy + G.s.H * cs * 0.45, '#ff9a3c', true);
-        if (G.fever.t <= 0) endFever();
-      }
-    }
-    if (s.left === 0) {
-      G.pendingWin = true;
-      if (G.run) G.run.done = true;
-      if (typeof Sound.lastSpurt === 'function') Sound.lastSpurt();
-    } else if (isJam(s)) G.pendingJam = true;
+    G.pendingJam = true;
   }
   // はじめて起きたことを、操作を止めずに1回だけ伝える
   if (newId >= 0 && !G.pendingWin) {
@@ -4467,19 +4393,12 @@ const Tut = {
   poll() {
     const ov = G.overlay || null;
     if (!ov && G.s && !G.loading) {
-      if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！詰み防止つき', 3.4);
+      if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！', 3.4);
       if (G.gold.size && TR.gold()) showMicroGuide('gold', '✨', '金のキャンディ発見！', '運ぶとクリア時に🪙+15ボーナス', 3.4);
       const mgBusy = !!(_mgState.el && _mgState.el.classList.contains('on'));
       if (!mgBusy && !this.gameBusy()) {
         if (!save.tut.combo && G.combo >= 5) {
           showMicroGuide('combo', '🔥', 'コンボ継続のコツ', '動ける箱がスロットにある間続くよ（おやすみ箱だけでも2秒以内ならOK）', 4.0);
-        } else if (!save.tut.greenBox && G.s.boxes.length >= SLOT_COUNT - 1 && G.fever.t <= 0 && G.hc) {
-          let hasGreen = false;
-          for (let j = 0; j < G.s.cols.length; j++) {
-            const h = G.s.heads[j];
-            if (h < G.s.cols[j].length && (G.hc[j] || 0) >= G.s.cols[j][h].n) { hasGreen = true; break; }
-          }
-          if (hasGreen) showMicroGuide('greenBox', '💚', '緑の枠は「いま全部運べる箱」', 'スロット残りわずかのピンチ時、安全に片付く箱の目印だよ', 4.2);
         }
       }
     }
@@ -4639,7 +4558,7 @@ const HELP_PAGES = [
   { k: 'read', h: '🧠 先読みボーナス', t: '奥の色の箱を先に置いて、あとで全部運べたら「ナイス先読み」で🪙ボーナス！' },
   { k: 'time', h: '⏱️ タイムで★★★', t: 'クリアタイムで★1〜3。コンボやフィーバー・スキルで速くなるよ！ゆっくりでもクリアOK！' },
   { k: 'rewind', h: '⏪ 何手でももどせる', t: '渋滞しても解ける所まで一気に戻れるよ。毎面1回目の「もどす」と「最初から」は無料！' },
-  { k: 'fever', h: '🔥 フィーバー＆金キャンディ', t: 'テンポよく運ぶとFEVER！速さUP＆食べ物2倍＆詰み防止。金のキャンディは🪙+15！' },
+  { k: 'fever', h: '🔥 フィーバー＆金キャンディ', t: 'テンポよく運ぶとFEVER！速さUP＆食べ物2倍。金のキャンディは🪙+15！' },
   { k: 'queen', h: '👑 女王さま育成', t: '集めた食べ物で女王さまがLvアップ！おへやと便利な特技がどんどん増えるよ。' }
 ];
 function openHelp(from) {
