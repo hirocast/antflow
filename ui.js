@@ -7085,7 +7085,9 @@ layout();
   // 運営者アカウント識別（テスト作業中の選考忘れ防止リマインダー専用）
   // 空のときは「🛠️ 開発モードON」のテスト端末に表示。特定アカウント限定にしたい場合は
   // プレイヤーID（例: AF-XXXX-XXXX）の SHA-256('af-owner:' + ID) をここに追加する。
-  const OWNER_PLAYER_ID_HASHES = [];
+  const OWNER_PLAYER_ID_HASHES = [
+    '51b41d0e9b39e9357cf5b7c734c6b1146e6a939c1b318f35ad265134a5a4ea8d'
+  ];
   window.AF_getPlayerId = () => (cloudAcc && cloudAcc.uid) ? shortPlayerId(cloudAcc.uid) : '';
   window.AF_getOwnerHash = async function () {
     const pid = window.AF_getPlayerId();
