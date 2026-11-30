@@ -1896,6 +1896,11 @@ function showOv(name) {
   } else if (name === 'load' || name === 'bgm') {
     if (typeof Sound.setScene === 'function') Sound.setScene(null);
   }
+  if (name === 'title') {
+    if (window.AF_FX && window.AF_FX.playHomeIntro) window.AF_FX.playHomeIntro({ splash: !prevOv });
+  } else {
+    if (window.AF_FX && window.AF_FX.stopHeroAmbient) window.AF_FX.stopHeroAmbient();
+  }
   syncQuickFbVis();
   updateCoins();
 }
@@ -1903,6 +1908,7 @@ function hideOv() {
   resetRootScroll();
   collapseHomeHist();
   G.overlay = null;
+  if (window.AF_FX && window.AF_FX.stopHeroAmbient) window.AF_FX.stopHeroAmbient();
   if (typeof Sound.setScene === 'function') Sound.setScene(null);
   if (G.level) G.bgmBanner = save.settings.bgm !== false ? { title: Sound.bgmTitle(), t0: null } : null;
   pushCrumb('play' + (G.level ? '(Lv.' + posOf(G.levelId) + (G.level.custom ? '/自作' : '') + ')' : ''));
@@ -2349,10 +2355,10 @@ function showClear() {
   se.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     const sp = document.createElement('span');
-    sp.textContent = '★'; sp.style.animationDelay = (0.25 + i * 0.14) + 's';
+    sp.textContent = '★'; sp.style.animationDelay = (0.22 + i * 0.2) + 's';
     if (i >= st) sp.className = 'off';
     se.appendChild(sp);
-    if (i < st) setTimeout(() => { if (tok === G.clearTok) Sound.starPing(i); }, 250 + i * 140);
+    if (i < st) setTimeout(() => { if (tok === G.clearTok) Sound.starPing(i); }, 220 + i * 200);
   }
   $('#clearTime').textContent = '⏱ ' + t + '秒（★★★ ' + par[0] + '秒・★★ ' + par[1] + '秒）' + (newBest ? '　🏅自己ベスト！' : '');
   $('#resList').innerHTML = shown.map((l, i) => '<div style="animation-delay:' + (0.28 + i * 0.06).toFixed(2) + 's"><span>' + l[0] + '</span><b>🪙+' + l[1] + '</b></div>').join('');
@@ -2394,7 +2400,7 @@ function showClear() {
       if (tok !== G.clearTok) return;
       const k = Math.min(1, (performance.now() - t0) / 450);
       rt.textContent = Math.round(total * k);
-      if (k < 1) requestAnimationFrame(tick); else { Sound.coin(); updateCoins(true); }
+      if (k < 1) requestAnimationFrame(tick); else { Sound.coin(); updateCoins(true); if (window.AF_FX && window.AF_FX.playCoinTotalSpark) window.AF_FX.playCoinTotalSpark(); }
     };
     tick();
   }, (0.35 + lines.length * 0.06) * 1000);
@@ -2448,6 +2454,7 @@ function showClear() {
   applyClearScene(clearSc);
   showOv('clear');
   playClearSceneFx(clearSc, tok);
+  if (window.AF_FX && window.AF_FX.playClearCinema) window.AF_FX.playClearCinema({ stars: st, tok, scene: clearSc });
 }
 function drawReveal(dt) {
   const R = G.reveal, g = R.g, S = R.S, cells = R.cells, c = R.c, doneG = R.doneG;
@@ -3068,6 +3075,7 @@ function doFeed(all) {
     Sound.fanfare();
     Fx.burst(innerWidth / 2, innerHeight * 0.3, evolvedStage ? 95 : 60, evolvedStage ? 440 : 380, ['star', 'conf', 'dot']);
     if (evolvedStage) evolveQueenStage();
+    if (window.AF_FX && window.AF_FX.playRoyalFlash) window.AF_FX.playRoyalFlash(!!evolvedStage);
   }
   $('#qSay').textContent = evolvedStage ? ('👑「' + evolvedStage.say + '」') : queenGreeting();
   G.perk = perks(); G.spdMul = G.perk.speed;
@@ -5081,7 +5089,11 @@ const back = () => { if (G.fromTitle === 'clear') showOv('clear'); else if (G.fr
 on('#bPlay', () => {
   Sound.init();
   if (!save.flags.help) { save.flags.help = 1; persist(); }
-  startPlay();
+  if (window.AF_FX && window.AF_FX.playTransition) {
+    window.AF_FX.playTransition(() => startPlay(), { icon: '🐜' });
+  } else {
+    startPlay();
+  }
 });
 on('#bTitleHelp', () => { Sound.init(); openHelp('title'); });
 on('#bSetHelp', () => openHelp('settings'));
@@ -5279,8 +5291,15 @@ on('#bNext', () => {
   const id = G.levelId, nx = nextOf(id);
   if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
   G.reveal = null; G.clearTok++;
-  hideOv();
-  if (!nx) openAlbum(false); else loadLevel(nx);
+  const goNext = () => {
+    hideOv();
+    if (!nx) openAlbum(false); else loadLevel(nx);
+  };
+  if (nx && window.AF_FX && window.AF_FX.playTransition) {
+    window.AF_FX.playTransition(goNext, { icon: '✦' });
+  } else {
+    goNext();
+  }
 });
 on('#bReplay', () => {
   G.reveal = null; G.clearTok++; updateBadge(); hideOv();
@@ -5619,6 +5638,7 @@ const HERO_CHATS = ['キャンディ運ぶよ！🍬', 'きょうもいっしょ
 function onMascotTap() {
   const ant = $('#afHeroAnt'), bbl = $('#afHeroBubble');
   if (ant) { ant.classList.remove('hop'); void ant.offsetWidth; ant.classList.add('hop'); }
+  if (window.AF_FX && window.AF_FX.playMascotBurst) window.AF_FX.playMascotBurst(ant);
   if (Sound && Sound.squeak) Sound.squeak();
   if (bbl) {
     const sk = save.skin && save.skin !== 'none' ? SKINS.find(x => x.k === save.skin) : null;

@@ -2806,36 +2806,103 @@ function draw() {
   drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawFoodStorage(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawBgmBanner();
 }
 
-/* ================= 全画面エフェクト（紙吹雪・花火） ================= */
+/* ================= 全画面エフェクト（紙吹雪・花火・商用リッチ演出） ================= */
 const Fx = {
   p: [], w: 0, h: 0, had: false, vis: false,
   setVis(on) { if (this.vis !== on) { this.vis = on; fxCv.style.visibility = on ? 'visible' : 'hidden'; } },
   resize() { this.w = innerWidth; this.h = innerHeight; fxCv.width = Math.round(this.w * dpr); fxCv.height = Math.round(this.h * dpr); this.had = false; if (!this.p.length) { this.vis = true; this.setVis(false); } },
-  add(o) { if (this.p.length < (innerWidth <= 640 ? 220 : 700)) { this.p.push(o); this.setVis(true); } },
+  add(o) { if (this.p.length < (innerWidth <= 640 ? 260 : 760)) { this.p.push(o); this.setVis(true); } },
   burst(x, y, n, sp, kinds, cols) {
     const pal = cols && cols.length ? cols : POP;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.8);
-      this.add({ k: kinds[i % kinds.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.25, g: 520, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, s: 5 + Math.random() * 7, c: pick(pal), l: 0, m: 1 + Math.random() * 0.8 });
+      const k = kinds[i % kinds.length];
+      this.add({
+        k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.25,
+        g: k === 'spark4' ? 180 : 520,
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+        fl: Math.random() * 6.28, vfl: 6 + Math.random() * 10,
+        wb: Math.random() * 6.28, shine: Math.random() < 0.34,
+        s: 5 + Math.random() * 7, c: pick(pal), l: 0, m: 1 + Math.random() * 0.85
+      });
     }
   },
   cannon(x, y, ang, spread, n, sp, kinds, cols) {
     const pal = cols && cols.length ? cols : POP;
     for (let i = 0; i < n; i++) {
       const a = ang + (Math.random() - 0.5) * spread, v = sp * (0.55 + Math.random() * 0.65);
-      this.add({ k: kinds[i % kinds.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 460, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: 5.5 + Math.random() * 6.5, c: pick(pal), l: 0, m: 1.2 + Math.random() * 0.9 });
+      const k = kinds[i % kinds.length];
+      this.add({
+        k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        g: 460, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14,
+        fl: Math.random() * 6.28, vfl: 7 + Math.random() * 11,
+        wb: Math.random() * 6.28, shine: Math.random() < 0.38,
+        s: 5.5 + Math.random() * 6.5, c: pick(pal), l: 0, m: 1.2 + Math.random() * 0.9
+      });
     }
   },
   rain(n, cols) {
     const pal = cols && cols.length ? cols : POP;
-    for (let i = 0; i < n; i++) this.add({ k: 'conf', x: Math.random() * this.w, y: -20 - Math.random() * this.h * 0.6, vx: (Math.random() - 0.5) * 60, vy: 80 + Math.random() * 120, g: 40, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 6 + Math.random() * 6, c: pick(pal), l: 0, m: 4 });
+    for (let i = 0; i < n; i++) {
+      const isSpark = i % 9 === 0;
+      this.add({
+        k: isSpark ? 'spark4' : 'conf',
+        x: Math.random() * this.w, y: -20 - Math.random() * this.h * 0.6,
+        vx: (Math.random() - 0.5) * 65, vy: 75 + Math.random() * 115,
+        g: isSpark ? 18 : 36,
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 8,
+        fl: Math.random() * 6.28, vfl: 5 + Math.random() * 9,
+        wb: Math.random() * 6.28, sw: 18 + Math.random() * 26,
+        shine: Math.random() < 0.36,
+        s: isSpark ? (5 + Math.random() * 5) : (6.5 + Math.random() * 6.5),
+        c: isSpark ? '#fff4b8' : pick(pal), l: 0, m: 4.1
+      });
+    }
+  },
+  ring(x, y, opts) {
+    const o = opts || {};
+    this.add({
+      k: 'ring', x, y, vx: 0, vy: 0, g: 0,
+      r0: o.r0 != null ? o.r0 : 8,
+      r1: o.r1 != null ? o.r1 : 74,
+      lw: o.lw != null ? o.lw : 5,
+      c: o.c || '#ffd447',
+      c2: o.c2 || '#ffffff',
+      l: 0, m: o.m || 0.48
+    });
+  },
+  sparkBurst(x, y, opts) {
+    const o = opts || {};
+    const pal = o.cols && o.cols.length ? o.cols : ['#fff8d6', '#ffd447', '#ff9ec0', '#ffffff', '#7ce0ff'];
+    const n = o.n || 16, sp = o.sp || 220;
+    if (o.ring !== false) this.ring(x, y, { r0: 6, r1: o.ringR || 64, lw: o.ringLw || 4.5, c: o.ringCol || pal[1] || '#ffd447', m: 0.44 });
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i / n) + (Math.random() - 0.5) * 0.35;
+      const v = sp * (0.45 + Math.random() * 0.72);
+      const isBokeh = i % 4 === 3;
+      this.add({
+        k: isBokeh ? 'bokeh' : 'spark4',
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.lift || 24),
+        g: isBokeh ? -28 : (o.g != null ? o.g : 140),
+        r: Math.random() * 1.57, vr: (Math.random() - 0.5) * 4,
+        s: isBokeh ? (5 + Math.random() * 6) : (5.5 + Math.random() * 6.5),
+        c: pal[i % pal.length], l: 0, m: (o.m || 0.72) * (0.75 + Math.random() * 0.5)
+      });
+    }
   },
   update(dt) {
     for (let i = this.p.length - 1; i >= 0; i--) {
       const p = this.p[i];
       p.l += dt;
-      if (p.l > p.m || p.y > this.h + 40) { this.p.splice(i, 1); continue; }
-      p.vy += p.g * dt; p.vx *= Math.pow(0.5, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      if (p.l > p.m || p.y > this.h + 48) { this.p.splice(i, 1); continue; }
+      if (p.k === 'ring') continue;
+      p.vy += p.g * dt;
+      p.vx *= Math.pow(p.k === 'spark4' || p.k === 'bokeh' ? 0.18 : 0.5, dt);
+      p.x += p.vx * dt;
+      if (p.sw) { p.wb += dt * 3.4; p.x += Math.sin(p.wb) * p.sw * dt; }
+      p.y += p.vy * dt;
+      p.r += (p.vr || 0) * dt;
+      if (p.vfl) p.fl += p.vfl * dt;
     }
   },
   draw() {
@@ -2847,16 +2914,77 @@ const Fx = {
     this.setVis(true);
     for (let i = 0; i < this.p.length; i++) {
       const p = this.p[i];
+      const u = Math.min(1, p.l / Math.max(0.01, p.m));
+      if (p.k === 'ring') {
+        const e = 1 - Math.pow(1 - u, 3);
+        const rad = p.r0 + (p.r1 - p.r0) * e;
+        const lw = Math.max(0.6, p.lw * (1 - u));
+        g.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
+        g.globalAlpha = (1 - u) * 0.88;
+        g.strokeStyle = p.c;
+        g.lineWidth = lw;
+        g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.stroke();
+        if (u < 0.65) {
+          g.globalAlpha = (1 - u / 0.65) * 0.55;
+          g.strokeStyle = p.c2 || '#fff';
+          g.lineWidth = Math.max(0.5, lw * 0.45);
+          g.beginPath(); g.arc(0, 0, rad * 0.92, 0, Math.PI * 2); g.stroke();
+        }
+        continue;
+      }
       g.globalAlpha = Math.min(1, (p.m - p.l) * 2.5);
+      if (p.k === 'bokeh') {
+        g.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
+        const pulse = 0.7 + 0.3 * Math.sin(u * Math.PI);
+        const rad = p.s * pulse;
+        g.globalAlpha *= 0.48;
+        g.fillStyle = p.c;
+        g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.fill();
+        g.globalAlpha *= 1.1;
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(-rad * 0.24, -rad * 0.24, rad * 0.34, 0, Math.PI * 2); g.fill();
+        continue;
+      }
+      if (p.k === 'spark4') {
+        const sc = Math.sin(Math.min(1, u) * Math.PI);
+        const sz = Math.max(1.2, p.s * (0.45 + 0.75 * sc));
+        const cs = Math.cos(p.r) * dpr, sn = Math.sin(p.r) * dpr;
+        g.setTransform(cs, sn, -sn, cs, p.x * dpr, p.y * dpr);
+        g.fillStyle = p.c;
+        g.beginPath();
+        g.moveTo(0, -sz);
+        g.quadraticCurveTo(sz * 0.16, -sz * 0.16, sz, 0);
+        g.quadraticCurveTo(sz * 0.16, sz * 0.16, 0, sz);
+        g.quadraticCurveTo(-sz * 0.16, sz * 0.16, -sz, 0);
+        g.quadraticCurveTo(-sz * 0.16, -sz * 0.16, 0, -sz);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(0, 0, sz * 0.22, 0, Math.PI * 2); g.fill();
+        continue;
+      }
       g.fillStyle = p.c;
       if (p.k === 'dot') {
         g.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
         ell(g, 0, 0, p.s * 0.45, p.s * 0.45); g.fill();
-      } else {
+      } else if (p.k === 'star') {
         const cs = Math.cos(p.r) * dpr, sn = Math.sin(p.r) * dpr;
         g.setTransform(cs, sn, -sn, cs, p.x * dpr, p.y * dpr);
-        if (p.k === 'star') { starPath(g, 0, 0, p.s, p.s * 0.45, 5); g.fill(); }
-        else g.fillRect(-p.s / 2, -p.s * 0.3, p.s, p.s * 0.6);
+        starPath(g, 0, 0, p.s, p.s * 0.45, 5); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.65)';
+        starPath(g, 0, 0, p.s * 0.44, p.s * 0.2, 5); g.fill();
+      } else {
+        // 3D tumbling metallic confetti
+        const flip = p.vfl ? Math.cos(p.fl) : 1;
+        const fy = (flip < 0 ? -1 : 1) * Math.max(0.22, Math.abs(flip));
+        const cs = Math.cos(p.r) * dpr, sn = Math.sin(p.r) * dpr;
+        g.setTransform(cs, sn, -sn * fy, cs * fy, p.x * dpr, p.y * dpr);
+        if (p.shine && Math.abs(flip) < 0.42) g.fillStyle = '#fff9d6';
+        g.fillRect(-p.s * 0.56, -p.s * 0.3, p.s * 1.12, p.s * 0.6);
+        if (p.shine && Math.abs(flip) >= 0.42) {
+          g.fillStyle = 'rgba(255,255,255,0.34)';
+          g.fillRect(-p.s * 0.56, -p.s * 0.3, p.s * 1.12, p.s * 0.22);
+        }
       }
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
