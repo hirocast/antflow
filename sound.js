@@ -38,7 +38,7 @@ const Sound = {
         this.applyVol(true);
       }
       if (this.ctx.state === 'suspended') this.ctx.resume();
-      const inBgmMaker = typeof G !== 'undefined' && (G.overlay === 'bgm' || G.overlay === 'bgm-gal' || G.overlay === 'bgm-builtin' || G.overlay === 'bgm-posthelp');
+      const inBgmMaker = typeof G !== 'undefined' && (G.overlay === 'bgm' || G.overlay === 'bgm-gal' || G.overlay === 'bgm-builtin' || G.overlay === 'bgm-posthelp' || G.overlay === 'jukebox');
       if (save.settings.bgm && !inBgmMaker) this.startBgm();
     } catch (e) { /* 音声非対応 */ }
   },
@@ -555,8 +555,34 @@ const Sound = {
   bgmKey: 'samba',
   sceneKey: 'home',
   feverOn: false,
+  jukeboxActive: false,
   _playingKey: 'home',
   activeKey() { return this.sceneKey || (this.feverOn ? 'fever' : null) || this.bgmKey; },
+  playJukebox(key) {
+    this.jukeboxActive = true;
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.feverOn = false;
+    this.sceneKey = key || 'samba';
+    this._playingKey = this.sceneKey;
+    this.resetBgm();
+    if (!this.bgmTimer) this.startBgm();
+  },
+  stopJukebox() {
+    this.jukeboxActive = false;
+    if (typeof save !== 'undefined' && save.settings && !save.settings.bgm) this.stopBgm();
+  },
+  songInfo(key) {
+    const ex = this.EXTRA_SONGS && this.EXTRA_SONGS[key];
+    if (ex) {
+      const bSteps = ex.barSteps || 16;
+      const introSteps = (ex.intro ? ex.intro.length : 0) * bSteps;
+      const loopSteps = ex.bars.length * 4 * bSteps;
+      return { bpm: ex.bpm, style: ex.style, bars: ex.bars.length, barSteps: bSteps, loopSteps: introSteps + loopSteps, hasLyrics: !!(this.LYRICS && this.LYRICS[key]) };
+    }
+    return { bpm: this.BPM, style: 'samba', bars: 8, barSteps: 16, loopSteps: 32 * 16, hasLyrics: !!(this.LYRICS && this.LYRICS[key]) };
+  },
   setScene(key) {
     const next = key || null;
     this.sceneKey = next;
@@ -1320,7 +1346,7 @@ const Sound = {
     const lyr = isCustom ? null : this.LYRICS[k];
     if (!isCustom && !lyr) return null;
     const sKey = isCustom ? (cb.singer || 'custom') : k;
-    const c = this.ctx, playing = !!(c && c.state === 'running' && save.settings.bgm && this.bgmTimer);
+    const c = this.ctx, playing = !!(c && c.state === 'running' && (save.settings.bgm || this.jukeboxActive) && this.bgmTimer);
     if (!playing) {
       return { key: sKey, text: save.settings.bgm ? '♪ タップで うたうよ！' : '♪ 〜', singing: false, pulse: 0 };
     }

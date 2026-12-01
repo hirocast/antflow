@@ -316,7 +316,7 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .quick-back{position:fixed;top:max(1px,calc(env(safe-area-inset-top,0px) - 34px));left:2px;z-index:25;border:2px solid #fff;border-radius:999px;padding:4px 9px 4px 7px;background:linear-gradient(#fffdf8,#fff1d6);color:var(--ink);font:900 10.5px/1 var(--rf);box-shadow:0 2px 0 rgba(90,61,92,.22),0 3px 8px rgba(90,61,92,.14);cursor:pointer;display:none;align-items:center;gap:3px;white-space:nowrap}
 .quick-back.on{display:inline-flex}
 @media (max-width:600px){
- #bQClose,#bMisClose,#bBingoClose,#bHelpClose,#bAlbumClose,#bViewBack,#bDevClose,#bMkClose,#bGalClose,#bgmCloseBtn,#bBgmGalClose,#bStBgmBack,#bBgmBuiltinBack,#bCtClose,#bA2hsClose,#bTrClose,#bInboxClose,#bShopClose,#bRankClose,#ov-settings .set-foot,#ov-clear .clear-foot,#ov-skins .sk-foot{position:sticky;bottom:0;z-index:6;box-shadow:0 4px 0 #e1c48e,0 0 0 4px #fffdf8}
+ #bQClose,#bMisClose,#bBingoClose,#bHelpClose,#bAlbumClose,#bViewBack,#bDevClose,#bMkClose,#bGalClose,#bgmCloseBtn,#bBgmGalClose,#bStBgmBack,#bBgmBuiltinBack,#bJukeboxClose,#bCtClose,#bA2hsClose,#bTrClose,#bInboxClose,#bShopClose,#bRankClose,#ov-settings .set-foot,#ov-clear .clear-foot,#ov-skins .sk-foot{position:sticky;bottom:0;z-index:6;box-shadow:0 4px 0 #e1c48e,0 0 0 4px #fffdf8}
  #ov-settings .set-foot,#ov-clear .clear-foot,#ov-skins .sk-foot{background:#fffdf8;box-shadow:0 -6px 12px #fffdf8;padding-top:6px;margin-top:10px}
  #ov-settings .set-foot .big,#ov-clear .clear-foot .big{margin-top:0}
  #ov-skins .sk-foot .gacha-row{margin-top:0}
@@ -5866,6 +5866,7 @@ layout();
     'bgm-gal': '🎶 みんなのBGM',
     'bgm-builtin': '🎼 公式BGM一覧',
     'stage-bgm': '🎵 ステージBGM選択',
+    jukebox: '🎵 BGMプレイヤー',
     posthelp: '📤 ステージ投稿案内',
     'bgm-posthelp': '📤 BGM投稿案内',
     a2hs: '📲 ホーム画面に追加'
@@ -5922,7 +5923,7 @@ layout();
     colony: '#bQClose', missions: '#bMisClose', bingo: '#bBingoClose',
     skins: '#bSkClose', gacha: '#bGachaClose', shop: '#bShopClose', maker: '#bMkClose', gallery: '#bGalClose',
     bgm: '#bgmCloseBtn', 'bgm-gal': '#bBgmGalClose', 'stage-bgm': '#bStBgmBack',
-    'bgm-builtin': '#bBgmBuiltinBack', inbox: '#bInboxClose', clear: '#bClearHome',
+    'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
