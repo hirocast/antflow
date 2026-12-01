@@ -1977,6 +1977,532 @@ async function handleRankingSubmit(request, env, cors) {
   }, 200, cors);
 }
 
+/* ==================== Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID) ==================== */
+const OWNER_PLAYER_ID_HASHES = [
+  '51b41d0e9b39e9357cf5b7c734c6b1146e6a939c1b318f35ad265134a5a4ea8d'
+];
+const PUSH_SUB_PREFIX = 'push:sub:';
+const PUSH_SUB_TTL_SEC = 180 * 86400; // 180日（起動時リフレッシュで延長）
+const PUSH_BATCH_DEFAULT = 15;
+const GH_OIDC_AUD = 'https://antflow.hiroshi-artcast.workers.dev';
+const GH_JWKS_URL = 'https://token.actions.githubusercontent.com/.well-known/jwks';
+let VAPID_KEY_CACHE = { rawJwk: '', key: null };
+let GH_JWKS_CACHE = { keys: null, exp: 0 };
+
+function b64uEncode(bytes) {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let bin = '';
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function b64uDecode(str) {
+  const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+  const bin = atob(s + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function concatBytes(...parts) {
+  let total = 0;
+  for (const p of parts) total += p.length;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.length;
+  }
+  return out;
+}
+
+function isAllowedPushEndpoint(rawUrl) {
+  try {
+    const s = String(rawUrl || '').trim();
+    if (!s || s.length > 1024) return false;
+    const u = new URL(s);
+    if (u.protocol !== 'https:' || u.username || u.password) return false;
+    const h = u.hostname.toLowerCase();
+    if (!h || h.length > 160) return false;
+    return (
+      h === 'fcm.googleapis.com' ||
+      h === 'android.googleapis.com' ||
+      h === 'push.api.opera.com' ||
+      h === 'web.push.apple.com' ||
+      h.endsWith('.push.apple.com') ||
+      h.endsWith('.push.services.mozilla.com') ||
+      h.endsWith('.notify.windows.com') ||
+      h.endsWith('.push.samsungosp.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function validatePushSubscription(sub) {
+  if (!sub || typeof sub !== 'object' || Array.isArray(sub)) return null;
+  const endpoint = String(sub.endpoint || '').trim();
+  if (!isAllowedPushEndpoint(endpoint)) return null;
+  const keys = sub.keys && typeof sub.keys === 'object' ? sub.keys : null;
+  if (!keys) return null;
+  const p256dh = String(keys.p256dh || '').trim();
+  const auth = String(keys.auth || '').trim();
+  if (!/^[A-Za-z0-9_-]{80,100}$/.test(p256dh) || !/^[A-Za-z0-9_-]{20,30}$/.test(auth)) return null;
+  let p256dhBytes, authBytes;
+  try {
+    p256dhBytes = b64uDecode(p256dh);
+    authBytes = b64uDecode(auth);
+  } catch {
+    return null;
+  }
+  if (p256dhBytes.length !== 65 || p256dhBytes[0] !== 0x04 || authBytes.length !== 16) return null;
+  return { endpoint, keys: { p256dh, auth }, p256dhBytes, authBytes };
+}
+
+async function pushSubId(endpoint) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint));
+  const arr = new Uint8Array(buf);
+  let hex = '';
+  for (let i = 0; i < 16; i++) hex += arr[i].toString(16).padStart(2, '0');
+  return hex;
+}
+
+async function getVapidSigningKey(env) {
+  const raw = String(env.VAPID_PRIVATE_JWK || '').trim();
+  if (!raw) return null;
+  if (VAPID_KEY_CACHE.key && VAPID_KEY_CACHE.rawJwk === raw) return VAPID_KEY_CACHE.key;
+  try {
+    const jwk = JSON.parse(raw);
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['sign']
+    );
+    VAPID_KEY_CACHE = { rawJwk: raw, key };
+    return key;
+  } catch {
+    return null;
+  }
+}
+
+async function signVapidJwt(endpoint, env) {
+  const privKey = await getVapidSigningKey(env);
+  if (!privKey) throw new Error('VAPID_PRIVATE_JWK invalid');
+  const enc = new TextEncoder();
+  const aud = new URL(endpoint).origin;
+  const exp = Math.floor(Date.now() / 1000) + 43200; // 12h
+  const sub = String(env.VAPID_SUBJECT || 'mailto:antflow@hirocast.github.io').trim();
+  const hdr = b64uEncode(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const pld = b64uEncode(enc.encode(JSON.stringify({ aud, exp, sub })));
+  const unsigned = hdr + '.' + pld;
+  const sig = new Uint8Array(
+    await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, privKey, enc.encode(unsigned))
+  );
+  if (sig.length !== 64) throw new Error('Unexpected ECDSA signature length');
+  return unsigned + '.' + b64uEncode(sig);
+}
+
+async function hkdfDerive(ikmBytes, saltBytes, infoBytes, lenBits) {
+  const ikmKey = await crypto.subtle.importKey('raw', ikmBytes, 'HKDF', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'HKDF', hash: 'SHA-256', salt: saltBytes, info: infoBytes },
+    ikmKey,
+    lenBits
+  );
+  return new Uint8Array(bits);
+}
+
+async function encryptWebPushPayload(uaPubBytes, authBytes, payloadObj) {
+  const enc = new TextEncoder();
+  const asKeyPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPubBytes = new Uint8Array(await crypto.subtle.exportKey('raw', asKeyPair.publicKey));
+  const uaPubKey = await crypto.subtle.importKey(
+    'raw',
+    uaPubBytes,
+    { name: 'ECDH', namedCurve: 'P-256' },
+    false,
+    []
+  );
+  const ecdhSecret = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: 'ECDH', public: uaPubKey }, asKeyPair.privateKey, 256)
+  );
+  const keyInfo = concatBytes(enc.encode('WebPush: info\0'), uaPubBytes, asPubBytes);
+  const ikm = await hkdfDerive(ecdhSecret, authBytes, keyInfo, 256);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cekBytes = await hkdfDerive(ikm, salt, enc.encode('Content-Encoding: aes128gcm\0'), 128);
+  const nonce = await hkdfDerive(ikm, salt, enc.encode('Content-Encoding: nonce\0'), 96);
+  const cekKey = await crypto.subtle.importKey('raw', cekBytes, 'AES-GCM', false, ['encrypt']);
+  const plaintext = enc.encode(JSON.stringify(payloadObj));
+  const padded = concatBytes(plaintext, new Uint8Array([0x02]));
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, tagLength: 128 }, cekKey, padded)
+  );
+  const header = concatBytes(
+    salt,
+    new Uint8Array([0x00, 0x00, 0x10, 0x00, asPubBytes.length]),
+    asPubBytes
+  );
+  return concatBytes(header, ciphertext);
+}
+
+async function sendOneWebPush(sub, payloadObj, env) {
+  const valid = validatePushSubscription(sub);
+  if (!valid) return { ok: false, status: 400, gone: true };
+  const body = await encryptWebPushPayload(valid.p256dhBytes, valid.authBytes, payloadObj);
+  const jwt = await signVapidJwt(valid.endpoint, env);
+  const headers = {
+    'Authorization': `vapid t=${jwt}, k=${String(env.VAPID_PUBLIC_KEY || '').trim()}`,
+    'Content-Encoding': 'aes128gcm',
+    'Content-Type': 'application/octet-stream',
+    'TTL': '259200',
+    'Urgency': 'normal'
+  };
+  if (payloadObj && payloadObj.tag && /^[A-Za-z0-9_.-]{1,32}$/.test(payloadObj.tag)) {
+    headers['Topic'] = payloadObj.tag;
+  }
+  const res = await fetch(valid.endpoint, { method: 'POST', headers, body });
+  return {
+    ok: res.ok || res.status === 201,
+    status: res.status,
+    gone: res.status === 404 || res.status === 410
+  };
+}
+
+function cleanPushText(v, max) {
+  return String(v || '').replace(/[\x00-\x1F\x7F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function cleanPushUrl(v) {
+  const s = String(v || './').trim();
+  if (!s) return './';
+  if (s.startsWith('./') || s.startsWith('?')) return s.slice(0, 200);
+  try {
+    const u = new URL(s, SITE_URL);
+    if (u.origin === new URL(SITE_URL).origin && u.pathname.startsWith('/antflow/')) {
+      return u.href.slice(0, 240);
+    }
+  } catch {}
+  return './';
+}
+
+function parsePushPayload(body) {
+  const title = cleanPushText(body.title, 80) || '🐜 アントフロー';
+  const msg = cleanPushText(body.body, 220) || 'イベントや新ステージのお知らせが届いたよ！';
+  const rawTag = String(body.tag || '').trim();
+  const tag = /^[A-Za-z0-9_.-]{1,48}$/.test(rawTag) ? rawTag : 'antflow-news';
+  const url = cleanPushUrl(body.url);
+  return { title, body: msg, url, tag, icon: './icon-192.png', badge: './icon-192.png' };
+}
+
+async function getGithubJwks() {
+  const now = Date.now();
+  if (GH_JWKS_CACHE.keys && GH_JWKS_CACHE.exp > now) return GH_JWKS_CACHE.keys;
+  const res = await fetch(GH_JWKS_URL, { headers: { 'User-Agent': 'antflow-post-worker' } });
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  const keys = data && Array.isArray(data.keys) ? data.keys : null;
+  if (keys) GH_JWKS_CACHE = { keys, exp: now + 3600 * 1000 };
+  return keys;
+}
+
+async function verifyGithubOidc(jwt) {
+  const parts = String(jwt || '').split('.');
+  if (parts.length !== 3) return false;
+  let hdr, pld;
+  try {
+    hdr = JSON.parse(new TextDecoder().decode(b64uDecode(parts[0])));
+    pld = JSON.parse(new TextDecoder().decode(b64uDecode(parts[1])));
+  } catch {
+    return false;
+  }
+  if (!hdr || hdr.alg !== 'RS256' || !hdr.kid) return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (
+    !pld ||
+    pld.iss !== 'https://token.actions.githubusercontent.com' ||
+    pld.aud !== GH_OIDC_AUD ||
+    pld.repository !== `${REPO_OWNER}/${REPO_NAME}` ||
+    pld.ref !== 'refs/heads/main' ||
+    typeof pld.exp !== 'number' ||
+    pld.exp < nowSec - 30 ||
+    (typeof pld.nbf === 'number' && pld.nbf > nowSec + 30)
+  ) {
+    return false;
+  }
+  const jwks = await getGithubJwks();
+  if (!jwks) return false;
+  const jwk = jwks.find(k => k && k.kid === hdr.kid && k.kty === 'RSA');
+  if (!jwk) return false;
+  try {
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const sigBytes = b64uDecode(parts[2]);
+    const dataBytes = new TextEncoder().encode(parts[0] + '.' + parts[1]);
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sigBytes, dataBytes);
+  } catch {
+    return false;
+  }
+}
+
+function shortPlayerIdWorker(uid) {
+  const clean = String(uid || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return 'AF-' + (clean.slice(0, 4) || '0000') + '-' + (clean.slice(-4) || '0000');
+}
+
+async function verifyOwnerCreds(uid, token, env) {
+  if (!env || !env.RATE_LIMIT_KV) return false;
+  const u = String(uid || '').trim();
+  const t = String(token || '').trim();
+  if (!/^[A-Za-z0-9_-]{12,32}$/.test(u) || t.length < 24 || t.length > 96) return false;
+  const pid = shortPlayerIdWorker(u);
+  const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('af-owner:' + pid));
+  const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!OWNER_PLAYER_ID_HASHES.includes(hashHex)) return false;
+  const existing = await env.RATE_LIMIT_KV.get('cloud-save:' + u, 'json');
+  if (!existing || !existing.th) return false;
+  const tokHash = await cloudTokenHash(u, t, env);
+  return existing.th === tokHash;
+}
+
+async function parseRawJsonPost(request, maxBytes) {
+  const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+  if (!ct.startsWith('application/json')) {
+    return { errorStatus: 415, errorMsg: 'Content-Type must be application/json' };
+  }
+  const cl = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    return { errorStatus: 413, errorMsg: '送信データが大きすぎます' };
+  }
+  let text;
+  try {
+    text = await request.text();
+  } catch {
+    return { errorStatus: 400, errorMsg: 'Invalid body' };
+  }
+  if (new TextEncoder().encode(text).length > maxBytes) {
+    return { errorStatus: 413, errorMsg: '送信データが大きすぎます' };
+  }
+  try {
+    const body = JSON.parse(text);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return { errorStatus: 400, errorMsg: 'Invalid JSON' };
+    }
+    return { body };
+  } catch {
+    return { errorStatus: 400, errorMsg: 'Invalid JSON' };
+  }
+}
+
+async function authorizePushAdmin(request, body, env) {
+  const authHdr = String(request.headers.get('Authorization') || '').trim();
+  const m = /^Bearer\s+(.+)$/i.exec(authHdr);
+  if (m) {
+    const tok = m[1].trim();
+    if (env.PUSH_ADMIN_SECRET && tok === env.PUSH_ADMIN_SECRET) {
+      return { ok: true, via: 'secret' };
+    }
+    if (await verifyGithubOidc(tok)) {
+      return { ok: true, via: 'oidc' };
+    }
+    return { ok: false };
+  }
+  const origin = request.headers.get('Origin') || '';
+  if (isAllowedOrigin(origin, env) && body && body.ownerUid && body.ownerToken) {
+    if (await verifyOwnerCreds(body.ownerUid, body.ownerToken, env)) {
+      return { ok: true, via: 'owner' };
+    }
+  }
+  return { ok: false };
+}
+
+function handlePushVapidKey(env, cors) {
+  const pub = String(env.VAPID_PUBLIC_KEY || '').trim();
+  if (!pub || !env.VAPID_PRIVATE_JWK) {
+    return jsonRes({ ok: false, error: 'プッシュ通知は現在準備中です' }, 503, cors);
+  }
+  return jsonRes({ ok: true, publicKey: pub }, 200, cors);
+}
+
+async function handlePushSubscribe(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 8192);
+  if (errorRes) return errorRes;
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: '通知ストアが利用できません' }, 503, cors);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (checkBurstLimit(ip)) {
+    return jsonRes({ ok: false, error: 'アクセスが集中しています。少し待ってね' }, 429, cors);
+  }
+  const sub = validatePushSubscription(body.subscription || body);
+  if (!sub) {
+    return jsonRes({ ok: false, error: '通知購読データの形式が正しくありません' }, 400, cors);
+  }
+  const id = await pushSubId(sub.endpoint);
+  const kvKey = PUSH_SUB_PREFIX + id;
+  const existing = await env.RATE_LIMIT_KV.get(kvKey, 'json').catch(() => null);
+  const now = Date.now();
+  const uid = /^[A-Za-z0-9_-]{8,32}$/.test(String(body.uid || '')) ? String(body.uid) : '';
+  const platform = cleanPushText(body.platform || '', 24);
+  const rec = {
+    id,
+    endpoint: sub.endpoint,
+    keys: sub.keys,
+    uid,
+    platform,
+    createdAt: (existing && existing.createdAt) || now,
+    updatedAt: now
+  };
+  try {
+    await env.RATE_LIMIT_KV.put(kvKey, JSON.stringify(rec), { expirationTtl: PUSH_SUB_TTL_SEC });
+  } catch {
+    return jsonRes({ ok: false, error: '通知の登録保存に失敗しました' }, 502, cors);
+  }
+  return jsonRes({ ok: true, id }, 200, cors);
+}
+
+async function handlePushUnsubscribe(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 4096);
+  if (errorRes) return errorRes;
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: '通知ストアが利用できません' }, 503, cors);
+  }
+  const endpoint = String(body.endpoint || (body.subscription && body.subscription.endpoint) || '').trim();
+  if (!isAllowedPushEndpoint(endpoint)) {
+    return jsonRes({ ok: false, error: '購読URLが正しくありません' }, 400, cors);
+  }
+  const id = await pushSubId(endpoint);
+  try {
+    await env.RATE_LIMIT_KV.delete(PUSH_SUB_PREFIX + id);
+  } catch {}
+  return jsonRes({ ok: true, id }, 200, cors);
+}
+
+async function handlePushTest(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 8192);
+  if (errorRes) return errorRes;
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) {
+    return jsonRes({ ok: false, error: 'プッシュ通知が未設定です' }, 503, cors);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const sub = validatePushSubscription(body.subscription || body);
+  if (!sub) {
+    return jsonRes({ ok: false, error: '通知購読データが正しくありません' }, 400, cors);
+  }
+  const rlKey = 'push:test:' + ip;
+  if (await rlHas(env, rlKey)) {
+    return jsonRes({ ok: false, error: 'テスト通知は15秒ほど待ってからもう一度試してね' }, 429, cors);
+  }
+  await rlSet(env, rlKey, 15);
+  const payload = {
+    title: '🐜 アントフロー テスト通知',
+    body: '通知がばっちり届いてるよ！イベントや新ステージもお知らせするね♪',
+    url: './',
+    tag: 'antflow-test',
+    icon: './icon-192.png',
+    badge: './icon-192.png'
+  };
+  try {
+    const res = await sendOneWebPush(sub, payload, env);
+    if (!res.ok) {
+      if (res.gone && env.RATE_LIMIT_KV) {
+        const id = await pushSubId(sub.endpoint);
+        await env.RATE_LIMIT_KV.delete(PUSH_SUB_PREFIX + id).catch(() => {});
+      }
+      return jsonRes({ ok: false, error: 'プッシュ配信先エラー (' + res.status + ')', status: res.status, gone: res.gone }, 502, cors);
+    }
+    return jsonRes({ ok: true, status: res.status }, 200, cors);
+  } catch {
+    return jsonRes({ ok: false, error: 'プッシュ送信処理に失敗しました' }, 502, cors);
+  }
+}
+
+async function handlePushStats(request, env, cors) {
+  const parsed = await parseRawJsonPost(request, 4096);
+  if (parsed.errorMsg) return jsonRes({ ok: false, error: parsed.errorMsg }, parsed.errorStatus, cors);
+  const auth = await authorizePushAdmin(request, parsed.body, env);
+  if (!auth.ok) return jsonRes({ ok: false, error: '認証エラー' }, 403, cors);
+  if (!env || !env.RATE_LIMIT_KV) return jsonRes({ ok: false, error: 'KV未設定' }, 503, cors);
+
+  let count = 0, cursor;
+  for (let page = 0; page < 10; page++) {
+    const list = await env.RATE_LIMIT_KV.list({ prefix: PUSH_SUB_PREFIX, limit: 1000, cursor });
+    count += (list.keys || []).length;
+    if (list.list_complete || !list.cursor) break;
+    cursor = list.cursor;
+  }
+  return jsonRes({ ok: true, count }, 200, cors);
+}
+
+async function handlePushBroadcast(request, env, cors) {
+  const parsed = await parseRawJsonPost(request, 8192);
+  if (parsed.errorMsg) return jsonRes({ ok: false, error: parsed.errorMsg }, parsed.errorStatus, cors);
+  const body = parsed.body;
+  const auth = await authorizePushAdmin(request, body, env);
+  if (!auth.ok) return jsonRes({ ok: false, error: '認証エラー' }, 403, cors);
+  if (!env || !env.RATE_LIMIT_KV || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) {
+    return jsonRes({ ok: false, error: 'プッシュ配信の設定が不足しています' }, 503, cors);
+  }
+
+  const cursor = typeof body.cursor === 'string' && body.cursor ? body.cursor : undefined;
+  const version = cleanPushText(body.version || '', 32);
+  const isVersionFirstBatch = body.mode === 'version' && version && !cursor && !body.force;
+  if (isVersionFirstBatch) {
+    const sentKey = 'push:sent:ver:' + version;
+    const already = await env.RATE_LIMIT_KV.get(sentKey);
+    if (already) {
+      return jsonRes({ ok: true, skipped: true, reason: 'already_sent', sent: 0, failed: 0, removed: 0, done: true }, 200, cors);
+    }
+    await env.RATE_LIMIT_KV.put(sentKey, String(Date.now()), { expirationTtl: 90 * 86400 });
+  }
+
+  const payload = parsePushPayload(body);
+  const batchSize = clampInt(body.batchSize, 1, PUSH_BATCH_DEFAULT, PUSH_BATCH_DEFAULT);
+  const listed = await env.RATE_LIMIT_KV.list({ prefix: PUSH_SUB_PREFIX, limit: batchSize, cursor });
+  const keys = Array.isArray(listed.keys) ? listed.keys : [];
+
+  let sent = 0, failed = 0, removed = 0;
+  await Promise.all(keys.map(async (k) => {
+    try {
+      const sub = await env.RATE_LIMIT_KV.get(k.name, 'json');
+      if (!sub || !sub.endpoint) {
+        await env.RATE_LIMIT_KV.delete(k.name).catch(() => {});
+        removed++;
+        return;
+      }
+      const res = await sendOneWebPush(sub, payload, env);
+      if (res.ok) {
+        sent++;
+      } else if (res.gone) {
+        await env.RATE_LIMIT_KV.delete(k.name).catch(() => {});
+        removed++;
+      } else {
+        failed++;
+      }
+    } catch {
+      failed++;
+    }
+  }));
+
+  const done = !!listed.list_complete || !listed.cursor;
+  return jsonRes({
+    ok: true,
+    totalInBatch: keys.length,
+    sent,
+    failed,
+    removed,
+    nextCursor: done ? '' : listed.cursor,
+    done
+  }, 200, cors);
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -1986,7 +2512,11 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/health') {
-      return jsonRes({ ok: true, service: 'antflow-post-worker' }, 200, cors);
+      return jsonRes({
+        ok: true,
+        service: 'antflow-post-worker',
+        pushConfigured: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK)
+      }, 200, cors);
     }
 
     if (!env.GITHUB_TOKEN) {
@@ -2028,6 +2558,24 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/ranking/submit') {
       return handleRankingSubmit(request, env, cors);
+    }
+    if (request.method === 'GET' && url.pathname === '/push/vapid-key') {
+      return handlePushVapidKey(env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/push/subscribe') {
+      return handlePushSubscribe(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/push/unsubscribe') {
+      return handlePushUnsubscribe(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/push/test') {
+      return handlePushTest(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/push/stats') {
+      return handlePushStats(request, env, cors);
+    }
+    if (request.method === 'POST' && url.pathname === '/push/broadcast') {
+      return handlePushBroadcast(request, env, cors);
     }
 
     if (request.method !== 'POST' || (url.pathname !== '/post' && url.pathname !== '/')) {

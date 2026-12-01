@@ -116,3 +116,56 @@ jobs:
             console.log('Provisioned ANON_SECRET on Cloudflare Worker.');
           })();
           EOF
+
+      - name: Ensure VAPID keys on Cloudflare Worker
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node - <<'EOF'
+          const crypto = require('crypto');
+          const accountId = process.env.CF_ACCOUNT_ID;
+          const token = process.env.CF_API_TOKEN;
+          const scriptName = 'antflow';
+          const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          };
+
+          (async () => {
+            const listRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}/secrets`, { headers });
+            const listData = await listRes.json().catch(() => ({}));
+            if (!listRes.ok || !listData.success) {
+              console.warn('Could not list worker secrets for VAPID:', listRes.status);
+              return;
+            }
+            const names = new Set((listData.result || []).map(s => s.name));
+            if (names.has('VAPID_PUBLIC_KEY') && names.has('VAPID_PRIVATE_JWK')) {
+              console.log('VAPID keys are already configured.');
+              return;
+            }
+            const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+            const jwk = privateKey.export({ format: 'jwk' });
+            const x = Buffer.from(jwk.x, 'base64url');
+            const y = Buffer.from(jwk.y, 'base64url');
+            if (x.length !== 32 || y.length !== 32) {
+              throw new Error('Unexpected P-256 coordinate length');
+            }
+            const pubB64u = Buffer.concat([Buffer.from([0x04]), x, y]).toString('base64url');
+            const privJwkJson = JSON.stringify({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d });
+
+            for (const [name, text] of [['VAPID_PUBLIC_KEY', pubB64u], ['VAPID_PRIVATE_JWK', privJwkJson]]) {
+              const putRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}/secrets`, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify({ name, text, type: 'secret_text' })
+              });
+              const putData = await putRes.json().catch(() => ({}));
+              if (!putRes.ok || !putData.success) {
+                throw new Error('Failed to set ' + name + ': ' + putRes.status);
+              }
+            }
+            console.log('Provisioned VAPID_PUBLIC_KEY and VAPID_PRIVATE_JWK on Cloudflare Worker.');
+          })();
+          EOF
+

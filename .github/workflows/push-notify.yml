@@ -1,0 +1,136 @@
+name: Send Push Notification
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'version.json'
+  workflow_dispatch:
+    inputs:
+      title:
+        description: '通知タイトル（例: 🎉 新ステージ追加！）'
+        required: true
+        type: string
+      body:
+        description: '通知本文（例: 新しいステージが登場したよ！さっそくあそぼう♪）'
+        required: true
+        type: string
+      url:
+        description: 'タップ時に開くパス（デフォルト: ./）'
+        required: false
+        default: './'
+        type: string
+      tag:
+        description: '通知グループタグ（同じタグは上書き表示）'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Prepare & Broadcast Web Push
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TITLE: ${{ github.event.inputs.title }}
+          INPUT_BODY: ${{ github.event.inputs.body }}
+          INPUT_URL: ${{ github.event.inputs.url }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          OIDC_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          OIDC_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+
+          const WORKER_URL = 'https://antflow.hiroshi-artcast.workers.dev';
+          const AUDIENCE = WORKER_URL;
+
+          (async () => {
+            let payload = null;
+            if (process.env.EVENT_NAME === 'workflow_dispatch') {
+              const title = String(process.env.INPUT_TITLE || '').trim();
+              const body = String(process.env.INPUT_BODY || '').trim();
+              if (!title || !body) {
+                throw new Error('title and body are required for manual push.');
+              }
+              payload = {
+                mode: 'manual',
+                title,
+                body,
+                url: String(process.env.INPUT_URL || './').trim() || './',
+                tag: String(process.env.INPUT_TAG || '').trim() || ('manual-' + Date.now())
+              };
+            } else {
+              const ver = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+              if (!ver || !ver.push || !ver.push.title || !ver.push.body) {
+                console.log('No push object in version.json; skipping broadcast.');
+                return;
+              }
+              payload = {
+                mode: 'version',
+                version: String(ver.version || '').trim(),
+                title: String(ver.push.title).trim(),
+                body: String(ver.push.body).trim(),
+                url: String(ver.push.url || './').trim() || './',
+                tag: String(ver.push.tag || ('ver-' + (ver.version || ''))).trim(),
+                force: !!ver.push.force
+              };
+            }
+
+            if (!process.env.OIDC_URL || !process.env.OIDC_TOKEN) {
+              throw new Error('GitHub OIDC environment variables missing.');
+            }
+            const oidcRes = await fetch(`${process.env.OIDC_URL}&audience=${encodeURIComponent(AUDIENCE)}`, {
+              headers: { 'Authorization': `Bearer ${process.env.OIDC_TOKEN}` }
+            });
+            if (!oidcRes.ok) {
+              throw new Error('Failed to acquire GitHub OIDC token: ' + oidcRes.status);
+            }
+            const oidcData = await oidcRes.json();
+            const jwt = oidcData && oidcData.value;
+            if (!jwt) throw new Error('Empty OIDC token.');
+
+            let cursor = '';
+            let totalSent = 0;
+            let totalFailed = 0;
+            let totalRemoved = 0;
+            let batches = 0;
+
+            while (true) {
+              batches++;
+              const res = await fetch(`${WORKER_URL}/push/broadcast`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${jwt}`
+                },
+                body: JSON.stringify({ ...payload, cursor })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.ok) {
+                throw new Error('Broadcast failed (' + res.status + '): ' + (data.error || JSON.stringify(data)));
+              }
+              if (data.skipped) {
+                console.log('Broadcast skipped:', data.reason);
+                return;
+              }
+              totalSent += Number(data.sent) || 0;
+              totalFailed += Number(data.failed) || 0;
+              totalRemoved += Number(data.removed) || 0;
+              console.log(`Batch ${batches}: sent=${data.sent}, failed=${data.failed}, removed=${data.removed}, done=${data.done}`);
+              if (data.done || !data.nextCursor || batches >= 500) break;
+              cursor = data.nextCursor;
+            }
+
+            console.log(`Push broadcast complete: sent=${totalSent}, failed=${totalFailed}, removed=${totalRemoved}`);
+          })();
+          EOF
