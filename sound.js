@@ -1360,7 +1360,7 @@ const Sound = {
     const defTxt = isCustom
       ? ((cb.bars[0] && cb.bars[0].lyric) ? '♪ ' + cb.bars[0].lyric.replace(/^♪\s*/, '') : '♪ ' + (cb.name || 'オリジナルBGM'))
       : lyr[0];
-    return { key: sKey, text: cur ? cur.text : defTxt, singing: true, pulse };
+    return { key: sKey, text: cur ? cur.text : defTxt, idx: cur && cur.idx != null ? cur.idx : 0, singing: true, pulse };
   },
   EXTRA_SONGS: {
     home: {
@@ -2285,18 +2285,18 @@ const Sound = {
           else if (Array.isArray(entry)) {
             for (const [ls, lt] of entry) if (st >= ls) lyrTxt = lt;
             if (entry.some(([ls]) => ls === st) && st !== 0) {
-              this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: false });
+              this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: false, idx: inIntro ? -1 : lyrIdx });
             }
           }
         }
       }
-      if (lyr && st === 0) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: false });
+      if (lyr && st === 0) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: false, idx: inIntro ? -1 : lyrIdx });
       for (const m of B.m) {
         if (m[0] !== st) continue;
         const f = this.hz(m[1]), dur = m[2] * s16 * 0.92;
         if (!ex) {
           this.lead(f, w, dur, 0.07);
-          if (lyr) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: true });
+          if (lyr) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: true, idx: inIntro ? -1 : lyrIdx });
           if (sec === 1 || sec === 3) this.mallet(f, w, 0.025, this.mus);
         } else {
           this.lead(f, w, dur, 0.072, style);
@@ -2307,7 +2307,7 @@ const Sound = {
           if (style === 'result' || style === 'home' || style === 'fever' || sec === 3) {
             this.celesta(f * (m[1] < 24 ? 2 : 1), w, Math.min(0.32, dur), 0.018, this.musR);
           }
-          if (lyr) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: true });
+          if (lyr) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: true, idx: inIntro ? -1 : lyrIdx });
         }
       }
       this.nextT += s16; this.step++;

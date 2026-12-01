@@ -14,7 +14,7 @@
     '.jb-meta{font:800 12px/1.3 inherit;color:#8e6b7e;margin-bottom:8px}' +
     '.jb-eq{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:26px;margin:4px auto 8px}' +
     '.jb-eq i{display:block;width:6px;height:6px;border-radius:3px;background:linear-gradient(180deg,#ff6f9f,#ffb347);transition:height .12s ease}' +
-    '.jb-lyric{min-height:22px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.78);color:#5c3d52;font:800 12.5px/1.4 inherit;margin-bottom:10px}' +
+    '.jb-lyric{min-height:24px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.86);color:#b03060;font:900 13.5px/1.4 inherit;margin-bottom:10px;box-shadow:inset 0 0 0 1px rgba(243,181,203,.5)}' +
     '.jb-ctrl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}' +
     '.jb-btn{border:none;border-radius:14px;padding:9px 14px;font:900 13.5px/1 inherit;cursor:pointer;background:#fff;color:#5b3d52;box-shadow:0 3px 0 #dec3cf;transition:transform .1s ease}' +
     '.jb-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #dec3cf}' +
@@ -23,9 +23,12 @@
     '.jb-mode{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}' +
     '.jb-chip{border:1.5px solid #e6c8d5;border-radius:999px;padding:5px 11px;background:#fff;color:#7a586d;font:800 11.5px/1.2 inherit;cursor:pointer}' +
     '.jb-chip.on{background:#ffebf2;border-color:#ff7aa6;color:#c9396d}' +
-    '.jb-vol{display:flex;align-items:center;gap:8px;margin:8px 0 10px;padding:7px 12px;border-radius:12px;background:#fff9f0;border:1.5px solid #eedbc0;font:800 12px/1 inherit;color:#6c4b2f}' +
+    '.jb-vol{display:flex;align-items:center;gap:8px;margin:8px 0 8px;padding:7px 12px;border-radius:12px;background:#fff9f0;border:1.5px solid #eedbc0;font:800 12px/1 inherit;color:#6c4b2f}' +
     '.jb-vol input{flex:1;accent-color:#ff6f9f}' +
-    '.jb-list{display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}' +
+    '.jb-tabs{display:flex;gap:6px;margin:0 0 8px}' +
+    '.jb-tab{flex:1;border:1.5px solid #e8d5bb;border-radius:12px;padding:7px 8px;background:#fff9ef;color:#7b5b3c;font:900 12.5px/1.2 inherit;cursor:pointer}' +
+    '.jb-tab.on{background:linear-gradient(180deg,#fff0f6,#ffe3ee);border-color:#ff7aa6;color:#c9396d}' +
+    '.jb-list{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}' +
     '.jb-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 11px;border-radius:14px;border:1.5px solid #eddcc4;background:#fffdf9;color:#4f3828;cursor:pointer;font-family:inherit;transition:background .12s ease,border-color .12s ease}' +
     '.jb-item.on{background:linear-gradient(135deg,#fff0f6,#fff8ea);border-color:#ff7aa6;box-shadow:0 2px 8px rgba(255,111,159,.16)}' +
     '.jb-num{width:24px;height:24px;border-radius:8px;background:#f4e6d2;color:#7b5b3c;display:flex;align-items:center;justify-content:center;font:900 11px/1 inherit;flex-shrink:0}' +
@@ -33,7 +36,11 @@
     '.jb-info{flex:1;min-width:0}' +
     '.jb-info b{display:block;font:900 13.5px/1.25 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.jb-info small{display:block;font:700 11px/1.2 inherit;color:#937760;margin-top:2px}' +
-    '.jb-play-ic{font:900 13px/1 inherit;color:#c9396d;flex-shrink:0}';
+    '.jb-play-ic{font:900 13px/1 inherit;color:#c9396d;flex-shrink:0}' +
+    '.jb-lyrcard{display:none;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto;padding:8px 10px;border-radius:14px;background:#fffaf3;border:1.5px solid #eddcc4;-webkit-overflow-scrolling:touch;text-align:center}' +
+    '.jb-lyrcard.on{display:flex}' +
+    '.jb-lyrline{padding:5px 8px;border-radius:10px;font:800 13px/1.45 inherit;color:#7c6352;transition:background .15s ease,color .15s ease}' +
+    '.jb-lyrline.on{background:#ffe5ef;color:#c72b66;font-weight:900}';
   document.head.appendChild(st);
 
   const ov = document.createElement('div');
@@ -60,7 +67,12 @@
     '</div>' +
     '</div>' +
     '<div class="jb-vol"><span>🔊 BGMおんりょう</span><input type="range" id="jbVol" min="0" max="100" step="5"><b id="jbVolVal">70</b></div>' +
+    '<div class="jb-tabs">' +
+    '<button type="button" class="jb-tab on" data-jbtab="list">🎼 きょくリスト</button>' +
+    '<button type="button" class="jb-tab" data-jbtab="lyrics">🎤 かしカード</button>' +
+    '</div>' +
     '<div class="jb-list" id="jbList"></div>' +
+    '<div class="jb-lyrcard" id="jbLyricsCard"></div>' +
     '<button type="button" class="big" id="bJukeboxClose">とじる</button>' +
     '</div>';
   document.body.appendChild(ov);
@@ -70,8 +82,44 @@
   let curKey = 'samba';
   let playing = false;
   let loopMode = 'all'; // 'all' | 'one' | 'shuffle'
+  let activeTab = 'list'; // 'list' | 'lyrics'
   let returnTo = 'title';
   let uiTimer = null;
+  let lastLyrIdx = -99;
+
+  function formatLyricLine(entry) {
+    if (typeof entry === 'string') return entry;
+    if (Array.isArray(entry)) return entry.map(x => x[1]).join(' ');
+    return '';
+  }
+
+  function renderLyricsCard() {
+    const box = $('#jbLyricsCard');
+    const lyr = Sound.LYRICS && Sound.LYRICS[curKey];
+    box.innerHTML = '';
+    lastLyrIdx = -99;
+    if (!lyr || !lyr.length) {
+      const p = document.createElement('div');
+      p.className = 'jb-lyrline';
+      p.textContent = '♪ この曲はインストゥルメンタル（歌詞なし）です ♪';
+      box.appendChild(p);
+      return;
+    }
+    lyr.forEach((entry, idx) => {
+      const div = document.createElement('div');
+      div.className = 'jb-lyrline';
+      div.dataset.lidx = String(idx);
+      div.textContent = formatLyricLine(entry);
+      box.appendChild(div);
+    });
+  }
+
+  function switchTab(tab) {
+    activeTab = tab === 'lyrics' ? 'lyrics' : 'list';
+    ov.querySelectorAll('.jb-tab').forEach(b => b.classList.toggle('on', b.dataset.jbtab === activeTab));
+    $('#jbList').style.display = activeTab === 'list' ? 'flex' : 'none';
+    $('#jbLyricsCard').classList.toggle('on', activeTab === 'lyrics');
+  }
 
   function updateControls() {
     const keys = getTrackKeys();
@@ -82,7 +130,7 @@
     $('#jbNowMeta').textContent = 'BPM ' + info.bpm + ' · ' + (idx + 1) + ' / ' + keys.length + '曲目';
     $('#jbStateBadge').textContent = playing ? '🎵 さいせいちゅう' : '⏸ ていしちゅう';
     $('#jbToggle').textContent = playing ? '⏸ ていし' : '▶ さいせい';
-    document.querySelectorAll('#ov-jukebox .jb-chip').forEach(ch => {
+    ov.querySelectorAll('.jb-chip').forEach(ch => {
       ch.classList.toggle('on', ch.dataset.jbmode === loopMode);
     });
     const vol = Number.isFinite(Number(save.settings.bgmVol)) ? Number(save.settings.bgmVol) : 70;
@@ -94,6 +142,7 @@
       const ic = el.querySelector('.jb-play-ic');
       if (ic) ic.textContent = on ? (playing ? '🔊' : '⏸') : '▶';
     });
+    renderLyricsCard();
   }
 
   function renderList() {
@@ -166,11 +215,22 @@
       return;
     }
     const now = Sound.ctx ? Sound.ctx.currentTime : performance.now() / 1000;
-    const lyr = typeof Sound.nowLyric === 'function' ? Sound.nowLyric() : null;
+    const stState = typeof Sound.singerState === 'function' ? Sound.singerState() : null;
     if (lyrEl) {
-      lyrEl.textContent = lyr ? lyr.text : '♪ ' + ((Sound.BGM_TITLES && Sound.BGM_TITLES[curKey]) || curKey) + ' ♪';
+      lyrEl.textContent = stState ? stState.text : '♪ ' + ((Sound.BGM_TITLES && Sound.BGM_TITLES[curKey]) || curKey) + ' ♪';
     }
-    const pulse = lyr ? lyr.pulse : 0.35;
+    if (stState && stState.idx !== lastLyrIdx) {
+      lastLyrIdx = stState.idx;
+      const lines = document.querySelectorAll('#jbLyricsCard .jb-lyrline');
+      lines.forEach(el => {
+        const on = Number(el.dataset.lidx) === lastLyrIdx;
+        el.classList.toggle('on', on);
+        if (on && activeTab === 'lyrics' && el.scrollIntoView) {
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    }
+    const pulse = stState ? stState.pulse : 0.35;
     bars.forEach((b, i) => {
       const h = 6 + Math.round((0.45 + 0.55 * Math.abs(Math.sin(now * (5.5 + i * 0.7) + i))) * (12 + pulse * 8));
       b.style.height = h + 'px';
@@ -197,6 +257,7 @@
     const active = Sound.activeKey ? Sound.activeKey() : 'samba';
     if (!keys.includes(curKey)) curKey = keys.includes(active) ? active : 'samba';
     renderList();
+    switchTab(activeTab);
     showOv('jukebox');
     playTrack(curKey);
     startTicker();
@@ -227,6 +288,12 @@
       Sound.tap();
       loopMode = ch.dataset.jbmode || 'all';
       updateControls();
+    });
+  });
+  ov.querySelectorAll('.jb-tab').forEach(tb => {
+    tb.addEventListener('click', () => {
+      Sound.tap();
+      switchTab(tb.dataset.jbtab);
     });
   });
   $('#jbVol').addEventListener('input', e => {
