@@ -28,7 +28,7 @@
     '.jb-tabs{display:flex;gap:6px;margin:0 0 8px}' +
     '.jb-tab{flex:1;border:1.5px solid #e8d5bb;border-radius:12px;padding:7px 8px;background:#fff9ef;color:#7b5b3c;font:900 12.5px/1.2 inherit;cursor:pointer}' +
     '.jb-tab.on{background:linear-gradient(180deg,#fff0f6,#ffe3ee);border-color:#ff7aa6;color:#c9396d}' +
-    '.jb-list{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}' +
+    '.jb-list{position:relative;display:flex;flex-direction:column;gap:6px;max-height:27vh;overflow-y:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}' +
     '.jb-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 11px;border-radius:14px;border:1.5px solid #eddcc4;background:#fffdf9;color:#4f3828;cursor:pointer;font-family:inherit;transition:background .12s ease,border-color .12s ease}' +
     '.jb-item.on{background:linear-gradient(135deg,#fff0f6,#fff8ea);border-color:#ff7aa6;box-shadow:0 2px 8px rgba(255,111,159,.16)}' +
     '.jb-num{width:24px;height:24px;border-radius:8px;background:#f4e6d2;color:#7b5b3c;display:flex;align-items:center;justify-content:center;font:900 11px/1 inherit;flex-shrink:0}' +
@@ -37,7 +37,7 @@
     '.jb-info b{display:block;font:900 13.5px/1.25 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.jb-info small{display:block;font:700 11px/1.2 inherit;color:#937760;margin-top:2px}' +
     '.jb-play-ic{font:900 13px/1 inherit;color:#c9396d;flex-shrink:0}' +
-    '.jb-lyrcard{display:none;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto;padding:8px 10px;border-radius:14px;background:#fffaf3;border:1.5px solid #eddcc4;-webkit-overflow-scrolling:touch;text-align:center}' +
+    '.jb-lyrcard{position:relative;display:none;flex-direction:column;gap:5px;max-height:27vh;overflow-y:auto;padding:10px 10px 16px;border-radius:14px;background:#fffaf3;border:1.5px solid #eddcc4;-webkit-overflow-scrolling:touch;text-align:center}' +
     '.jb-lyrcard.on{display:flex}' +
     '.jb-lyrline{padding:5px 8px;border-radius:10px;font:800 13px/1.45 inherit;color:#7c6352;transition:background .15s ease,color .15s ease}' +
     '.jb-lyrline.on{background:#ffe5ef;color:#c72b66;font-weight:900}';
@@ -114,11 +114,22 @@
     });
   }
 
+  function scrollToCenter(box, el) {
+    if (!box || !el) return;
+    const target = Math.max(0, el.offsetTop - (box.clientHeight - el.clientHeight) / 2);
+    if (typeof box.scrollTo === 'function') box.scrollTo({ top: target, behavior: 'smooth' });
+    else box.scrollTop = target;
+  }
+
   function switchTab(tab) {
     activeTab = tab === 'lyrics' ? 'lyrics' : 'list';
     ov.querySelectorAll('.jb-tab').forEach(b => b.classList.toggle('on', b.dataset.jbtab === activeTab));
     $('#jbList').style.display = activeTab === 'list' ? 'flex' : 'none';
     $('#jbLyricsCard').classList.toggle('on', activeTab === 'lyrics');
+    if (activeTab === 'lyrics') {
+      const box = $('#jbLyricsCard'), activeLine = box && box.querySelector('.jb-lyrline.on');
+      if (activeLine) requestAnimationFrame(() => scrollToCenter(box, activeLine));
+    }
   }
 
   function updateControls() {
@@ -177,9 +188,7 @@
     if (typeof Sound.playJukebox === 'function') Sound.playJukebox(curKey);
     updateControls();
     const activeEl = $('#jbList .jb-item.on');
-    if (activeEl && activeEl.scrollIntoView) {
-      activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
+    if (activeEl) scrollToCenter($('#jbList'), activeEl);
   }
 
   function stopTrack() {
@@ -221,13 +230,11 @@
     }
     if (stState && stState.idx !== lastLyrIdx) {
       lastLyrIdx = stState.idx;
-      const lines = document.querySelectorAll('#jbLyricsCard .jb-lyrline');
+      const box = $('#jbLyricsCard'), lines = box ? box.querySelectorAll('.jb-lyrline') : [];
       lines.forEach(el => {
         const on = Number(el.dataset.lidx) === lastLyrIdx;
         el.classList.toggle('on', on);
-        if (on && activeTab === 'lyrics' && el.scrollIntoView) {
-          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
+        if (on && activeTab === 'lyrics') scrollToCenter(box, el);
       });
     }
     const pulse = stState ? stState.pulse : 0.35;
