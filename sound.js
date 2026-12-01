@@ -749,25 +749,30 @@ const Sound = {
   // 小節の後半にコードの指定（r2/ch2）があれば、後半はそのコードを使う
   half(B, st, bSteps) { return st >= ((bSteps || 16) >> 1) && B.r2 != null ? { r: B.r2, ch: B.ch2 } : B; },
   // BGM用のノイズ（打楽器の皮の音・シェイカー・ブレス音）
-  mnoise(w, dur, vol, freq, type, q, dest) {
+  mnoise(w, dur, vol, freq, type, q, dest, atk) {
     const c = this.ctx;
     if (!c) return;
-    const t = c.currentTime + w, s = c.createBufferSource(), g = c.createGain();
+    const t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+    const s = c.createBufferSource(), g = c.createGain();
     const fb = this.filteredNoiseBuf(freq, type, q);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.003);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const a = Math.min(atk || 0.004, dur * 0.35);
+    const v = Math.max(0.0002, vol);
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v * 0.04), t + dur);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.012);
     const out = dest || this.mus;
     if (fb) {
       s.buffer = fb; s.loop = true;
       s.connect(g); g.connect(out);
-      s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.05);
+      s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.03);
     } else {
       const f = c.createBiquadFilter();
       s.buffer = this.noiseBuf(); s.loop = true;
       f.type = type; f.frequency.value = freq; f.Q.value = q;
       s.connect(f); f.connect(g); g.connect(out);
-      s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
+      s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.03);
     }
   },
   // スルド：hi=false は2・4拍目の低い太鼓（主役）、hi=true は1・3拍目に応える高めの太鼓
@@ -791,7 +796,13 @@ const Sound = {
     this.tone(f * 2.76, 0.065, { vol: 0.007, when: w, attack: 0.002, dest: this.musR || this.mus });
   },
   // 手拍子（3つのノイズを少しずらして、何人かで叩いているように聞かせる）
-  clap(w) { for (let i = 0; i < 3; i++) this.mnoise(w + i * 0.009, 0.05, 0.034, 1450, 'bandpass', 0.9, i === 1 ? this.musL : this.musR); },
+  clap(w) {
+    const freqs = [1950, 2350, 2100];
+    const dests = [this.musL, this.mus, this.musR];
+    for (let i = 0; i < 3; i++) {
+      this.mnoise(w + i * 0.011, i === 2 ? 0.08 : 0.055, i === 1 ? 0.028 : 0.022, freqs[i], 'bandpass', 1.15, dests[i], 0.006);
+    }
+  },
   // ブラシ・スネア（軽快なマーチ・ポップス用）
   brushSnare(w, v) {
     this.tone(185, 0.055, { type: 'triangle', vol: 0.075 * v, when: w, glide: 0.55, attack: 0.002, dest: this.mus });
