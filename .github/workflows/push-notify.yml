@@ -45,8 +45,6 @@ jobs:
           INPUT_BODY: ${{ github.event.inputs.body }}
           INPUT_URL: ${{ github.event.inputs.url }}
           INPUT_TAG: ${{ github.event.inputs.tag }}
-          OIDC_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
-          OIDC_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
         run: |
           node - <<'EOF'
           const fs = require('fs');
@@ -86,11 +84,13 @@ jobs:
               };
             }
 
-            if (!process.env.OIDC_URL || !process.env.OIDC_TOKEN) {
+            const oidcUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+            const oidcToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+            if (!oidcUrl || !oidcToken) {
               throw new Error('GitHub OIDC environment variables missing.');
             }
-            const oidcRes = await fetch(`${process.env.OIDC_URL}&audience=${encodeURIComponent(AUDIENCE)}`, {
-              headers: { 'Authorization': `Bearer ${process.env.OIDC_TOKEN}` }
+            const oidcRes = await fetch(`${oidcUrl}&audience=${encodeURIComponent(AUDIENCE)}`, {
+              headers: { 'Authorization': `Bearer ${oidcToken}` }
             });
             if (!oidcRes.ok) {
               throw new Error('Failed to acquire GitHub OIDC token: ' + oidcRes.status);
