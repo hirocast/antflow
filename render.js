@@ -1521,7 +1521,6 @@ function renderTrayTo(g, needHc) {
   ell(g, L + TW - 12, trayTop + 3, 7.5, 3.8, 0.45); g.fill();
   let maxShow = 1;
   while (maxShow < TRAY_MAX && trayHeadY + (TY[maxShow] + 0.41 * TSC[maxShow]) * headSize <= CH - 12) maxShow++;
-  const isDanger = G.s.boxes.length >= SLOT_COUNT - 1 && G.fever.t <= 0;
   for (let j = 0; j < G.s.cols.length; j++) {
     const col = G.s.cols[j], h = G.s.heads[j], rest = col.length - h;
     let x = trayX(j);
@@ -1539,17 +1538,9 @@ function renderTrayTo(g, needHc) {
       if (k === 0 && G.queued && G.queued.j === j) s *= 1 + 0.05 * Math.sin(G.rt * 20);
       if (k === 0 && needHc && !G.hc) G.hc = headCounts(G.s);
       const rr = (k === 0 && G.hc) ? (G.hc[j] || 0) : 0;
-      const y = trayHeadY + lerp(TY[k], TY[k + 1], fr) * headSize, dim = k === 0 && (save.settings.dim || isDanger) && rr === 0;
+      const y = trayHeadY + lerp(TY[k], TY[k + 1], fr) * headSize;
       const al = k === maxShow - 1 ? 1 - fr : 1;
       drawBox(x, y, s, b.c, b.n, { alpha: al, numY: k > 0 ? 0.22 : 0.1, sx, sy }, g);
-      if (dim && g === ctx) drawZz(x + s * 0.42, y - s * 0.4, s, g);
-      if (k === 0 && isDanger && rr === 0) {
-        const wr = Math.max(8, s * 0.18), wx = x - s * 0.38, wy = y - s * 0.36;
-        g.fillStyle = '#ff4d6d'; ell(g, wx, wy, wr, wr); g.fill();
-        g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
-        g.fillStyle = '#fff'; g.font = fnt(900, wr * 1.25); g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('!', wx, wy + 0.5);
-      }
       if (k === 0 && G.scanId === G.levelId && rr >= b.n) {
         const p = 0.5 + 0.5 * Math.sin(G.rt * 6);
         g.strokeStyle = 'rgba(63,174,127,' + (0.75 + 0.25 * p) + ')'; g.lineWidth = 3.5;
@@ -1583,14 +1574,13 @@ function renderTrayTo(g, needHc) {
   }
 }
 function drawTray() {
-  const cols = G.s.cols, isDanger = G.s.boxes.length >= SLOT_COUNT - 1 && G.fever.t <= 0;
-  const needHc = !!(save.settings.dim || save.settings.info || G.scanId === G.levelId || isDanger);
+  const cols = G.s.cols;
+  const needHc = !!(save.settings.info || G.scanId === G.levelId);
   if (needHc && !G.hc) G.hc = headCounts(G.s);
-  let animated = !!(G.shake || G.queued || G.scanId === G.levelId || isDanger);
+  let animated = !!(G.shake || G.queued || G.scanId === G.levelId);
   if (!animated) {
     for (let j = 0; j < cols.length; j++) {
       if (G.trayOff[j] > 0) { animated = true; break; }
-      if (save.settings.dim && G.s.heads[j] < cols[j].length && !G.hc[j]) { animated = true; break; }
     }
   }
   if (animated) {
@@ -1598,7 +1588,7 @@ function drawTray() {
     return;
   }
   const pressJ = G.press && !G.press.previewed ? G.press.j : -1;
-  let key = G.levelId + '|' + panelL + '|' + panelR + '|' + trayTop + '|' + CH + '|' + dpr + '|' + (save.settings.cb ? 1 : 0) + '|' + (save.settings.dim ? 1 : 0) + '|' + (save.settings.info ? 1 : 0) + '|' + pressJ + '|sb' + G.s.boxes.length;
+  let key = G.levelId + '|' + panelL + '|' + panelR + '|' + trayTop + '|' + CH + '|' + dpr + '|' + (save.settings.cb ? 1 : 0) + '|' + (save.settings.info ? 1 : 0) + '|' + pressJ;
   for (let j = 0; j < cols.length; j++) {
     const col = cols[j], h = G.s.heads[j], b0 = col[h];
     key += '|' + h + '/' + col.length + (b0 ? ':' + b0.c + ',' + b0.n : '');

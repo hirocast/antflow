@@ -1030,7 +1030,6 @@ function metaInit(force) {
   if (!save.flags || typeof save.flags !== 'object') save.flags = { help: 0, lp: 0 };
   if (!save.flags.uxV2) {
     save.settings.wash = true;
-    save.settings.dim = true;
     save.flags.uxV2 = 1;
   }
   if (save.skins.indexOf('none') < 0) save.skins.unshift('none');
