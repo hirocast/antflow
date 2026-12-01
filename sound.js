@@ -833,14 +833,17 @@ const Sound = {
   },
   // ホイッスル（アピート）：小刻みに震える笛の音
   whistle(w, dur) {
-    const c = this.ctx, t = c.currentTime + w, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
+    const c = this.ctx, t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+    const o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
     o.type = 'sine'; o.frequency.value = 2100;
     lfo.frequency.value = 28; lg.gain.value = 90;
     lfo.connect(lg); lg.connect(o.frequency);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.022, t + 0.01);
-    g.gain.setValueAtTime(0.022, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.022, t + 0.01);
+    g.gain.setValueAtTime(0.022, t + dur * 0.72); g.gain.exponentialRampToValueAtTime(0.0002, t + dur);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.012);
     o.connect(g); g.connect(this.mus);
-    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.04); lfo.stop(t + dur + 0.04);
   },
   // 金管のアクセント：今のコードを1オクターブ上で「パッ」と短く鳴らす
   stab(ch, w) {
@@ -2239,8 +2242,11 @@ const Sound = {
         this.compStep(C, st, w, s16);
         // 金管のアクセント：サビでは食い気味の位置で、A'の最後ではサビへの合図として鳴らす
         if ((sec === 2 && (st === 11 || (st === 3 && (bar & 3) === 0))) || (sec === 1 && bar === 7 && (st === 12 || st === 14))) this.stab(C.ch, w);
-        // ホイッスル：サビに入る直前と、曲の最初に戻る直前
-        if (bar === 7 && (sec === 1 || sec === 3) && (st === 4 || st === 8)) this.whistle(w, st === 4 ? 0.28 : 0.1);
+        // ホイッスル：サビに入る直前と、曲の最初に戻る直前に5音（プー、プー、プップップー）
+        if (bar === 7 && (sec === 1 || sec === 3)) {
+          const whDur = (st === 0 || st === 4) ? s16 * 2.3 : (st === 8 || st === 10) ? s16 * 0.8 : st === 12 ? s16 * 3.0 : 0;
+          if (whDur > 0) this.whistle(w, whDur);
+        }
       }
       const lyr = this.LYRICS[curKey];
       const lyrIdx = ex ? bar : (FORM[sec] * 8 + bar);
