@@ -2490,6 +2490,40 @@ function drawSingerCostume(g, u, key, t, singing) {
     starPath(g, -0.18 * u, 0.28 * u, 0.18 * u, 0.08 * u, 5); g.fill();
     g.fillStyle = '#fde047'; g.strokeStyle = '#b45309'; g.lineWidth = lw * 0.85;
     starPath(g, 0.46 * u, -0.84 * u, 0.22 * u, 0.1 * u, 5); g.fill(); g.stroke();
+  } else if (key === 'samba_orch') {
+    // ありんこサンバ（荘厳オーケストラ）：燕尾服×深紅の裏マント×白蝶ネクタイ×黄金の指揮棒マエストロ衣装
+    // 深紅のロイヤル裏マント
+    g.fillStyle = '#9f1239'; g.strokeStyle = '#4c0519'; g.lineWidth = lw;
+    g.beginPath();
+    g.moveTo(-0.22 * u, -0.02 * u); g.lineTo(-1.12 * u, 0.52 * u); g.lineTo(-0.78 * u, 0.72 * u); g.lineTo(0.08 * u, 0.3 * u);
+    g.closePath(); g.fill(); g.stroke();
+    // 漆黒の燕尾服＋金縁
+    g.fillStyle = '#1e1b4b'; g.strokeStyle = '#0f172a'; g.lineWidth = lw;
+    g.beginPath();
+    g.moveTo(-0.9 * u, 0.04 * u); g.quadraticCurveTo(-0.22 * u, -0.14 * u, 0.28 * u, 0.02 * u);
+    g.lineTo(0.3 * u, 0.62 * u); g.lineTo(-0.96 * u, 0.56 * u); g.closePath();
+    g.fill(); g.stroke();
+    // 白シャツ＆金の飾りライン
+    g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(0.06 * u, -0.04 * u); g.lineTo(0.28 * u, -0.02 * u); g.lineTo(0.2 * u, 0.24 * u); g.closePath(); g.fill();
+    g.fillStyle = '#facc15';
+    roundRect(g, -0.84 * u, 0.24 * u, 1.06 * u, 0.1 * u, 0.04 * u); g.fill();
+    // 白い蝶ネクタイ
+    g.fillStyle = '#f8fafc'; g.strokeStyle = '#475569'; g.lineWidth = lw * 0.65;
+    g.beginPath();
+    g.moveTo(0.16 * u, 0.02 * u); g.lineTo(0.06 * u, -0.05 * u); g.lineTo(0.06 * u, 0.09 * u); g.closePath();
+    g.moveTo(0.16 * u, 0.02 * u); g.lineTo(0.26 * u, -0.05 * u); g.lineTo(0.26 * u, 0.09 * u); g.closePath();
+    g.fill(); g.stroke();
+    // 黄金の指揮棒（タクト）
+    g.strokeStyle = '#fde047'; g.lineWidth = lw * 0.85;
+    g.beginPath(); g.moveTo(-0.55 * u, 0.14 * u); g.lineTo(-1.08 * u, -0.58 * u); g.stroke();
+    g.fillStyle = '#fffbeb'; ell(g, -1.1 * u, -0.61 * u, 0.08 * u, 0.08 * u); g.fill();
+    // 荘厳なシルクハット（金リボン付き）
+    g.fillStyle = '#1e1b4b'; g.strokeStyle = '#0f172a'; g.lineWidth = lw * 0.85;
+    roundRect(g, 0.14 * u, -0.7 * u, 0.66 * u, 0.1 * u, 0.04 * u); g.fill(); g.stroke();
+    roundRect(g, 0.24 * u, -1.06 * u, 0.46 * u, 0.38 * u, 0.06 * u); g.fill(); g.stroke();
+    g.fillStyle = '#facc15';
+    g.fillRect(0.25 * u, -0.78 * u, 0.44 * u, 0.09 * u);
   } else if (key === 'humoresque') {
     // アリのす（ユーモレスク）：女王さま風のロイヤルパープルマント＋金の王冠
     g.fillStyle = '#9333ea'; g.strokeStyle = '#581c87'; g.lineWidth = lw;
@@ -2534,7 +2568,7 @@ function drawSingerCostume(g, u, key, t, singing) {
   }
 }
 const SINGER_MIC_COLS = {
-  home: '#38bdf8', result: '#facc15', queen: '#fb7185',
+  home: '#38bdf8', result: '#facc15', queen: '#fb7185', samba_orch: '#facc15',
   sakura: '#ffd23f', katatsumuri: '#e2e8f0', kirakiraboshi: '#ffd23f', alps: '#4ecdc4', usagi: '#ffb3d1', kumasan: '#ff9f43', birthday: '#ff4f6e',
   fujinoyama: '#60a5fa', kamome: '#38bdf8', nekofunjatta: '#c084fc', minuet: '#93c5fd', konpeitou: '#f472b6', muramatsuri: '#fb7185', harugakita: '#facc15', toysoldiers: '#ef4444', jupiter: '#38bdf8',
   kaeru: '#4ade80', kisha: '#facc15', yama: '#94a3b8', kuri: '#f97316', shabondama: '#7dd3fc', gavotte: '#f9a8d4', skaters: '#bae6fd',

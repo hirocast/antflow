@@ -578,7 +578,8 @@ const Sound = {
     if (ex) {
       const bSteps = ex.barSteps || 16;
       const introSteps = (ex.intro ? ex.intro.length : 0) * bSteps;
-      const loopSteps = ex.bars.length * 4 * bSteps;
+      const loops = ex.loops || 4;
+      const loopSteps = ex.bars.length * loops * bSteps;
       return { bpm: ex.bpm, style: ex.style, bars: ex.bars.length, barSteps: bSteps, loopSteps: introSteps + loopSteps, hasLyrics: !!(this.LYRICS && this.LYRICS[key]) };
     }
     return { bpm: this.BPM, style: 'samba', bars: 8, barSteps: 16, loopSteps: 32 * 16, hasLyrics: !!(this.LYRICS && this.LYRICS[key]) };
@@ -651,6 +652,7 @@ const Sound = {
     queen: '女王さまのロイヤルワルツ',
     fever: 'フィーバー・カーニバル',
     samba: 'ありんこサンバ',
+    samba_orch: 'ありんこサンバ（荘厳オーケストラ）',
     tulip: 'チューリップ',
     katatsumuri: 'かたつむり',
     sakura: 'さくらさくら',
@@ -977,6 +979,148 @@ const Sound = {
       o.connect(fl); o.start(t); o.stop(end);
     }
   },
+  // 荘厳オーケストラ用：重厚な弦楽合奏（ヴァイオリン・ヴィオラ・チェロの広がりある弓弾き）
+  orchStrings(ch, w, dur, vol, swell) {
+    const c = this.ctx;
+    if (!c || !ch || !ch.length) return;
+    const t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+    const fl = c.createBiquadFilter(), g = c.createGain();
+    fl.type = 'lowpass'; fl.Q.value = 0.65;
+    const fPeak = swell ? 2150 : 1520;
+    fl.frequency.setValueAtTime(480, t);
+    fl.frequency.linearRampToValueAtTime(fPeak, t + Math.min(0.32, dur * 0.45));
+    fl.frequency.exponentialRampToValueAtTime(880, t + dur + 0.16);
+    const atk = Math.min(0.22, dur * 0.34);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.setValueAtTime(vol * 0.88, t + Math.max(atk, dur * 0.84));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.28);
+    fl.connect(g); g.connect(this.musW || this.mus);
+    const end = t + dur + 0.34;
+    for (let i = 0; i < ch.length; i++) {
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = this.hz(ch[i]);
+      o.detune.value = (i - (ch.length - 1) * 0.5) * 6.5;
+      o.connect(fl); o.start(t); o.stop(end);
+    }
+    if (swell) {
+      const hi = c.createOscillator();
+      hi.type = 'sawtooth';
+      hi.frequency.value = this.hz(ch[ch.length - 1] + 12);
+      hi.detune.value = -5;
+      hi.connect(fl); hi.start(t); hi.stop(end);
+    }
+  },
+  // 荘厳オーケストラ用：コントラバス＆チェロのアルコ（弓弾き重低音）
+  orchBass(f, w, dur, v) {
+    const c = this.ctx;
+    if (!c) return;
+    const t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+    const o1 = c.createOscillator(), o2 = c.createOscillator(), oSub = c.createOscillator(), gSub = c.createGain(), fl = c.createBiquadFilter(), g = c.createGain();
+    o1.type = 'sawtooth'; o2.type = 'triangle'; oSub.type = 'sine';
+    o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = -5;
+    oSub.frequency.value = f >= 82 ? f * 0.5 : f;
+    gSub.gain.value = 0.52;
+    fl.type = 'lowpass'; fl.Q.value = 0.65;
+    fl.frequency.setValueAtTime(340, t);
+    fl.frequency.linearRampToValueAtTime(760, t + Math.min(0.14, dur * 0.3));
+    fl.frequency.exponentialRampToValueAtTime(310, t + dur + 0.14);
+    const atk = Math.min(0.065, dur * 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.22 * v, t + atk);
+    g.gain.setValueAtTime(0.18 * v, t + Math.max(atk, dur * 0.8));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.18);
+    o1.connect(fl); o2.connect(fl); oSub.connect(gSub); gSub.connect(fl); fl.connect(g); g.connect(this.mus);
+    const end = t + dur + 0.24;
+    o1.start(t); o2.start(t); oSub.start(t); o1.stop(end); o2.stop(end); oSub.stop(end);
+  },
+  // 荘厳オーケストラ用：フレンチホルン＆金管コラール（荘厳な響きと広がり）
+  orchBrass(ch, w, dur, vol, hero, dest) {
+    const c = this.ctx;
+    if (!c || !ch || !ch.length) return;
+    const t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+    const fl = c.createBiquadFilter(), g = c.createGain();
+    fl.type = 'lowpass'; fl.Q.value = hero ? 0.88 : 0.72;
+    fl.frequency.setValueAtTime(320, t);
+    fl.frequency.linearRampToValueAtTime(hero ? 2350 : 1480, t + Math.min(0.1, dur * 0.38));
+    fl.frequency.exponentialRampToValueAtTime(hero ? 1150 : 780, t + dur + 0.08);
+    const atk = Math.min(0.05, dur * 0.28);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.setValueAtTime(vol * 0.82, t + Math.max(atk, dur * 0.78));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.14);
+    fl.connect(g); g.connect(dest || this.musW || this.mus);
+    const end = t + dur + 0.19;
+    for (let i = 0; i < ch.length; i++) {
+      const o = c.createOscillator();
+      o.type = (hero || i >= ch.length - 2) ? 'sawtooth' : 'triangle';
+      o.frequency.value = this.hz(ch[i] + 12);
+      o.detune.value = (i - (ch.length - 1) * 0.5) * 5;
+      o.connect(fl); o.start(t); o.stop(end);
+    }
+    if (hero) {
+      const low = c.createOscillator();
+      low.type = 'triangle';
+      low.frequency.value = this.hz(ch[0]);
+      low.connect(fl); low.start(t); low.stop(end);
+    }
+  },
+  // 荘厳オーケストラ用：コンサートハープの流れるアルペジオ（L→Rの立体的な煌めき）
+  orchHarp(ch, w, s16, vol, up) {
+    if (!this.ctx || !ch || !ch.length) return;
+    const notes = ch.concat([ch[0] + 12, ch[Math.min(1, ch.length - 1)] + 12]);
+    const seq = up === false ? notes.slice().reverse() : notes;
+    const gap = Math.min(0.055, s16 * 0.38);
+    const dur = Math.max(0.55, s16 * 4.6);
+    for (let i = 0; i < seq.length; i++) {
+      const f = this.hz(seq[i] + 12);
+      const out = (i % 2 === 0) ? (this.musL || this.mus) : (this.musR || this.mus);
+      this.tone(f, dur, { type: 'triangle', vol, when: w + i * gap, attack: 0.004, dest: out });
+      this.tone(f * 2, dur * 0.45, { type: 'sine', vol: vol * 0.26, when: w + i * gap, attack: 0.003, dest: this.musW || out });
+    }
+  },
+  // 荘厳オーケストラ用：クラッシュ／サスペンデッド・シンバル（金属の壮麗な余韻）
+  orchCymbal(w, dur, vol, swell) {
+    const atk = swell ? Math.min(0.45, dur * 0.65) : 0.018;
+    const outW = this.musW || this.mus;
+    this.mnoise(w, dur, vol * 0.85, 5200, 'highpass', 0.7, outW, atk);
+    this.mnoise(w, dur * 0.82, vol * 0.55, 2900, 'bandpass', 0.85, this.musR || outW, atk);
+    this.mnoise(w, dur * 0.72, vol * 0.45, 4200, 'bandpass', 0.9, this.musL || outW, atk);
+  },
+  // 荘厳オーケストラ用：チューブラーベル（大聖堂の鐘）
+  orchBell(f, w, dur, vol) {
+    const outW = this.musW || this.mus;
+    this.tone(f, dur * 1.35, { type: 'sine', vol, when: w, attack: 0.005, dest: outW });
+    this.tone(f * 2, dur * 0.82, { type: 'triangle', vol: vol * 0.32, when: w, attack: 0.004, dest: this.musR || outW });
+    this.tone(f * 2.756, dur * 0.42, { type: 'sine', vol: vol * 0.14, when: w, attack: 0.003, dest: this.musL || outW });
+  },
+  // 荘厳オーケストラ用：大聖堂クワイア／オルガン風コーラスパッド（サビ・フィナーレの荘厳さ）
+  orchChoir(ch, w, dur, vol) {
+    const c = this.ctx;
+    if (!c || !ch || !ch.length) return;
+    const t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+    const fl = c.createBiquadFilter(), g = c.createGain();
+    fl.type = 'lowpass'; fl.Q.value = 1.35;
+    fl.frequency.setValueAtTime(780, t);
+    fl.frequency.linearRampToValueAtTime(1320, t + Math.min(0.45, dur * 0.5));
+    fl.frequency.exponentialRampToValueAtTime(820, t + dur + 0.22);
+    const atk = Math.min(0.32, dur * 0.4);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.setValueAtTime(vol * 0.88, t + Math.max(atk, dur * 0.82));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.32);
+    fl.connect(g); g.connect(this.musW || this.mus);
+    const end = t + dur + 0.38;
+    const top = ch.slice(-3);
+    for (let i = 0; i < top.length; i++) {
+      const o = c.createOscillator();
+      o.type = i === 1 ? 'triangle' : 'sine';
+      o.frequency.value = this.hz(top[i] + 12);
+      o.detune.value = (i - 1) * 7;
+      o.connect(fl); o.start(t); o.stop(end);
+    }
+  },
   perc(st, w, o) {
     // スルド：2・4拍目は低い太鼓、1・3拍目は高めの太鼓で応え、4拍目の裏に食い気味の小さな一打
     if (st === 4 || st === 12) this.surdo(w, 1, false);
@@ -1022,8 +1166,8 @@ const Sound = {
     this.mnoise(w, 0.025, 0.012 * v, 3200, 'bandpass', 2);
   },
   // メロディ：サンバでは前の歯切れよい笛（ホイッスル）の音をそのまま維持し、他の曲調では倍音と表現を切り替える
-  lead(f, w, dur, vol, style) {
-    const c = this.ctx, t = c.currentTime + w;
+  lead(f, w, dur, vol, style, phase) {
+    const c = this.ctx, t = Math.max(c.currentTime + 0.002, c.currentTime + w);
     if (!style || style === 'samba') {
       const o1 = c.createOscillator(), o2 = c.createOscillator(), m2 = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(), fl = c.createBiquadFilter(), g = c.createGain();
       o1.type = 'triangle'; o2.type = 'square'; o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = 6; m2.gain.value = 0.16;
@@ -1040,6 +1184,50 @@ const Sound = {
       o1.connect(fl); o2.connect(m2); m2.connect(fl); fl.connect(g); g.connect(this.mus);
       const end = t + dur + 0.18;
       o1.start(t); o2.start(t); lfo.start(t); o1.stop(end); o2.stop(end); lfo.stop(end);
+      return;
+    }
+    if (style === 'orchestra') {
+      // 荘厳オーケストラ主旋律：楽章（fanfare / strings / horns / tutti / finale）ごとに編成を自動切替
+      const isFanfare = phase === 'fanfare';
+      const isTutti = phase === 'tutti' || phase === 'finale';
+      const isHorns = phase === 'horns';
+      const o1 = c.createOscillator(), o2 = c.createOscillator(), oSub = c.createOscillator(), m2 = c.createGain(), mSub = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(), fl = c.createBiquadFilter(), g = c.createGain();
+      o1.type = 'sawtooth';
+      o2.type = isFanfare ? 'triangle' : 'sawtooth';
+      oSub.type = 'triangle';
+      o1.frequency.value = f;
+      o2.frequency.value = f;
+      o2.detune.value = isFanfare ? 4.5 : 8.5;
+      // 1オクターブ下のチェロ／ホルンユニゾンで荘厳な厚みを出す
+      oSub.frequency.value = f * 0.5;
+      m2.gain.value = isFanfare ? 0.55 : isTutti ? 0.62 : 0.48;
+      mSub.gain.value = isFanfare ? 0.48 : isTutti ? 0.42 : 0.36;
+      lfo.frequency.value = isFanfare ? 4.8 : 5.3;
+      lg.gain.setValueAtTime(0, t);
+      lg.gain.linearRampToValueAtTime(f * (isFanfare ? 0.0045 : 0.0075), t + Math.min(0.28, dur * 0.7));
+      lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+      fl.type = 'lowpass'; fl.Q.value = isFanfare || isTutti ? 0.9 : 0.72;
+      const fStart = isFanfare ? 620 : isTutti ? 950 : 760;
+      const fPeak = isFanfare ? 2950 : isTutti ? 3450 : isHorns ? 2750 : 2350;
+      const fEnd = isFanfare ? 1600 : isTutti ? 2100 : 1450;
+      fl.frequency.setValueAtTime(fStart, t);
+      fl.frequency.linearRampToValueAtTime(fPeak, t + Math.min(0.085, dur * 0.42));
+      fl.frequency.exponentialRampToValueAtTime(fEnd, t + dur + 0.12);
+      const atk = Math.min(isFanfare ? 0.03 : 0.042, dur * 0.32);
+      const peakV = vol * (isTutti ? 1.05 : isFanfare ? 1.0 : 0.92);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peakV, t + atk);
+      g.gain.setValueAtTime(peakV * 0.84, t + Math.max(atk, dur * 0.82));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.2);
+      o1.connect(fl); o2.connect(m2); m2.connect(fl); oSub.connect(mSub); mSub.connect(fl);
+      fl.connect(g); g.connect(this.musW || this.mus);
+      const end = t + dur + 0.26;
+      o1.start(t); o2.start(t); oSub.start(t); lfo.start(t);
+      o1.stop(end); o2.stop(end); oSub.stop(end); lfo.stop(end);
+      // サビ・フィナーレでは高音ヴァイオリンのオクターブ上ユニゾンを重ねて壮麗に輝かせる
+      if (isTutti && f < 1100) {
+        this.tone(f * 2, dur * 1.04, { type: 'triangle', vol: vol * 0.22, when: w, attack: 0.045, dest: this.musW || this.musL });
+      }
       return;
     }
     if (style === 'celesta') {
@@ -1110,6 +1298,27 @@ const Sound = {
     const hSemi = this.findHarmonySemi(mSemi, C);
     const f = this.hz(hSemi);
     const out = this.musR || this.mus;
+    if (style === 'orchestra') {
+      const c = this.ctx;
+      if (!c) return;
+      const t = Math.max(c.currentTime + 0.002, c.currentTime + w);
+      const o1 = c.createOscillator(), o2 = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+      o1.type = 'sawtooth'; o2.type = 'triangle';
+      o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = -6;
+      fl.type = 'lowpass'; fl.Q.value = 0.65;
+      fl.frequency.setValueAtTime(520, t);
+      fl.frequency.linearRampToValueAtTime(1750, t + Math.min(0.1, dur * 0.4));
+      fl.frequency.exponentialRampToValueAtTime(980, t + dur + 0.12);
+      const atk = Math.min(0.045, dur * 0.3);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * 0.92, t + atk);
+      g.gain.setValueAtTime(vol * 0.78, t + Math.max(atk, dur * 0.82));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.18);
+      o1.connect(fl); o2.connect(fl); fl.connect(g); g.connect(this.musW || out);
+      const end = t + dur + 0.24;
+      o1.start(t); o2.start(t); o1.stop(end); o2.stop(end);
+      return;
+    }
     if (style === 'royal' || style === 'waltz') {
       this.tone(f, dur * 1.05, { type: 'sawtooth', vol: vol * 0.65, when: w, attack: 0.025, dest: this.musW || out });
     } else if (style === 'celesta') {
@@ -1232,6 +1441,28 @@ const Sound = {
       '♪ カラフル パレード', '♪ みんなの ステージ',
       '♪ キラキラ かがやく', '♪ なかまと いっしょに',
       '♪ さいこうの えがおで', '♪ チャチャチャで フィナーレ'
+    ],
+    samba_orch: [
+      // 第1楽章 A：荘厳な弦楽のテーマ
+      '♪ てくてく あるこう', '♪ みんなで はこぼう',
+      '♪ カラフル ブロック', '♪ ならべて つなごう',
+      '♪ おひさま キラキラ', '♪ えがおが ゆれるよ',
+      '♪ せーので よいしょっ', '♪ リズムに のって〜',
+      // 第2楽章 A'：ホルンと管弦楽の高揚
+      '♪ ちいさな あしおと', '♪ そろえて すすめば',
+      '♪ どんなに おおきな', '♪ おしろも できるよ',
+      '♪ たいこが ドンドン', '♪ こころも はずむね',
+      '♪ もうすぐ サビだよ', '♪ せーので ジャンプだ',
+      // 第3楽章 B（サビ）：栄光のフルオーケストラ・トゥッティ
+      '♪ オレ！ ありんこ', '♪ サンバ おどろう',
+      '♪ カラフル パレード', '♪ みんなの ステージ',
+      '♪ キラリ かがやく', '♪ なかまと いっしょに',
+      '♪ すてきな えがおで', '♪ チャチャチャで フィナーレ',
+      // 第4楽章 凱旋フィナーレ：ありんこ王国の大団円
+      '♪ ひびけよ がくたい', '♪ ひだまり おうこく',
+      '♪ みんなの ゆめを', '♪ のせて はばたけ',
+      '♪ たいこが とどろく', '♪ じょおう のもとへ',
+      '♪ ひかりの パレード', '♪ バンザイ〜♪'
     ],
     fujinoyama: [
       '♪ あたまを くもの', '♪ うえに だし〜',
@@ -1430,6 +1661,56 @@ const Sound = {
         { r: 7, ch: [-5, -1, 2, 5], r2: 4, ch2: [-5, -1, 2, 8], m: [[0, 29, 2], [2, 28, 2], [4, 26, 2], [6, 24, 2], [8, 23, 3], [11, 24, 1], [12, 28, 4]] },
         { r: 9, ch: [-3, 0, 4, 7], r2: 2, ch2: [-6, -3, 0, 6], m: [[0, 24, 2], [2, 21, 2], [4, 24, 2], [6, 28, 2], [8, 26, 4], [12, 24, 4]] },
         { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 5], m: [[0, 21, 2], [2, 23, 2], [4, 24, 2], [6, 26, 2], [8, 28, 4], [12, 31, 4]] }
+      ]
+    },
+    samba_orch: {
+      bpm: 82,
+      style: 'orchestra',
+      loops: 1,
+      intro: [
+        // 序奏：荘厳な金管ファンファーレ＆ティンパニ＆弦楽合奏（ありんこ王国の幕開け）
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 12, 4], [4, 19, 4], [8, 16, 4], [12, 19, 4]] },
+        { r: 5, ch: [-7, -3, 0, 4], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 21, 6], [6, 19, 2], [8, 24, 4], [12, 23, 4]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 21, 4], [4, 17, 4], [8, 19, 6], [14, 17, 2]] },
+        { r: 7, ch: [-5, -1, 2, 7], r2: 0, ch2: [-5, 0, 4, 7], m: [[0, 16, 4], [4, 14, 4], [8, 12, 8]] }
+      ],
+      bars: [
+        // ---- 第1楽章 A：弦楽とハープによる荘厳なテーマ提示 ----
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 16, 3], [3, 19, 3], [6, 16, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 9, ch: [-3, 0, 4, 7], m: [[2, 12, 1], [3, 16, 3], [6, 19, 2], [8, 23, 3], [11, 21, 3], [14, 19, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], m: [[0, 17, 3], [3, 21, 3], [6, 17, 2], [8, 16, 3], [11, 14, 3], [14, 12, 2]] },
+        { r: 7, ch: [-5, -1, 2, 7], m: [[0, 14, 3], [3, 11, 3], [6, 14, 2], [8, 16, 2], [10, 17, 2], [12, 19, 4]] },
+        { r: 4, ch: [-8, -5, -1, 4], m: [[0, 19, 3], [3, 23, 3], [6, 19, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 9, ch: [-3, 1, 4, 7], m: [[2, 13, 1], [3, 16, 3], [6, 21, 2], [8, 19, 3], [11, 16, 3], [14, 13, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], m: [[0, 14, 3], [3, 17, 3], [6, 21, 2], [8, 24, 3], [11, 21, 3], [14, 17, 2]] },
+        { r: 7, ch: [-5, -1, 2, 7], m: [[0, 19, 3], [3, 17, 3], [6, 14, 2], [8, 11, 3], [11, 14, 3], [14, 17, 2]] },
+        // ---- 第2楽章 A'：ホルンと管弦楽のクレッシェンド ----
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 16, 3], [3, 19, 3], [6, 16, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 9, ch: [-3, 0, 4, 7], m: [[2, 12, 1], [3, 16, 3], [6, 19, 2], [8, 23, 3], [11, 21, 3], [14, 19, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], m: [[0, 17, 3], [3, 21, 3], [6, 17, 2], [8, 16, 3], [11, 14, 3], [14, 12, 2]] },
+        { r: 7, ch: [-5, -1, 2, 7], m: [[0, 14, 3], [3, 11, 3], [6, 14, 2], [8, 16, 2], [10, 17, 2], [12, 19, 4]] },
+        { r: 4, ch: [-8, -5, -1, 4], m: [[0, 19, 3], [3, 23, 3], [6, 19, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 9, ch: [-3, 1, 4, 7], m: [[2, 13, 1], [3, 16, 3], [6, 21, 2], [8, 19, 3], [11, 16, 3], [14, 13, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 14, 3], [3, 17, 3], [6, 21, 2], [8, 19, 3], [11, 17, 3], [14, 14, 2]] },
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 16, 4], [4, 12, 2], [6, 16, 2], [8, 19, 2], [10, 21, 2], [12, 24, 4]] },
+        // ---- 第3楽章 B（サビ）：フルオーケストラ・トゥッティ＆クワイア＆大聖堂の鐘 ----
+        { r: 5, ch: [-7, -3, 0, 4], m: [[0, 21, 3], [3, 24, 3], [6, 21, 4], [10, 19, 2], [12, 21, 4]] },
+        { r: 7, ch: [-5, -1, 2, 7], m: [[0, 19, 3], [3, 23, 3], [6, 21, 4], [10, 19, 2], [12, 23, 4]] },
+        { r: 4, ch: [-8, -5, -1, 4], m: [[0, 24, 2], [2, 23, 2], [4, 19, 4], [8, 16, 2], [10, 19, 2], [12, 21, 4]] },
+        { r: 9, ch: [-3, 0, 4, 7], m: [[0, 19, 6], [6, 16, 2], [8, 12, 2], [10, 16, 2], [12, 19, 2], [14, 21, 2]] },
+        { r: 5, ch: [-7, -3, 0, 4], m: [[0, 24, 4], [4, 21, 2], [6, 24, 4], [10, 23, 2], [12, 24, 4]] },
+        { r: 7, ch: [-5, -1, 2, 7], m: [[0, 23, 3], [3, 24, 3], [6, 23, 2], [8, 21, 3], [11, 19, 3], [14, 23, 2]] },
+        { r: 4, ch: [-8, -5, -1, 4], r2: 9, ch2: [-3, 1, 4, 7], m: [[0, 24, 3], [3, 23, 3], [6, 19, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 17, 3], [3, 21, 3], [6, 17, 2], [8, 19, 2], [10, 17, 2], [12, 14, 2], [14, 11, 2]] },
+        // ---- 第4楽章 凱旋フィナーレ：栄光のマエストーソ＆Cメジャー大団円 ----
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 16, 3], [3, 19, 3], [6, 16, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 9, ch: [-3, 0, 4, 7], m: [[2, 12, 1], [3, 16, 3], [6, 19, 2], [8, 23, 3], [11, 21, 3], [14, 19, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], m: [[0, 17, 3], [3, 21, 3], [6, 17, 2], [8, 16, 3], [11, 14, 3], [14, 12, 2]] },
+        { r: 7, ch: [-5, -1, 2, 7], m: [[0, 14, 3], [3, 11, 3], [6, 14, 2], [8, 16, 2], [10, 17, 2], [12, 19, 4]] },
+        { r: 4, ch: [-8, -5, -1, 4], m: [[0, 19, 3], [3, 23, 3], [6, 19, 2], [8, 21, 3], [11, 19, 3], [14, 16, 2]] },
+        { r: 9, ch: [-3, 1, 4, 7], m: [[2, 13, 1], [3, 16, 3], [6, 21, 2], [8, 19, 3], [11, 16, 3], [14, 13, 2]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 14, 3], [3, 17, 3], [6, 21, 2], [8, 19, 3], [11, 17, 3], [14, 14, 2]] },
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 16, 4], [4, 19, 4], [8, 24, 8]] }
       ]
     },
     tulip: {
@@ -1944,6 +2225,7 @@ const Sound = {
   },
   // 主旋律が長い音符や休符のときに、右チャンネルから華やかな合いの手（オブリガート）を添える
   obligatoStep(style, C, B, st, bSteps, w, s16, sec) {
+    if (style === 'orchestra') return;
     if (st % 2 !== 0) return;
     for (let i = 0; i < B.m.length; i++) {
       const m = B.m[i];
@@ -1959,9 +2241,127 @@ const Sound = {
     else if (sec >= 1) this.mallet(f, w, 0.02, this.musR);
   },
   // 伴奏専用アレンジ（周回 sec=0..3 で多層オーケストレーションを展開し、メインメロディは原曲通り固定）
-  accompEx(style, C, st, w, s16, sec, bar, len, bSteps, inIntro) {
+  accompEx(style, C, st, w, s16, sec, bar, len, bSteps, inIntro, hasSplit) {
     const r = C.r - 24, fifth = r + (C.r >= 5 ? -5 : 7), oct = r + 12, ch = C.ch;
     const halfSt = (bSteps || 16) >> 1;
+    if (style === 'orchestra') {
+      // 荘厳フルオーケストラ：弦楽合奏＋コントラバス＋ホルン／金管＋コンサートハープ＋ティンパニ＋シンバル＋鐘＋クワイア
+      const phase = inIntro ? 'fanfare' : (bar < 8 ? 'strings' : bar < 16 ? 'horns' : bar < 24 ? 'tutti' : 'finale');
+      const isTutti = phase === 'tutti' || phase === 'finale';
+      const isFinalBar = !inIntro && bar === len - 1;
+      const chordStart = st === 0 || (st === halfSt && hasSplit);
+      // 1. 弦楽合奏＆クワイア（小節頭・コード切替時に空間を豊かに満たす）
+      if (chordStart) {
+        const padSteps = hasSplit ? halfSt : (bSteps || 16);
+        const swell = inIntro || bar >= 8;
+        const sVol = isTutti ? 0.024 : (inIntro || phase === 'horns') ? 0.02 : 0.017;
+        this.orchStrings(ch, w, padSteps * s16 * 0.98, sVol, swell);
+        if ((inIntro && bar >= 2) || (phase === 'horns' && bar >= 12) || isTutti) {
+          const cVol = phase === 'finale' ? 0.019 : phase === 'tutti' ? 0.017 : 0.011;
+          this.orchChoir(ch, w, padSteps * s16 * 0.98, cVol);
+        }
+      }
+      // 2. コントラバス＆チェロ（弓弾きの重厚な低音）
+      if (hasSplit) {
+        if (st === 0 || st === halfSt) this.orchBass(this.hz(r), w, (halfSt - 0.3) * s16, isTutti ? 1.0 : 0.88);
+      } else if (inIntro || isFinalBar) {
+        if (st === 0) this.orchBass(this.hz(r), w, (isFinalBar ? 7.8 : 15.2) * s16, 1.0);
+        else if (isFinalBar && st === 8) this.orchBass(this.hz(r), w, 7.8 * s16, 1.05);
+      } else if (phase === 'strings') {
+        if (st === 0) this.orchBass(this.hz(r), w, 7.6 * s16, 0.85);
+        else if (st === 8) this.orchBass(this.hz(fifth), w, 7.2 * s16, 0.68);
+      } else {
+        if (st === 0) this.orchBass(this.hz(r), w, 5.6 * s16, isTutti ? 1.0 : 0.9);
+        else if (st === 8) this.orchBass(this.hz(r), w, 3.8 * s16, isTutti ? 0.86 : 0.76);
+        else if (st === 12) this.orchBass(this.hz(fifth), w, 3.6 * s16, isTutti ? 0.8 : 0.7);
+      }
+      // 3. フレンチホルン＆金管コラール
+      if (inIntro) {
+        if (st === 0) this.orchBrass(ch, w, 7.4 * s16, 0.025, true, this.musL);
+        else if (st === 8) this.orchBrass(ch, w, 7.2 * s16, bar === 3 ? 0.028 : 0.022, true, this.musR);
+      } else if (phase === 'strings') {
+        if (bar >= 4 && st === 0) this.orchBrass(ch, w, 7.0 * s16, 0.013, false, this.musR);
+      } else if (phase === 'horns') {
+        if (st === 0) this.orchBrass(ch, w, 5.5 * s16, 0.018, bar >= 14, this.musL);
+        else if (st === 8) this.orchBrass(ch, w, 5.5 * s16, 0.016, bar >= 14, this.musR);
+        else if (bar === 15 && (st === 4 || st === 12)) this.orchBrass(ch, w, 3.2 * s16, 0.022, true, this.musW);
+      } else {
+        if (st === 0) this.orchBrass(ch, w, 6.2 * s16, 0.025, true, this.musL);
+        else if (st === 8) this.orchBrass(ch, w, isFinalBar ? 7.6 * s16 : 5.6 * s16, isFinalBar ? 0.029 : 0.023, true, this.musR);
+        else if (st === 12 && !isFinalBar && (bar % 2 === 0 || bar === 23 || bar === 30)) this.orchBrass(ch, w, 3.0 * s16, 0.02, true, this.musW);
+      }
+      // 4. コンサートハープ（天に昇るアルペジオ）
+      if (inIntro) {
+        if (bar >= 1 && st === 0) this.orchHarp(ch, w, s16, 0.022, true);
+        if (bar === 3 && st === 8) this.orchHarp(ch, w, s16, 0.026, true);
+      } else if (phase === 'strings') {
+        if (st === 0) this.orchHarp(ch, w, s16, 0.018, true);
+        else if (st === 8 && (bar & 1)) this.orchHarp(ch, w, s16, 0.014, false);
+      } else if (phase === 'horns') {
+        if (st === 0) this.orchHarp(ch, w, s16, 0.02, true);
+        else if (st === 8) this.orchHarp(ch, w, s16, 0.016, false);
+      } else {
+        if (st === 0) this.orchHarp(ch, w, s16, 0.024, true);
+        else if (st === 8) this.orchHarp(ch, w, s16, isFinalBar ? 0.028 : 0.021, isFinalBar);
+      }
+      // 5. ティンパニ＆クレッシェンド・ロール
+      if (inIntro) {
+        if (bar === 0 && st === 0) this.timpani(this.hz(r), w, 0.88);
+        else if ((bar === 1 || bar === 2) && (st === 0 || st === 8)) this.timpani(this.hz(r), w, bar === 2 ? 0.72 : 0.65);
+        else if (bar === 3) {
+          if (st === 0 || st === 2 || st === 4 || st === 6) this.timpani(this.hz(r), w, 0.35 + st * 0.07);
+          else if (st === 8) this.timpani(this.hz(r), w, 0.9);
+        }
+      } else if (phase === 'strings') {
+        if (st === 0) this.timpani(this.hz(r), w, 0.52);
+        if (bar === 7 && (st === 10 || st === 12 || st === 14 || st === 15)) this.timpani(this.hz(r), w, 0.34 + (st - 10) * 0.08);
+      } else if (phase === 'horns') {
+        if (bar === 15) {
+          if (st === 0) this.timpani(this.hz(r), w, 0.68);
+          else if (st === 4) this.timpani(this.hz(fifth), w, 0.55);
+          else if (st >= 8 && (st % 2 === 0 || st >= 12)) this.timpani(this.hz(r), w, 0.36 + (st - 8) * 0.075);
+        } else {
+          if (st === 0) this.timpani(this.hz(r), w, 0.68);
+          else if (st === 8) this.timpani(this.hz(hasSplit ? r : fifth), w, 0.48);
+        }
+      } else if (phase === 'tutti') {
+        if (bar === 23 && st >= 10) {
+          this.timpani(this.hz(r), w, 0.38 + (st - 10) * 0.09);
+        } else {
+          if (st === 0) this.timpani(this.hz(r), w, 0.84);
+          else if (st === 6) this.timpani(this.hz(fifth), w, 0.4);
+          else if (st === 8) this.timpani(this.hz(hasSplit ? r : fifth), w, 0.66);
+          else if (st === 12) this.timpani(this.hz(r), w, 0.56);
+        }
+      } else {
+        if (bar === 30) {
+          if (st === 0) this.timpani(this.hz(r), w, 0.78);
+          else if (st >= 8 && (st % 2 === 0 || st >= 12)) this.timpani(this.hz(r), w, 0.42 + (st - 8) * 0.075);
+        } else if (isFinalBar) {
+          if (st === 0) this.timpani(this.hz(r), w, 0.86);
+          else if (st === 4) this.timpani(this.hz(fifth), w, 0.62);
+          else if (st === 8) this.timpani(this.hz(r), w, 0.98);
+        } else {
+          if (st === 0) this.timpani(this.hz(r), w, 0.86);
+          else if (st === 8) this.timpani(this.hz(hasSplit ? r : fifth), w, 0.7);
+          else if (st === 12) this.timpani(this.hz(r), w, 0.54);
+        }
+      }
+      // 6. クラッシュ／サスペンデッド・シンバル＆大聖堂の鐘（チューブラーベル）
+      if (inIntro && bar === 0 && st === 0) this.orchCymbal(w, 2.2, 0.042, false);
+      if (!inIntro && (bar === 16 || bar === 20 || bar === 24) && st === 0) this.orchCymbal(w, 2.4, 0.046, false);
+      if (!inIntro && (bar === 15 || bar === 30) && st === 8) this.orchCymbal(w, 8 * s16, 0.032, true);
+      if (isFinalBar && st === 8) this.orchCymbal(w, 2.8, 0.052, false);
+      if (inIntro && bar === 3 && st === 8) this.orchBell(this.hz(24), w, 2.2, 0.026);
+      if (!inIntro && isTutti && !isFinalBar && (bar % 2 === 0) && st === 0) {
+        this.orchBell(this.hz(ch[ch.length - 1] + 12), w, 1.85, phase === 'finale' ? 0.024 : 0.021);
+      }
+      if (isFinalBar && st === 8) {
+        this.orchBell(this.hz(24), w, 2.8, 0.032);
+        this.orchBell(this.hz(19), w, 2.5, 0.02);
+      }
+      return;
+    }
     // 1. 持続ストリングス／アンサンブル和音パッド（小節前半・後半の頭で空間を豊かに満たす）
     if (st === 0 || (st === halfSt && C.r2 != null)) {
       const padSteps = C.r2 != null ? halfSt : (bSteps || 16);
@@ -2248,7 +2648,7 @@ const Sound = {
         if (this.step < iSteps) {
           inIntro = true; sec = 0; bar = Math.floor(this.step / bSteps); B = ex.intro[bar];
         } else {
-          const len = ex.bars.length, abs = Math.floor((this.step - iSteps) / bSteps) % (len * 4);
+          const len = ex.bars.length, loops = ex.loops || 4, abs = Math.floor((this.step - iSteps) / bSteps) % (len * loops);
           sec = Math.floor(abs / len); bar = abs % len; B = ex.bars[bar];
         }
       } else {
@@ -2257,10 +2657,13 @@ const Sound = {
       }
       const st = this.step % bSteps, C = this.half(B, st, bSteps);
       const style = ex ? ex.style : 'samba';
+      const orchPhase = style === 'orchestra'
+        ? (inIntro ? 'fanfare' : (bar < 8 ? 'strings' : bar < 16 ? 'horns' : bar < 24 ? 'tutti' : 'finale'))
+        : null;
       // SW：16分音符を少し揺らして、サンバ特有の「はずみ」を出す
       const w = Math.max(0, this.nextT - c.currentTime + (ex ? 0 : SW[st & 3] * s16));
       if (ex) {
-        this.accompEx(style, C, st, w, s16, sec, bar, ex.bars.length, bSteps, inIntro);
+        this.accompEx(style, C, st, w, s16, sec, bar, ex.bars.length, bSteps, inIntro, B.r2 != null);
         this.obligatoStep(style, C, B, st, bSteps, w, s16, sec);
       } else {
         this.perc(st, w, { fill: bar === 7 && st >= 12, ago: sec > 0, clap: sec === 2 });
@@ -2293,11 +2696,16 @@ const Sound = {
       if (lyr && st === 0) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: false, idx: inIntro ? -1 : lyrIdx });
       for (const m of B.m) {
         if (m[0] !== st) continue;
-        const f = this.hz(m[1]), dur = m[2] * s16 * 0.92;
+        const f = this.hz(m[1]), dur = m[2] * s16 * (style === 'orchestra' ? 1.04 : 0.92);
         if (!ex) {
           this.lead(f, w, dur, 0.07);
           if (lyr) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: true, idx: inIntro ? -1 : lyrIdx });
           if (sec === 1 || sec === 3) this.mallet(f, w, 0.025, this.mus);
+        } else if (style === 'orchestra') {
+          this.lead(f, w, dur, 0.072, style, orchPhase);
+          const hVol = (orchPhase === 'tutti' || orchPhase === 'finale' || orchPhase === 'fanfare') ? 0.032 : orchPhase === 'horns' ? 0.024 : 0.015;
+          this.harmonyLead(m[1], C, w, dur, hVol, style);
+          if (lyr) this.lyricQ.push({ t: c.currentTime + w, text: lyrTxt, note: true, idx: inIntro ? -1 : lyrIdx });
         } else {
           this.lead(f, w, dur, 0.072, style);
           // 3度〜6度下のハモリパート＆キラキラ倍音レイヤーでメロディを重厚に彩る
