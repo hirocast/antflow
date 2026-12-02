@@ -223,11 +223,6 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .story-line p{margin:0!important;font-size:12px!important;line-height:1.45!important;color:var(--ink)}
 .story-note{margin:4px 0 6px;padding:6px 10px;border-radius:12px;background:#eafaf0;border:1.5px solid #9fe0b8;color:#1c6e42;font-size:11px;font-weight:800;line-height:1.45}
 @keyframes storyIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
-#ov-title.first-run .card{padding:20px 16px 22px!important}
-#ov-title.first-run .card > :not(#afHero):not(#bPlay):not(p:not(.fine)){display:none!important}
-#ov-title.first-run .af-hero{padding:18px 12px 12px;margin-bottom:10px}
-#ov-title.first-run .af-hero-ant{width:154px}
-#ov-title.first-run #bPlay{width:86%;max-width:300px;padding:18px 20px;font-size:20px;margin:14px auto 8px;animation:afBreathe 1.4s ease-in-out infinite}
 @keyframes afBreathe{0%,100%{transform:scale(1);box-shadow:0 6px 0 #d4507c,0 0 0 0 rgba(255,140,180,.55)}50%{transform:scale(1.06);box-shadow:0 6px 0 #d4507c,0 0 0 14px rgba(255,140,180,0)}}
 .upd-bar{background:#fff8fb;border:2px solid #ffd3e2;border-radius:16px;padding:6px 9px;margin:0 0 6px;text-align:left;box-shadow:0 2px 0 #f3d5e0}
 .upd-bar.has-new{background:linear-gradient(180deg,#fff3f8,#ffe4ef);border-color:#ff7aa6;box-shadow:0 3px 0 #e46a92}
@@ -571,9 +566,10 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 #mguide{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 60px));transform:translate(-50%,-12px) scale(.96);opacity:0;pointer-events:none;z-index:26;max-width:min(92vw,340px);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:18px;background:linear-gradient(135deg,#fffef8,#fff1dc);border:2.5px solid #ffd260;box-shadow:0 6px 18px rgba(45,20,65,.24);transition:opacity .22s ease,transform .22s cubic-bezier(.3,1.5,.5,1)}
 #mguide.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;cursor:pointer}
 #mguide .mg-ico{font-size:22px;line-height:1;flex:0 0 auto}
-#mguide .mg-body{text-align:left;min-width:0}
+#mguide .mg-body{text-align:left;min-width:0;flex:1}
 #mguide .mg-t{font-size:13px;font-weight:900;color:#d63c72;line-height:1.25}
-#mguide .mg-s{font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.3;margin-top:1px}
+#mguide .mg-s{font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.35;margin-top:1px}
+#mguide .mg-x{flex:0 0 auto;font-size:12px;font-weight:900;color:#b07c8e;padding:2px 4px;line-height:1;opacity:.75}
 .ngoal{display:none;margin:6px 0 4px;padding:7px 11px;border-radius:14px;background:linear-gradient(135deg,#fff8e2,#ffecf2);border:2px solid #ffd37a;text-align:left;cursor:pointer;transition:transform .08s}
 .ngoal.on{display:block}
 .ngoal:active{transform:scale(.98)}
@@ -721,9 +717,15 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  /* === UI整理：ホーム・リザルト・設定・女王さまのへや === */
  #ov-title .card{padding:12px 13px 16px}
  #ov-title:not(.first-run) .home-catch,#ov-title:not(.first-run) .home-fine{display:none!important}
- #ov-title.first-run .card > :not(#afHero):not(.home-catch):not(.home-main-cta){display:none!important}
+ #ov-title.first-run .card{padding:20px 16px 22px!important}
+ #ov-title.first-run .card > :not(#afHero):not(.home-catch):not(.home-main-cta):not(#homeSecUtil){display:none!important}
+ #ov-title.first-run .af-hero{padding:16px 12px 10px;margin-bottom:10px}
+ #ov-title.first-run .af-hero-ant{width:146px}
+ #ov-title.first-run .home-main-cta{margin:12px 0 8px;padding:0;background:none;border:none;box-shadow:none}
  #ov-title.first-run .home-main-cta > :not(#bPlay){display:none!important}
- #ov-title.first-run .home-main-cta{margin:0;padding:0;background:none;border:none;box-shadow:none}
+ #ov-title.first-run #bPlay{width:88%;max-width:300px;height:58px;font-size:19px;margin:6px auto 4px;animation:afBreathe 1.4s ease-in-out infinite}
+ #ov-title.first-run #homeSecUtil{margin-top:14px;padding:0;background:none;border:none;box-shadow:none}
+ #ov-title.first-run #homeSecUtil > :not(#homeUtilRow){display:none!important}
  #homeTopAlerts:empty{display:none}
  #homeTopAlerts .upd-bar{margin:0 0 8px}
  .af-hero{margin:-2px -2px 6px;padding:8px 10px 6px}
@@ -2050,7 +2052,8 @@ function applyLevel(id, L) {
     : null;
   G.clearShown = false; G.loading = false;
   G.oneColNotified = false; G.oneColT = 0; G.lpNotified = false; G.almostNotified = false; G.lastTapT = G.rt;
-  if (typeof hideMicroGuide === 'function') hideMicroGuide();
+  if (typeof hideMicroGuide === 'function') hideMicroGuide(true);
+  if (typeof tipState !== 'undefined') tipState.lockUntil = 0;
   G.recCol = -1; G.maskAlpha = 0; G.pickFlashes = []; G.newReachFlashes = []; G.assignFlashes = []; G.prevVisReach = null; G.tapFlash = null;
   if (G.fever.g > 0 && !G.overlay) {
     const pctStr = Math.round(G.fever.g * 100) + '%';
@@ -2338,6 +2341,7 @@ function abandonRunOnHome() {
     G.skill = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0;
     endFever();
   }
+  if (typeof hideMicroGuide === 'function') hideMicroGuide(true);
   if (typeof Sound !== 'undefined' && Sound.walk) Sound.walk(0);
 }
 function showOv(name) {
@@ -4376,7 +4380,7 @@ function updateTimer() {
     bar.style.width = pct.toFixed(1) + '%';
   }
 }
-const tipState = { msg: '', timer: 0, bound: false };
+const tipState = { msg: '', timer: 0, lockUntil: 0, deferTimer: 0, bound: false };
 function foldTip(fold) {
   const el = $('#tip');
   clearTimeout(tipState.timer); tipState.timer = 0;
@@ -4385,14 +4389,18 @@ function foldTip(fold) {
   el.classList.toggle('fold', fold);
   el.textContent = fold ? '💡' : tipState.msg;
   if (!fold && !G.overlay) {
-    tipState.timer = setTimeout(() => foldTip(true), 4500);
+    tipState.timer = setTimeout(() => foldTip(true), 8000);
   }
 }
 function updateTip() {
   const el = $('#tip'), pos = posOf(G.levelId), list = TIPS[pos] || [], m = G.moves.length;
   if (!tipState.bound) {
     tipState.bound = true;
-    el.addEventListener('click', () => { if (tipState.msg) foldTip(!el.classList.contains('fold')); });
+    el.addEventListener('click', () => {
+      if (!tipState.msg) return;
+      tipState.lockUntil = 0;
+      foldTip(!el.classList.contains('fold'));
+    });
   }
   let msg = '';
   if (!Tut.gameBusy()) {
@@ -4402,11 +4410,20 @@ function updateTip() {
     }
   }
   const changed = msg !== tipState.msg;
+  // 読み終わる前に手数進行で即切り替わらないよう、最低4.5秒は現在のヒントを維持
+  if (changed && tipState.msg && !el.classList.contains('fold') && !Tut.gameBusy() && G.rt < tipState.lockUntil) {
+    clearTimeout(tipState.deferTimer);
+    tipState.deferTimer = setTimeout(() => { tipState.deferTimer = 0; updateTip(); }, Math.max(200, Math.ceil((tipState.lockUntil - G.rt) * 1000) + 60));
+    return;
+  }
+  clearTimeout(tipState.deferTimer); tipState.deferTimer = 0;
   tipState.msg = msg;
-  if (!msg) { foldTip(false); return; }
-  if (changed) foldTip(false);
-  else if (!el.classList.contains('fold') && !tipState.timer && !G.overlay) {
-    tipState.timer = setTimeout(() => foldTip(true), 4500);
+  if (!msg) { tipState.lockUntil = 0; foldTip(false); return; }
+  if (changed) {
+    tipState.lockUntil = G.rt + 4.5;
+    foldTip(false);
+  } else if (!el.classList.contains('fold') && !tipState.timer && !G.overlay) {
+    tipState.timer = setTimeout(() => foldTip(true), 8000);
   }
 }
 let toastTimer = 0;
@@ -4994,32 +5011,53 @@ function tutCol() {
   return h.length ? h[0] : -1;
 }
 const tcol = () => TR.col(tutCol());
-// ---- プレイを止めない超短文マイクロガイド（1回だけ表示・タップまたは自動消去） ----
-const _mgState = { el: null, timer: 0 };
-function hideMicroGuide() {
+// ---- プレイを止めない短文マイクロガイド（1回だけ表示・キューで順番表示・タップで次へ/閉じる） ----
+const _mgState = { el: null, timer: 0, queue: [], active: false };
+function _mgPresentNext() {
   clearTimeout(_mgState.timer); _mgState.timer = 0;
-  if (_mgState.el) _mgState.el.classList.remove('on');
-}
-function showMicroGuide(key, ico, title, sub, sec) {
-  if (G.auto || !key || save.tut[key]) return;
-  save.tut[key] = 1; persist();
+  if (!_mgState.queue.length || G.overlay || Tut.blocking()) {
+    _mgState.active = false;
+    if (_mgState.el) _mgState.el.classList.remove('on');
+    if (_mgState.queue.length && !G.overlay) {
+      _mgState.timer = setTimeout(_mgPresentNext, 450);
+    }
+    return;
+  }
+  const item = _mgState.queue.shift();
   if (!_mgState.el) {
     const el = document.createElement('div');
     el.id = 'mguide';
-    el.innerHTML = '<span class="mg-ico"></span><div class="mg-body"><div class="mg-t"></div><div class="mg-s"></div></div>';
-    el.addEventListener('click', hideMicroGuide);
+    el.innerHTML = '<span class="mg-ico"></span><div class="mg-body"><div class="mg-t"></div><div class="mg-s"></div></div><span class="mg-x" aria-hidden="true">✕</span>';
+    el.addEventListener('click', () => hideMicroGuide(false));
     document.body.appendChild(el);
     _mgState.el = el;
   }
   const el = _mgState.el;
-  el.querySelector('.mg-ico').textContent = ico || '💡';
-  el.querySelector('.mg-t').textContent = title || '';
+  el.querySelector('.mg-ico').textContent = item.ico || '💡';
+  el.querySelector('.mg-t').textContent = item.title || '';
   const subEl = el.querySelector('.mg-s');
-  subEl.textContent = sub || '';
-  subEl.style.display = sub ? '' : 'none';
+  subEl.textContent = item.sub || '';
+  subEl.style.display = item.sub ? '' : 'none';
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  clearTimeout(_mgState.timer);
-  _mgState.timer = setTimeout(hideMicroGuide, Math.round((sec || 3.2) * 1000));
+  _mgState.active = true;
+  const textLen = (item.title || '').length + (item.sub || '').length;
+  const durSec = Math.min(7.8, Math.max(5.4, item.sec || 5.4, 3.6 + textLen * 0.085));
+  _mgState.timer = setTimeout(() => hideMicroGuide(false), Math.round(durSec * 1000));
+}
+function hideMicroGuide(clearAll) {
+  clearTimeout(_mgState.timer); _mgState.timer = 0;
+  if (clearAll) _mgState.queue.length = 0;
+  _mgState.active = false;
+  if (_mgState.el) _mgState.el.classList.remove('on');
+  if (!clearAll && _mgState.queue.length) {
+    _mgState.timer = setTimeout(_mgPresentNext, 260);
+  }
+}
+function showMicroGuide(key, ico, title, sub, sec) {
+  if (G.auto || !key || save.tut[key]) return;
+  save.tut[key] = 1; persist();
+  _mgState.queue.push({ key, ico, title, sub, sec });
+  if (!_mgState.active) _mgPresentNext();
 }
 const LESSONS = {
   // ---- ステージの最初に出るレッスン（超短文＋太字強調で一目でわかる） ----
@@ -5029,7 +5067,7 @@ const LESSONS = {
   ] },
   hold: { lv: 1, steps: () => [
     { mode: 'hold', col: tutCol, at: tcol, t: '<b>箱を「長押し」！</b><br>運べるキャンディが光るよ' },
-    { mode: 'until', until: () => !G.press && !G.preview, at: TR.board, t: '<b>光った分だけ運べる！</b><br>指をはなして自由に遊ぼう' }
+    { delay: 0.25, at: TR.board, t: '<b>光った分だけ運べるよ！</b><br>迷ったら長押しで確認しよう' }
   ] },
   star: { lv: 1, steps: () => [
     { at: () => elRect('#timeTxt', 4), t: '<b>タイムで★★★！</b><br>コンボやフィーバーで速くなるよ' }
@@ -5112,8 +5150,9 @@ const Tut = {
     return this.st === 'show' && (m === 'tap' || m === 'hold') ? this.step().col() : -1;
   },
   holdMode() { return this.st === 'show' && this.mode() === 'hold'; },
-  tapAny() {
-    if (this.st !== 'show' || this.mode() !== 'next' || G.rt - this.shownAt < 0.16) return;
+  tapAny(fromBtn) {
+    const minWait = fromBtn ? 0.45 : 0.9;
+    if (this.st !== 'show' || this.mode() !== 'next' || G.rt - this.shownAt < minWait) return;
     Sound.tap(); this.next();
   },
   nudge() {
@@ -5127,12 +5166,12 @@ const Tut = {
   poll() {
     const ov = G.overlay || null;
     if (!ov && G.s && !G.loading) {
-      if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！', 3.4);
-      if (G.gold.size && TR.gold()) showMicroGuide('gold', '✨', '金のキャンディ発見！', '運ぶとクリア時に🪙+15ボーナス', 3.4);
-      const mgBusy = !!(_mgState.el && _mgState.el.classList.contains('on'));
+      if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！', 5.5);
+      if (G.gold.size && TR.gold()) showMicroGuide('gold', '✨', '金のキャンディ発見！', '運ぶとクリア時に🪙+15ボーナス', 5.5);
+      const mgBusy = _mgState.active || _mgState.queue.length > 0;
       if (!mgBusy && !this.gameBusy()) {
         if (!save.tut.combo && G.combo >= 5) {
-          showMicroGuide('combo', '🔥', 'コンボ継続のコツ', '動ける箱がスロットにある間続くよ（おやすみ箱だけでも2秒以内ならOK）', 4.0);
+          showMicroGuide('combo', '🔥', 'コンボ継続のコツ', '動ける箱がスロットにある間続くよ（おやすみ箱だけでも2秒以内ならOK）', 6.5);
         }
       }
     }
@@ -5256,11 +5295,12 @@ const Tut = {
     bub: d.querySelector('.tbub'), cv: d.querySelector('.tcv'), txt: d.querySelector('.ttxt'), cnt: d.querySelector('.tcnt'),
     doing: d.querySelector('.tdo'), next: d.querySelector('.tnext')
   };
-  bl[0].addEventListener('click', () => Tut.tapAny());
+  // 背景暗幕の誤タップで読み飛ばさないよう、背景タップは吹き出しを揺らして案内するだけ
+  bl[0].addEventListener('click', () => { if (Tut.st === 'show' && Tut.mode() === 'next') Tut.nudge(); });
   for (let k = 1; k < 5; k++) bl[k].addEventListener('pointerdown', () => Tut.nudge());
-  Tut.el.bub.addEventListener('click', () => Tut.tapAny());
+  Tut.el.bub.addEventListener('click', () => Tut.tapAny(false));
   d.querySelector('.tskip').addEventListener('click', e => { e.stopPropagation(); Tut.skip(); });
-  Tut.el.next.addEventListener('click', e => { e.stopPropagation(); Tut.tapAny(); });
+  Tut.el.next.addEventListener('click', e => { e.stopPropagation(); Tut.tapAny(true); });
 })();
 // 吹き出しのアリさん（女王さまの説明では王冠をつける）
 function drawTutAnt(cv, t, queen) {
@@ -5276,7 +5316,7 @@ function drawTutAnt(cv, t, queen) {
 // チュートリアルをはじめから見る（Lv.1 から）
 function tutReplay() {
   save.tut = { replay: 1 }; persist();
-  Tut.q = []; Tut.cur = null; Tut.hide(); hideMicroGuide();
+  Tut.q = []; Tut.cur = null; Tut.hide(); hideMicroGuide(true);
   G.reveal = null; G.clearTok++;
   hideOv(); loadLevel(idAt(1));
   toast('🎓 Lv.1 から、もう一度教えるね！', 2400);
