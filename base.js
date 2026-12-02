@@ -1907,4 +1907,90 @@ function parTimes(L) {
 }
 const timeStars = (t, par) => t <= par[0] ? 3 : t <= par[1] ? 2 : 1;
 
+/* ================= 日替わり特別ルール・新ギミック・女王さまのおねだり ================= */
+const DAILY_RULES = [
+  { id: 'chain2x', ico: '⚡', name: 'れんさ祭り', desc: '先読み連鎖のコイン＆フィーバー増加が2倍！', short: '連鎖ボーナス2倍' },
+  { id: 'speed', ico: '🚀', name: '爆速マーチ', desc: 'ありんこ隊の移動速度 +35%！超スピード勝負！', short: 'アリ速度+35%' },
+  { id: 'gold2x', ico: '✨', name: '黄金キャンディ日和', desc: '金のキャンディが通常の2倍出現！お宝ざくざく！', short: '金キャンディ2倍' },
+  { id: 'fever50', ico: '🔥', name: 'フィーバー開幕', desc: '最初からFEVERゲージ50%でスタート！', short: 'FEVER50%開始' },
+  { id: 'nohint', ico: '🧠', name: '純パズル道場', desc: 'ヒント封印のガチ頭脳戦！報酬コイン＆食べ物 +40%！', short: 'ヒント封印・報酬+40%' },
+  { id: 'queen', ico: '👑', name: '女王さま応援デー', desc: 'コンボ加速+30%＆女王さまへの食べ物 +50%！', short: 'コンボ加速＆食べ物+50%' }
+];
+function getDailyRule(dayId) {
+  const s = String(dayId || '');
+  const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) {
+    const dayNum = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+    return DAILY_RULES[((dayNum % DAILY_RULES.length) + DAILY_RULES.length) % DAILY_RULES.length];
+  }
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return DAILY_RULES[(h >>> 0) % DAILY_RULES.length];
+}
+// ❓ おたのしみ箱（ミステリー箱）：公式 Lv.10 以降の一部ステージに登場（先頭に来ると正体が開く）
+function isMysteryStage(levelId, isCustom) {
+  if (isCustom) return false;
+  const pos = posOf(levelId);
+  if (pos < 10) return false;
+  return pos % 2 === 0 || pos >= 25;
+}
+function isMysteryBox(levelId, colIdx, boxIdx, headIdx, isCustom) {
+  if (boxIdx <= headIdx) return false;
+  if (!isMysteryStage(levelId, isCustom)) return false;
+  const pos = posOf(levelId);
+  const rate = pos >= 30 ? 42 : pos >= 18 ? 36 : 30;
+  return (hashInt(levelId * 37 + colIdx * 13, boxIdx + 5) % 100) < rate;
+}
+// 👑 女王さまのおねだり（ステージごとの任意サブ目標・クリアで特別ごほうび）
+function makeRoyalRequest(levelId, L, rc) {
+  if (!L || L.custom) return null;
+  const pos = posOf(levelId);
+  if (pos < 4) return null;
+  const h = hashInt(levelId, 777) % 4;
+  if (h === 0) {
+    const need = pos >= 20 ? 2 : 1;
+    return { type: 'chain', need, cur: 0, done: false, failed: false, coins: 40, food: 20, label: '先読み連鎖を' + need + '回きめる', short: '⚡連鎖×' + need };
+  }
+  if (h === 1) {
+    return { type: 'noassist', need: 1, cur: 0, done: false, failed: false, coins: 45, food: 20, label: 'ヒント・もどすなしでクリア', short: '🧠ノーアシスト' };
+  }
+  if (h === 2) {
+    if (pos <= 18) {
+      return { type: 'slotmax', maxSlots: 3, done: false, failed: false, coins: 45, food: 20, label: 'スロット3つ以内でクリア', short: '📦スロット3以内' };
+    }
+    const target = Math.min(45, 20 + Math.floor(pos / 5) * 3);
+    return { type: 'combo', need: target, cur: 0, done: false, failed: false, coins: 40, food: 20, label: target + 'コンボ以上を達成する', short: '🔥' + target + 'コンボ' };
+  }
+  // h === 3: 指定色を一番最初にぜんぶ運びきる
+  const totals = new Map();
+  for (let i = 0; i < L.grid.length; i++) {
+    const c = L.grid[i];
+    if (c >= 0) totals.set(c, (totals.get(c) || 0) + 1);
+  }
+  if (totals.size >= 2 && rc) {
+    let bestC = -1, bestTot = 1e9;
+    for (const [c, tot] of totals) {
+      if ((rc.get(c) || 0) > 0 && tot < bestTot) { bestTot = tot; bestC = c; }
+    }
+    if (bestC >= 0) {
+      const cn = COLOR_NAME[bestC] || 'この色';
+      return { type: 'firstcolor', color: bestC, colorName: cn, initColors: [...totals.keys()], done: false, failed: false, coins: 50, food: 25, label: '「' + cn + '」を最初にぜんぶ運ぶ', short: '🍬' + cn + '先取り' };
+    }
+  }
+  return { type: 'chain', need: 1, cur: 0, done: false, failed: false, coins: 40, food: 20, label: '先読み連鎖を1回きめる', short: '⚡連鎖×1' };
+}
+const CHAIN_QUEEN_LINES = {
+  3: [
+    '見事な采配ですわ！みんな張り切ってるのね♪',
+    'まあ素敵！息ぴったりの大行進ですわ！',
+    '指揮官さんのおかげで王国が大にぎわいね♪',
+    'おみごと！甘い香りがいっぱい届くわ〜！'
+  ],
+  4: [
+    'まあ！王国の名軍師ですわ！！お茶会を開きましょう♪',
+    'すばらしい連携！みんなの誇りですわ！！',
+    'なんて美しい大行進なの！拍手が止まりませんわ！'
+  ]
+};
+
 AF_LOADED.push('base.js');

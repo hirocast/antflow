@@ -786,6 +786,10 @@ function pickCube(a) {
   if (R) {
     R.candies++; a.foodCarry = fev ? 2 : 1;
     if (G.combo > R.maxCombo) R.maxCombo = G.combo;
+    if (G.royalReq && !G.royalReq.done && !G.royalReq.failed && G.royalReq.type === 'combo') {
+      G.royalReq.cur = Math.max(G.royalReq.cur || 0, G.combo);
+      if (G.royalReq.cur >= G.royalReq.need && typeof completeRoyalRequest === 'function') completeRoyalRequest();
+    }
     if (fev && R.candies % 4 === 0) R.fcoin++;
     if (G.gold.has(a.cell)) {
       G.gold.delete(a.cell); R.gold++;
@@ -838,8 +842,11 @@ function hasActiveSlotBox() {
 function updateAnts(dt, rdt) {
   const activeBox = hasActiveSlotBox();
   const comboSteps = (activeBox || G.comboGrace > 0) ? Math.floor(G.combo / 100) : 0;
-  const comboMul = comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1;
-  const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * comboMul, gap = gapCells();
+  const dRule = G.dailyChallenge && G.dailyChallenge.levelId === G.levelId ? G.dailyChallenge.rule : null;
+  const dSpd = dRule && dRule.id === 'speed' ? 1.35 : 1;
+  const dCombo = (dRule && dRule.id === 'queen' && (activeBox || G.comboGrace > 0) && G.combo >= 5) ? 0.3 : 0;
+  const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + dCombo;
+  const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * comboMul * dSpd, gap = gapCells();
   _antVbs.length = 0;
   for (let k = 0, len = G.ants.length; k < len; k++) {
     const a = G.ants[k];
@@ -1495,6 +1502,32 @@ function drawBox(x, y, sz, ci, num, o, g) {
   }
   if (al !== 1) g.globalAlpha = 1;
 }
+function drawMysteryBox(x, y, sz, alpha, g) {
+  g = g || ctx;
+  const w = sz, h = sz * 0.82, r = sz * 0.25;
+  g.save();
+  if (alpha != null && alpha !== 1) g.globalAlpha = alpha;
+  g.translate(x, y);
+  g.fillStyle = 'rgba(84,48,22,.22)'; ell(g, 0, h * 0.52, w * 0.46, sz * 0.075); g.fill();
+  g.fillStyle = '#c88c4b'; roundRect(g, -w / 2, -h / 2, w, h, r); g.fill();
+  const gr = g.createLinearGradient(0, -h / 2, 0, h * 0.42);
+  gr.addColorStop(0, '#fff7d6'); gr.addColorStop(0.55, '#ffd98a'); gr.addColorStop(1, '#f3b75c');
+  g.fillStyle = gr; roundRect(g, -w / 2, -h / 2, w, h * 0.88, r); g.fill();
+  // ピンクのリボン十字
+  g.fillStyle = 'rgba(255,112,158,.78)';
+  g.fillRect(-w * 0.09, -h / 2 + 1, w * 0.18, h * 0.86);
+  g.fillRect(-w / 2 + 2, -h * 0.12, w - 4, h * 0.18);
+  g.strokeStyle = 'rgba(255,252,240,.92)'; g.lineWidth = Math.max(1.4, sz * 0.044);
+  roundRect(g, -w / 2 + 1, -h / 2 + 1, w - 2, h - 2, r); g.stroke();
+  g.strokeStyle = 'rgba(130,74,28,.38)'; g.lineWidth = Math.max(1, sz * 0.026);
+  roundRect(g, -w / 2, -h / 2, w, h, r); g.stroke();
+  // 中央の「？」マーク
+  const fs = Math.max(10, sz * 0.42);
+  g.font = fnt(900, fs); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(2.4, fs * 0.24); g.strokeStyle = '#6d3920'; g.strokeText('?', 0, h * 0.06);
+  g.fillStyle = '#fffdf8'; g.fillText('?', 0, h * 0.06);
+  g.restore();
+}
 function drawZz(x, y, sz, g) {
   g = g || ctx;
   const r = Math.max(7, sz * 0.16), bob = Math.sin(G.rt * 3) * 2;
@@ -1521,6 +1554,7 @@ function renderTrayTo(g, needHc) {
   ell(g, L + TW - 12, trayTop + 3, 7.5, 3.8, 0.45); g.fill();
   let maxShow = 1;
   while (maxShow < TRAY_MAX && trayHeadY + (TY[maxShow] + 0.41 * TSC[maxShow]) * headSize <= CH - 12) maxShow++;
+  const isCustomLv = !!(G.level && G.level.custom);
   for (let j = 0; j < G.s.cols.length; j++) {
     const col = G.s.cols[j], h = G.s.heads[j], rest = col.length - h;
     let x = trayX(j);
@@ -1540,7 +1574,11 @@ function renderTrayTo(g, needHc) {
       const rr = (k === 0 && G.hc) ? (G.hc[j] || 0) : 0;
       const y = trayHeadY + lerp(TY[k], TY[k + 1], fr) * headSize;
       const al = k === maxShow - 1 ? 1 - fr : 1;
-      drawBox(x, y, s, b.c, b.n, { alpha: al, numY: k > 0 ? 0.22 : 0.1, sx, sy }, g);
+      if (k > 0 && typeof isMysteryBox === 'function' && isMysteryBox(G.levelId, j, h + k, h, isCustomLv)) {
+        drawMysteryBox(x, y, s, al, g);
+      } else {
+        drawBox(x, y, s, b.c, b.n, { alpha: al, numY: k > 0 ? 0.22 : 0.1, sx, sy }, g);
+      }
       if (k === 0 && G.scanId === G.levelId && rr >= b.n) {
         const p = 0.5 + 0.5 * Math.sin(G.rt * 6);
         g.strokeStyle = 'rgba(63,174,127,' + (0.75 + 0.25 * p) + ')'; g.lineWidth = 3.5;
@@ -1775,6 +1813,14 @@ function drawPreview() {
   const tw = ctx.measureText(msg).width + 24, ty = Math.max(16, oy - cs + 14);
   ctx.fillStyle = '#fff'; roundRect(ctx, mx - tw / 2, ty - 14, tw, 28, 14); ctx.fill();
   ctx.fillStyle = '#5a3d5c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(msg, mx, ty);
+  if (P.wake > 0) {
+    const wMsg = '⚡ スロットの ' + P.wake + '箱が目覚める！（' + (P.wake + 1) + 'れんさ！）';
+    ctx.font = fnt(900, 12.5);
+    const wtw = Math.min(CW - 16, ctx.measureText(wMsg).width + 22), wty = ty + 28;
+    ctx.fillStyle = '#fff5cc'; roundRect(ctx, mx - wtw / 2, wty - 13, wtw, 26, 13); ctx.fill();
+    ctx.strokeStyle = '#ffaa22'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#9a4400'; ctx.fillText(wMsg, mx, wty, wtw - 14);
+  }
 }
 function getLv1RecCol() {
   const s = G.s;
@@ -2786,6 +2832,95 @@ function drawSkillFx() {
     }
   }
 }
+function drawStageRibbons() {
+  if (!G.s || G.overlay || G.preview || G.skillBanner) return;
+  const mx = bcx();
+  const topY = oy >= 34 ? Math.max(4, oy - 28) : 6;
+  ctx.save();
+  // 1) 挑戦状ゴースト対戦バー
+  if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) {
+    const rc = G.rivalChallenge;
+    const tot = Math.max(1, (G.level && G.level.total) || 1);
+    const myPct = clamp(1 - (G.vleft / tot), 0, 1);
+    const elapsed = (G.run && G.run.started) ? (G.run.time || 0) : 0;
+    const ghostPct = clamp(elapsed / Math.max(0.5, rc.targetSec), 0, 1);
+    const w = Math.min(CW - 18, Math.max(220, (G.s.W + 2) * cs));
+    const h = 30, x = mx - w / 2, y = topY;
+    ctx.fillStyle = 'rgba(42,20,56,0.86)';
+    roundRect(ctx, x, y, w, h, 15); ctx.fill();
+    ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 1.8; ctx.stroke();
+    const diff = myPct - ghostPct;
+    const status = !G.run || !G.run.started
+      ? '⚔️ ' + rc.name + '（' + rc.targetSec + '秒）に挑戦！'
+      : (diff >= 0.04 ? '🔥 リード中！' : diff >= -0.04 ? '⚡ 接戦！' : '💨 追い上げ！');
+    ctx.font = fnt(900, 10.5); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff9e6';
+    ctx.fillText(status, x + 10, y + 10, w - 76);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ffe07d';
+    ctx.fillText('目標 ' + rc.targetSec + '秒', x + w - 10, y + 10);
+    // 進捗レーン
+    const bx = x + 10, bw = w - 20, by = y + 20, bh = 5;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    roundRect(ctx, bx, by, bw, bh, 3); ctx.fill();
+    // 自分の進捗バー
+    ctx.fillStyle = '#5ee89c';
+    roundRect(ctx, bx, by, Math.max(4, bw * myPct), bh, 3); ctx.fill();
+    // ゴーストピン（赤ピンク）
+    const gx = bx + bw * ghostPct;
+    ctx.fillStyle = '#ff6b98'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(gx, by + bh / 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 自分ピン（黄緑）
+    const ux = bx + bw * myPct;
+    ctx.fillStyle = '#4be08a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(ux, by + bh / 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  // 2) きょうのチャレンジ特別ルールリボン
+  if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId && G.dailyChallenge.rule) {
+    const rule = G.dailyChallenge.rule;
+    const txt = rule.ico + ' 本日の特別ルール：' + rule.name + '（' + rule.short + '）';
+    ctx.font = fnt(900, 11);
+    const w = Math.min(CW - 16, ctx.measureText(txt).width + 22), h = 23, x = mx - w / 2, y = topY;
+    ctx.fillStyle = 'rgba(255,246,214,0.95)';
+    roundRect(ctx, x, y, w, h, 12); ctx.fill();
+    ctx.strokeStyle = '#f2a428'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = '#7c3f00'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, mx, y + h / 2 + 0.5, w - 14);
+    ctx.restore();
+    return;
+  }
+  // 3) 女王さまのおねだり（サブ目標）
+  const req = G.royalReq;
+  if (req && !(req.failed && req.failT && G.rt - req.failT > 2.6)) {
+    let alpha = 1;
+    if (req.failed && req.failT) alpha = clamp(1 - (G.rt - req.failT - 1.6) / 1.0, 0, 1);
+    ctx.globalAlpha = alpha;
+    let txt = '';
+    if (req.done) txt = '👑 おねだり達成！ +🪙' + req.coins + ' 🍬' + req.food;
+    else if (req.failed) txt = '👑 おねだり：また今度ね♪';
+    else {
+      const prog = req.type === 'chain' && req.need > 1 ? ' (' + (req.cur || 0) + '/' + req.need + ')'
+        : req.type === 'combo' ? ' (' + (req.cur || 0) + '/' + req.need + ')' : '';
+      txt = '👑 おねだり：' + req.label + prog;
+    }
+    ctx.font = fnt(800, 10.5);
+    const hasDot = !req.done && !req.failed && req.type === 'firstcolor' && HEX[req.color];
+    const w = Math.min(CW - 16, ctx.measureText(txt).width + (hasDot ? 34 : 20)), h = 22, x = mx - w / 2, y = topY;
+    ctx.fillStyle = req.done ? 'rgba(232,255,238,0.96)' : req.failed ? 'rgba(246,238,244,0.88)' : 'rgba(255,244,249,0.93)';
+    roundRect(ctx, x, y, w, h, 11); ctx.fill();
+    ctx.strokeStyle = req.done ? '#45b878' : req.failed ? '#c8b2c0' : '#ff98b8'; ctx.lineWidth = 1.6; ctx.stroke();
+    if (hasDot) {
+      ctx.fillStyle = HEX[req.color];
+      ctx.beginPath(); ctx.arc(x + 12, y + h / 2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    ctx.fillStyle = req.done ? '#1a6e42' : req.failed ? '#8a6f7f' : '#8a2b52';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, mx + (hasDot ? 6 : 0), y + h / 2 + 0.5, w - (hasDot ? 24 : 14));
+  }
+  ctx.restore();
+}
 function draw() {
   if (G.boardDirty) renderBoard();
   else if (G.boardSoft && G.rt - (G.boardT || 0) > 0.8) updateSoilHoles();
@@ -2793,7 +2928,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(boardCv, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawFoodStorage(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawBgmBanner();
+  drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawFoodStorage(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawStageRibbons(); drawBgmBanner();
 }
 
 /* ================= 全画面エフェクト（紙吹雪・花火・商用リッチ演出） ================= */

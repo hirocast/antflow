@@ -686,6 +686,22 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  }
  body.wide footer{align-self:flex-end;width:var(--pw);max-width:100%;padding-left:6px}
  body.wide .fb,body.wide #bSkill{max-width:none}
+ .arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px;text-align:left}
+ .arcade-item{display:flex;flex-direction:column;gap:3px;padding:10px 9px;border-radius:16px;border:2px solid #cbeed9;background:linear-gradient(180deg,#ffffff,#eefbf3);color:var(--ink);font-family:var(--rf);cursor:pointer;text-align:left;box-shadow:0 3px 0 #bfe6ce;transition:transform .12s}
+ .arcade-item:active{transform:translateY(2px);box-shadow:none}
+ .arcade-item .ai-ico{font-size:24px;line-height:1.1}
+ .arcade-item b{font-size:12px;color:#1b6a44;line-height:1.25}
+ .arcade-item small{font-size:10px;color:#5d7267;font-weight:700;line-height:1.3}
+ .res-chal{display:none;margin:8px 0;padding:9px 11px;border-radius:16px;border:2px solid #ffcf4a;background:linear-gradient(135deg,#fff9dc,#fff0f6);text-align:center;box-shadow:0 3px 0 #e6b84c}
+ .res-chal.on{display:block}
+ .res-chal.win{border-color:#44c47a;background:linear-gradient(135deg,#eafff2,#fffad8);box-shadow:0 3px 0 #5bc48a}
+ .res-chal b{display:block;font-size:13px;color:#8a2e52;margin-bottom:3px}
+ .res-chal.win b{color:#15703e}
+ .res-chal p{margin:0 0 6px;font-size:11px;font-weight:800;color:#6e4b5c}
+ #ov-challenge .card{border-color:#ffcf4a;background:linear-gradient(180deg,#fffef6,#fff3f8)}
+ #chalCv{display:block;width:96px;height:96px;margin:6px auto 8px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 12px rgba(120,60,90,.18);background:#fff9eb}
+ .chal-meta{background:#fff;border:2px solid #ffe0a3;border-radius:14px;padding:8px 10px;margin:6px 0 10px;font-size:12px;font-weight:800;color:#6e3f18;line-height:1.55}
+ .chal-meta b{color:#c03060}
 `;
   document.head.appendChild(st);
 })();
@@ -850,9 +866,9 @@ function handleTalkLikeClick(e) {
   $('#viewTalkBox').addEventListener('click', handleTalkLikeClick);
   const cr = document.createElement('div'); cr.className = 'cfrow clear-foot';
   $('#bNext').parentNode.insertBefore(cr, $('#bNext'));
-  cr.insertAdjacentHTML('beforebegin', '<div id="clearNextGoal" class="ngoal"></div>');
+  cr.insertAdjacentHTML('beforebegin', '<div class="res-chal" id="resChallengeBox"></div><div id="clearNextGoal" class="ngoal"></div>');
   cr.appendChild($('#bNext')); cr.appendChild($('#bReplay'));
-  cr.insertAdjacentHTML('afterend', '<button class="big mint" id="bClearQueen">👑 女王さまに食べ物をあげる</button><div class="clear-shop-tip" id="clearShopTip" style="display:none"><span>💡 ★★★には女王育成やスキン強化が効果的！</span><button type="button" id="bClearShop">🛒 ショップ</button></div><div class="cfrow"><button class="big sec" id="bClearShare">📣 シェアする</button><button class="big sec" id="bClearHome">🏠 ホームへ</button></div><button class="big mint" id="bClearA2hs" style="display:none">📲 ホーム画面に追加して広く遊ぶ</button>');
+  cr.insertAdjacentHTML('afterend', '<button class="big mint" id="bClearQueen">👑 女王さまに食べ物をあげる</button><div class="clear-shop-tip" id="clearShopTip" style="display:none"><span>💡 ★★★には女王育成やスキン強化が効果的！</span><button type="button" id="bClearShop">🛒 ショップ</button></div><button class="big gold-soft" id="bClearChallenge">⚔️ 挑戦状URLを送る（タイム勝負）</button><div class="cfrow"><button class="big sec" id="bClearShare">📣 シェアする</button><button class="big sec" id="bClearHome">🏠 ホームへ</button></div><button class="big mint" id="bClearA2hs" style="display:none">📲 ホーム画面に追加して広く遊ぶ</button>');
   if ($('#bSetClose')) {
     const sf = document.createElement('div'); sf.className = 'cfrow set-foot';
     $('#bSetClose').parentNode.insertBefore(sf, $('#bSetClose'));
@@ -874,7 +890,7 @@ function handleTalkLikeClick(e) {
   const titleHelpRow = $('#bTitleAlbum')?.closest('.cfrow') || $('#bTitleAlbum');
   if (titleHelpRow) titleHelpRow.insertAdjacentHTML('afterend', '<div class="cfrow" style="margin-top:8px"><button class="big sec" id="bTitleSet">⚙️ せってい</button><button class="big sec" id="bTitleFeedback">💬 要望・不具合</button></div>');
   const titleCard = $('#ov-title .card');
-  if (titleCard) titleCard.insertAdjacentHTML('beforeend', '<div class="cfrow" style="margin-top:8px"><button class="big mint" id="bTitleDrop">🎨 ドロップぬりえ</button><button class="big mint" id="bTitleTsum">🎮 ありんこチェイン</button></div><div class="cfrow" style="margin-top:8px"><button class="big mint" id="bTitleDrop2">🖌️ ドロップぬりえDX</button><button class="big mint" id="bTitleTsum2">🐜 ありんこチェインDX</button></div><div class="cfrow" style="margin-top:8px"><button class="big mint" id="bTitleSnipe">🎯 ピクセルスナイプ</button><button class="big mint" id="bTitleBounce">🏓 ピクセルアート崩し</button></div><button class="big mint" id="bTitleA2hs" style="display:none;margin-top:8px">📲 ホーム画面に追加して広く遊ぶ</button>');
+  if (titleCard) titleCard.insertAdjacentHTML('beforeend', '<button class="big mint" id="bTitleArcade" style="margin-top:8px">🎮 ミニゲームあそび場（全6種）</button><button class="big mint" id="bTitleA2hs" style="display:none;margin-top:8px">📲 ホーム画面に追加して広く遊ぶ</button>');
   // あそびかた：ページめくり式に作りかえる
   $('#ov-help .help').innerHTML =
     '<div class="hpic" id="hPic"><canvas id="hCv"></canvas><b class="hnum" id="hNum"></b></div>' +
@@ -965,6 +981,26 @@ function handleTalkLikeClick(e) {
       '<div class="story-log" id="storyLog"></div>' +
       '<div class="story-note" id="storyNote" style="display:none"></div>' +
       '<div class="cfrow"><button class="big pulse" id="bStoryNext">つぎへ ▶</button><button class="big sec" id="bStoryAll">ぜんぶ見る</button></div>' +
+    '</div></div>' +
+    '<div class="ov" id="ov-arcade"><div class="card">' +
+      '<h2>🎮 ミニゲームあそび場</h2>' +
+      '<p class="fine">ひだまりコロニーの息抜きあそび！好きなミニゲームをえらんでね🐜✨</p>' +
+      '<div class="arcade-grid">' +
+        '<button type="button" class="arcade-item" id="bTitleDrop"><span class="ai-ico">🎨</span><b>ドロップぬりえ</b><small>色を落としてドット絵を完成！</small></button>' +
+        '<button type="button" class="arcade-item" id="bTitleDrop2"><span class="ai-ico">🖌️</span><b>ドロップぬりえDX</b><small>大盤面＆コンボの豪華版！</small></button>' +
+        '<button type="button" class="arcade-item" id="bTitleTsum"><span class="ai-ico">🎮</span><b>ありんこチェイン</b><small>同じ色をなぞって大連鎖！</small></button>' +
+        '<button type="button" class="arcade-item" id="bTitleTsum2"><span class="ai-ico">🐜</span><b>ありんこチェインDX</b><small>スキル＆爽快コンボ強化版！</small></button>' +
+        '<button type="button" class="arcade-item" id="bTitleSnipe"><span class="ai-ico">🎯</span><b>ピクセルスナイプ</b><small>ねらって撃ち抜く射的パズル！</small></button>' +
+        '<button type="button" class="arcade-item" id="bTitleBounce"><span class="ai-ico">🏓</span><b>ピクセルアート崩し</b><small>ボールでブロックを爽快ブレイク！</small></button>' +
+      '</div>' +
+      '<button class="big sec" id="bArcadeClose">🏠 ホームへもどる</button>' +
+    '</div></div>' +
+    '<div class="ov" id="ov-challenge"><div class="card">' +
+      '<h2>⚔️ 挑戦状が届いたよ！</h2>' +
+      '<canvas id="chalCv" width="96" height="96"></canvas>' +
+      '<div class="chal-meta" id="chalMeta"></div>' +
+      '<button class="big pulse" id="bChalStart">⚔️ この記録に挑戦する！</button>' +
+      '<button class="big sec" id="bChalCancel">あとで（ホームへ）</button>' +
     '</div></div>');
 })();
 
@@ -1509,6 +1545,7 @@ function showDaily() {
 function loadLevel(id, opts) {
   id = clamp(id, 1, TOTAL);
   if (!(opts && opts.daily)) G.dailyChallenge = null;
+  if (!(opts && opts.rival)) G.rivalChallenge = null;
   G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.pendingJam = false;
   const tok = ++G.loadTok;
   const tm = setTimeout(() => { if (tok === G.loadTok && G.loading && !G.overlay) showOv('load'); }, 150);
@@ -1522,20 +1559,64 @@ function loadLevel(id, opts) {
 window.AF_startDailyChallenge = function (stagePos, dayId) {
   const pos = clamp(Math.floor(Number(stagePos) || 5), 1, TOTAL);
   const id = idAt(pos);
-  G.dailyChallenge = { dayId: String(dayId || ''), stagePos: pos, levelId: id };
+  const dId = String(dayId || dayKey(0));
+  const rule = typeof getDailyRule === 'function' ? getDailyRule(dId) : null;
+  G.dailyChallenge = { dayId: dId, stagePos: pos, levelId: id, rule };
+  G.rivalChallenge = null;
   G.reveal = null; G.clearTok++;
   hideOv();
   loadLevel(id, { daily: true });
-  toast('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！');
+  toast(rule ? ('⚡ きょうのチャレンジ（Lv.' + pos + '）｜' + rule.ico + ' ' + rule.name + '！') : ('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！'), 3200);
 };
 function pickGold(L) {
   const set = new Set(), cells = [];
-  if (posOf(L.id) <= 2 || Math.random() > (G.perk.gold >= 2 ? 0.9 : 0.6)) return set;
+  const dRule = G.dailyChallenge && G.dailyChallenge.levelId === L.id ? G.dailyChallenge.rule : null;
+  const gold2x = !!(dRule && dRule.id === 'gold2x');
+  if (!gold2x && (posOf(L.id) <= 2 || Math.random() > (G.perk.gold >= 2 ? 0.9 : 0.6))) return set;
   for (let i = 0; i < L.grid.length; i++) if (L.grid[i] >= 0) cells.push(i);
   if (!cells.length) return set;
-  const n = Math.min(8 + Math.max(0, G.perk.gold - 2) * 2, Math.max(1, Math.round(cells.length / 220)) * G.perk.gold);
+  const baseN = Math.min(8 + Math.max(0, G.perk.gold - 2) * 2, Math.max(1, Math.round(cells.length / 220)) * G.perk.gold);
+  const n = gold2x ? Math.min(cells.length, Math.max(4, baseN * 2)) : baseN;
   for (let k = 0; k < n * 4 && set.size < n; k++) set.add(cells[Math.floor(Math.random() * cells.length)]);
   return set;
+}
+function completeRoyalRequest() {
+  const req = G.royalReq;
+  if (!req || req.done || req.failed) return;
+  req.done = true;
+  if (typeof Sound.gold === 'function') Sound.gold();
+  popup('👑 おねだり達成！ +🪙' + req.coins, bcx(), oy + (G.s ? G.s.H * cs * 0.25 : 60), '#ffd23f');
+  for (let p = 0; p < 10; p++) {
+    G.parts.push({ x: bcx(), y: oy + 26, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 140 - 30, life: 0, max: 0.6, col: p % 2 ? '#ffd23f' : '#ff8fb3', s: 4, star: true });
+  }
+}
+function failRoyalRequest() {
+  const req = G.royalReq;
+  if (!req || req.done || req.failed) return;
+  req.failed = true;
+  req.failT = G.rt;
+}
+function checkRoyalRequestAfterMove(wokenCount) {
+  const req = G.royalReq;
+  if (!req || req.done || req.failed || !G.s) return;
+  if (req.type === 'slotmax') {
+    if (G.s.boxes.length > req.maxSlots) failRoyalRequest();
+  } else if (req.type === 'chain') {
+    if (wokenCount > 0) {
+      req.cur = (req.cur || 0) + 1;
+      if (req.cur >= req.need) completeRoyalRequest();
+    }
+  } else if (req.type === 'firstcolor') {
+    const rem = new Set();
+    for (let i = 0; i < G.s.grid.length; i++) if (G.s.grid[i] >= 0) rem.add(G.s.grid[i]);
+    if (!rem.has(req.color)) {
+      completeRoyalRequest();
+    } else if (Array.isArray(req.initColors)) {
+      for (const c of req.initColors) {
+        if (c !== req.color && !rem.has(c)) { failRoyalRequest(); break; }
+      }
+    }
+  }
 }
 function applyLevel(id, L) {
   if (G.scanId !== id) G.scanId = 0;
@@ -1544,29 +1625,39 @@ function applyLevel(id, L) {
   // アリの歩く速さ。ANT_RATE を変えると全体の速さが変わる（1＝前の速さ、0.5＝半分）
   const ANT_RATE = 0.43;
   G.antSpeed = clamp((L.W + L.H) * 0.36, 8, 42) * ANT_RATE;
-  G.run = { started: false, done: false, time: 0, candies: 0, food: 0, maxCombo: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0, freeU: G.perk.freeUndo, freeH: G.perk.freeHint, newTalks: [], bingoSnap: bingoSnapshot() };
+  G.run = { started: false, done: false, time: 0, candies: 0, food: 0, maxCombo: 0, maxChain: 0, chainCoins: 0, chainCount: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0, freeU: G.perk.freeUndo, freeH: G.perk.freeHint, newTalks: [], bingoSnap: bingoSnapshot() };
   G.par = parTimes(L); G.waitIds = new Set(); G.timerShown = -9;
   endFever();
-  const carryFever = (!L.custom && !G.firstSim && !G.dailyChallenge) ? clamp(save.feverG || 0, 0, 0.85) : 0;
-  const streakCharge = (!G.firstSim && !G.dailyChallenge && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
-  G.fever.g = Math.min(0.85, carryFever + streakCharge);
+  const isRival = !!(G.rivalChallenge && G.rivalChallenge.levelId === id);
+  const dRule = G.dailyChallenge && G.dailyChallenge.levelId === id ? G.dailyChallenge.rule : null;
+  const carryFever = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival) ? clamp(save.feverG || 0, 0, 0.85) : 0;
+  const streakCharge = (!G.firstSim && !G.dailyChallenge && !isRival && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
+  G.fever.g = (dRule && dRule.id === 'fever50') ? 0.5 : Math.min(0.85, carryFever + streakCharge);
   G.skill = null;
   G.gold = pickGold(L);
   if (posOf(id) !== 1) G.firstSim = false;
-  if (!L.custom && !G.firstSim && !G.dailyChallenge) { save.level = id; persist(); }
+  if (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival) { save.level = id; persist(); }
   layout(); resetVisual();
+  G.royalReq = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && typeof makeRoyalRequest === 'function')
+    ? makeRoyalRequest(id, L, G.rc)
+    : null;
   G.clearShown = false; G.loading = false;
   G.oneColNotified = false; G.oneColT = 0; G.lpNotified = false; G.almostNotified = false; G.lastTapT = G.rt;
   if (typeof hideMicroGuide === 'function') hideMicroGuide();
   G.recCol = -1; G.maskAlpha = 0; G.pickFlashes = []; G.newReachFlashes = []; G.assignFlashes = []; G.prevVisReach = null; G.tapFlash = null;
   if (G.fever.g > 0 && !G.overlay) {
     const pctStr = Math.round(G.fever.g * 100) + '%';
-    const msg = carryFever > 0 && streakCharge > 0
-      ? '🔥 もちこし＋' + G.streak + '連続! FEVER ' + pctStr
-      : carryFever > 0
-        ? '🔥 ゲージもちこし! FEVER ' + pctStr
-        : '🔥 ' + G.streak + '連続! FEVER+' + pctStr;
+    const msg = (dRule && dRule.id === 'fever50')
+      ? '🔥 特別ルール！FEVER ' + pctStr + ' スタート！'
+      : carryFever > 0 && streakCharge > 0
+        ? '🔥 もちこし＋' + G.streak + '連続! FEVER ' + pctStr
+        : carryFever > 0
+          ? '🔥 ゲージもちこし! FEVER ' + pctStr
+          : '🔥 ' + G.streak + '連続! FEVER+' + pctStr;
     popup(msg, bcx(), oy + L.H * cs * 0.38, '#ffd23f');
+  }
+  if (!G.overlay && typeof isMysteryStage === 'function' && isMysteryStage(id, L.custom)) {
+    showMicroGuide('mystery', '🎁', 'おたのしみ箱とうじょう！', '後ろの「？」箱は先頭にくると正体がひらくよ！', 4.0);
   }
   Sound.setBgm(L.name, L.theme);
   if (!G.overlay) G.bgmBanner = save.settings.bgm !== false ? { title: Sound.bgmTitle(), t0: null } : null;
@@ -1672,16 +1763,71 @@ function onTapCol(j) {
     }
   }
   if (wokenSlots.length > 0) {
+    const chainLen = wokenSlots.length + 1;
+    const dRule = G.dailyChallenge && G.dailyChallenge.levelId === G.levelId ? G.dailyChallenge.rule : null;
+    const chainMul = (dRule && dRule.id === 'chain2x') ? 2 : 1;
+    const baseCoin = chainLen === 2 ? 15 : chainLen === 3 ? 45 : chainLen === 4 ? 90 : 150;
+    const cBonus = baseCoin * chainMul;
+    if (G.run) {
+      G.run.chainCoins = (G.run.chainCoins || 0) + cBonus;
+      G.run.chainCount = (G.run.chainCount || 0) + 1;
+      if (chainLen > (G.run.maxChain || 0)) G.run.maxChain = chainLen;
+    }
     if (typeof Sound.chain === 'function') Sound.chain(wokenSlots.length);
     if (G.fever.t <= 0) {
-      G.fever.g = Math.min(1, G.fever.g + 0.07 * wokenSlots.length);
+      G.fever.g = Math.min(1, G.fever.g + 0.075 * wokenSlots.length * chainMul);
       if (G.fever.g >= 1) startFever();
     }
-    if (wokenSlots.length >= 2) popup('⚡ ' + (wokenSlots.length + 1) + 'れんさ！', slotCX, slotY - slotSize * 1.3, '#ffd23f');
+    // 新しく置いたスロットから目覚めたスロットへ黄金の連鎖ビーム！
+    const fx0 = slotX(free), fy0 = slotY;
+    for (let wi = 0; wi < wokenSlots.length; wi++) {
+      const ws = wokenSlots[wi], fx1 = slotX(ws.slot), fy1 = slotY;
+      if (typeof addSkillFx === 'function') {
+        addSkillFx({ kind: 'beam', x0: fx0, y0: fy0, x1: fx1, y1: fy1, col: '#ffd23f', lw: 5, dur: 0.36, delay: wi * 0.04 });
+        addSkillFx({ kind: 'ring', x: fx1, y: fy1, r0: slotSize * 0.25, r1: slotSize * 1.15, col: '#ffd23f', fill: '#ffe88a', lw: 4, dur: 0.45, delay: wi * 0.04 });
+      }
+    }
+    if (chainLen === 2) {
+      popup('⚡ 2れんさ！ +🪙' + cBonus, slotCX, slotY - slotSize * 1.18, '#ffd23f');
+    } else if (chainLen === 3) {
+      G.slowmo = Math.max(G.slowmo || 0, 0.2);
+      popup('⚡ 3れんさ 大行進！ +🪙' + cBonus, slotCX, slotY - slotSize * 1.32, '#ffd23f', true);
+      G.skillBanner = {
+        title: '⚡ 3れんさ 大行進！ +🪙' + cBonus,
+        sub: '👑「' + (typeof CHAIN_QUEEN_LINES !== 'undefined' ? pick(CHAIN_QUEEN_LINES[3]) : '見事な采配ですわ！') + '」',
+        col: '#ffd23f', t0: G.rt, dur: 2.1
+      };
+      if (typeof Fx !== 'undefined' && Fx.burst) {
+        const cr = canvas.getBoundingClientRect();
+        Fx.burst(cr.left + slotCX, cr.top + slotY, 26, 280, ['star', 'dot']);
+      }
+    } else {
+      G.slowmo = Math.max(G.slowmo || 0, 0.3);
+      popup('🌟 ' + chainLen + 'れんさ ミラクル！ +🪙' + cBonus, slotCX, slotY - slotSize * 1.35, '#ff9ec8', true);
+      G.skillBanner = {
+        title: '🌟 ' + chainLen + 'れんさ ミラクル采配！ +🪙' + cBonus,
+        sub: '👑「' + (typeof CHAIN_QUEEN_LINES !== 'undefined' ? pick(CHAIN_QUEEN_LINES[4]) : '王国の名軍師ですわ！！') + '」',
+        col: '#ff7eb3', t0: G.rt, dur: 2.5
+      };
+      if (typeof Fx !== 'undefined' && Fx.burst) {
+        const cr = canvas.getBoundingClientRect();
+        Fx.burst(cr.left + slotCX, cr.top + slotY, 45, 360, ['star', 'conf', 'dot']);
+      }
+      if (typeof Sound.gold === 'function') Sound.gold();
+    }
   } else if (got === newN && newN >= 3) {
     if (typeof Sound.perfectBox === 'function') Sound.perfectBox();
     const tx = trayX(j), ty = trayHeadY;
     for (let p = 0; p < 6; p++) G.parts.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 150, vy: -Math.random() * 120 - 30, life: 0, max: 0.38, col: p === 0 ? '#ffd23f' : HEX[newC], s: Math.max(2.5, headSize * 0.11), star: p <= 2 });
+  }
+  // ❓ おたのしみ箱が先頭に来て正体が開いたときのパカッと演出
+  const newHead = s.heads[j];
+  if (newHead < s.cols[j].length && typeof isMysteryBox === 'function' && isMysteryBox(G.levelId, j, newHead, newHead - 1, !!(G.level && G.level.custom))) {
+    const tx = trayX(j), ty = trayHeadY, rb = s.cols[j][newHead];
+    for (let p = 0; p < 8; p++) {
+      G.parts.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 170, vy: -Math.random() * 130 - 35, life: 0, max: 0.44, col: p % 2 ? '#ffd23f' : HEX[rb.c], s: Math.max(2.5, headSize * 0.12), star: true });
+    }
+    popup('🎁 パカッ！', tx, ty - headSize * 0.58, '#ffd23f');
   }
   if (newId >= 0 && got === 0) G.waitIds.add(newId);
   G.trayOff[j] = trayGap;
@@ -1689,6 +1835,7 @@ function onTapCol(j) {
   G.hc = null;
   G.hintCol = -1; G.boardDirty = true; G.lastTapT = G.rt;
   Sound.tap(); haptic(8);
+  checkRoyalRequestAfterMove(wokenSlots.length);
   if (posOf(G.levelId) === 1 && (!save.cleared[G.levelId] || G.firstSim) && G.moves.length === 1 && got > 0) {
     popup('🐜 ゴー！', bcx(), oy + G.s.H * cs * 0.42, '#ffd23f');
   }
@@ -1717,9 +1864,14 @@ function onTapCol(j) {
 }
 function showPreview(j) {
   if (G.s.heads[j] >= G.s.cols[j].length || G.s.boxes.length >= SLOT_COUNT) return;
-  const t = cloneState(G.s), ev = [], b = place(t, j, ev), cells = [];
-  for (const e of ev) if (e.type === 'assign' && e.id === b.id) cells.push(...e.cells);
-  G.preview = { cells, c: b.c, n: b.n };
+  const t = cloneState(G.s), ev = [], b = place(t, j, ev), cells = [], wakeIds = new Set();
+  for (const e of ev) {
+    if (e.type === 'assign') {
+      if (e.id === b.id) cells.push(...e.cells);
+      else wakeIds.add(e.id);
+    }
+  }
+  G.preview = { cells, c: b.c, n: b.n, wake: wakeIds.size };
   if (!save.flags.lp) { save.flags.lp = 1; persist(); updateTip(); }
   haptic(10);
 }
@@ -2095,41 +2247,61 @@ setTimeout(preloadClearScenes, 2200);
 function showClear() {
   const isCustom = !!(G.level && G.level.custom);
   const id = G.levelId, isDaily = !!(G.dailyChallenge && !isCustom && G.dailyChallenge.levelId === id);
-  const pos = isCustom ? 1 : posOf(id), first = !isCustom && !isDaily && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
-  const R = G.run || { time: 0, candies: 0, food: 0, maxCombo: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0 };
+  const isRival = !!(G.rivalChallenge && !isCustom && G.rivalChallenge.levelId === id);
+  const dRule = isDaily ? G.dailyChallenge.rule : null;
+  const pos = isCustom ? 1 : posOf(id), first = !isCustom && !isDaily && !isRival && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
+  const R = G.run || { time: 0, candies: 0, food: 0, maxCombo: 0, maxChain: 0, chainCoins: 0, chainCount: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0 };
   G.clearShown = true; G.nextBusy = false; G.scanId = 0; refreshPrices();
   endFever();
-  if (!isCustom && !isDaily && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
+  if (!isCustom && !isDaily && !isRival && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
   G.streak = (G.streak || 0) + 1;
   const t = Math.max(0.1, Math.round(R.time * 10) / 10), par = G.par || parTimes(G.level), st = timeStars(t, par);
-  const prev = !isCustom && save.best[id], firstS3 = !isCustom && !isDaily && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
-  if (!isCustom && (!isDaily || save.cleared[id])) {
+  const prev = !isCustom && save.best[id], firstS3 = !isCustom && !isDaily && !isRival && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
+  if (!isCustom && ((!isDaily && !isRival) || save.cleared[id])) {
     save.best[id] = { s: Math.max(st, prev ? prev.s : 0), t: prev ? Math.min(prev.t, t) : t };
-    if (!isDaily) {
+    if (!isDaily && !isRival) {
       save.cleared[id] = 1;
       if (first && save.newArts.indexOf(id) < 0) save.newArts.push(id);
       if (pos <= save.maxLevel) save.maxLevel = Math.max(save.maxLevel, Math.min(TOTAL, pos + 1));
     }
   }
-  const nx = (isCustom || isDaily) ? 0 : nextOf(id);
-  if (!isCustom && !isDaily) save.level = nx || id;
+  const nx = (isCustom || isDaily || isRival) ? 0 : nextOf(id);
+  if (!isCustom && !isDaily && !isRival) save.level = nx || id;
+
+  // ---- 女王さまのおねだり（クリア時達成判定） ----
+  let reqWon = null;
+  if (G.royalReq && !G.royalReq.failed) {
+    if (G.royalReq.done || G.royalReq.type === 'noassist' || G.royalReq.type === 'slotmax') {
+      G.royalReq.done = true;
+      reqWon = G.royalReq;
+    }
+  }
 
   // ---- コインの計算（上手なほど増える） ----
   const lines = [], d = starsAt(pos);
   lines.push(['クリア（むずかしさ' + '★'.repeat(d) + '）', 10 + d * 4]);
   lines.push(['タイム ' + '★'.repeat(st) + '☆'.repeat(3 - st), [0, 5, 15, 30][st]]);
   if (G.streak >= 2) lines.push(['🔥 ' + G.streak + 'れんぞくクリア！', Math.min(50, G.streak * 10)]);
+  if (R.chainCoins > 0) lines.push(['⚡ 先読み連鎖（最大' + (R.maxChain || 2) + 'れんさ）', R.chainCoins]);
   if (R.maxCombo >= 5) lines.push(['さいだい ' + R.maxCombo + ' コンボ', Math.floor(R.maxCombo / 5)]);
   if (R.fevers) lines.push(['フィーバー ×' + R.fevers, R.fevers * 10 + R.fcoin]);
   if (R.gold) lines.push(['金のキャンディ ×' + R.gold, R.gold * 15]);
   if (R.nice) lines.push(['ナイス先読み ×' + R.nice, R.nice * 8]);
   if (!R.undos && !R.hints) lines.push(['もどす・ヒントなし', 15]);
+  if (reqWon) lines.push(['👑 女王さまのおねだり達成！（🍬+' + reqWon.food + '）', reqWon.coins]);
+  if (isRival) {
+    if (t < G.rivalChallenge.targetSec) lines.push(['⚔️ 挑戦状クリア勝利！', 50]);
+    else if (t === G.rivalChallenge.targetSec) lines.push(['⚔️ 挑戦状ドロー！', 30]);
+  }
   if (first) lines.push(['はじめてのクリア', 30]);
   if (firstS3) lines.push(['はじめての★★★', 40]);
-  const sub = lines.reduce((a, l) => a + l[1], 0), extra = Math.round(sub * (P.coin - 1)) + P.bonus;
+  const sub = lines.reduce((a, l) => a + l[1], 0);
+  if (dRule && dRule.id === 'nohint') lines.push(['🧠 純パズル道場ボーナス（+40%）', Math.round(sub * 0.4)]);
+  const extra = Math.round(sub * (P.coin - 1)) + P.bonus;
   if (extra > 0) lines.push(['女王さま・きせかえボーナス', extra]);
   const qBeforeLv = save.qlv, qBeforeExp = save.qexp, qBeforeNeed = qNeed(qBeforeLv);
-  const food = Math.round(R.food * P.food);
+  const dFoodMul = dRule && dRule.id === 'queen' ? 1.5 : dRule && dRule.id === 'nohint' ? 1.4 : 1;
+  const food = Math.round(R.food * P.food * dFoodMul) + (reqWon ? reqWon.food : 0);
   save.food += food;
   let fedFood = 0;
   const qGains = [], qNewStories = [];
@@ -2174,7 +2346,7 @@ function showClear() {
     lines.push(['⭐ スターロード ' + save.road * 10 + '★' + (tk ? '（🎟️+1）' : ''), 100]);
   }
   const total = lines.reduce((a, l) => a + l[1], 0);
-  const LINE_ORDER = ['クリア', 'はじめてのクリア', 'タイム', 'はじめての★★★', '🔥', 'もどす', 'さいだい', 'フィーバー', '金の', 'ナイス', '⭐', '女王'];
+  const LINE_ORDER = ['クリア', 'はじめてのクリア', 'タイム', 'はじめての★★★', '⚔️', '👑', '⚡', '🔥', '🧠', 'もどす', 'さいだい', 'フィーバー', '金の', 'ナイス', '⭐', '女王'];
   const lineRank = l => { const k = LINE_ORDER.findIndex(p => l[0].indexOf(p) === 0); return k < 0 ? 99 : k; };
   const shown = lines.map((l, i) => [l, i]).sort((a, b) => lineRank(a[0]) - lineRank(b[0]) || a[1] - b[1]).map(x => x[0]);
   save.coins += total;
@@ -2182,10 +2354,36 @@ function showClear() {
   if (nx) setTimeout(() => { if (tok === G.clearTok && G.overlay === 'clear') ensureLevel(nx, () => {}); }, 180);
 
   Sound.fanfare(); haptic(30); Sound.duck(1.25);
-  popText($('#clearTitle'), st === 3 ? 'パーフェクト！' : 'クリア！');
-  $('#clearLv').textContent = isCustom ? 'オリジナルステージ' : (isDaily ? '⚡ きょうのチャレンジ（Lv.' + pos + '）' : 'レベル ' + pos);
+  popText($('#clearTitle'), isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (st === 3 ? 'パーフェクト！' : 'クリア！'));
+  $('#clearLv').textContent = isCustom
+    ? 'オリジナルステージ'
+    : isDaily
+      ? '⚡ きょうのチャレンジ（Lv.' + pos + (dRule ? '・' + dRule.ico + dRule.name : '') + '）'
+      : isRival
+        ? '⚔️ 挑戦状バトル（Lv.' + pos + '）'
+        : 'レベル ' + pos;
   $('#clearName').textContent = '「' + G.level.name + '」がかんせい！';
-  G.lastShare = { pos, name: G.level.name, stars: st, sec: t, custom: isCustom, daily: isDaily, url: isCustom && G.level.shareUrl ? G.level.shareUrl : 'https://hirocast.github.io/antflow/' };
+  G.lastShare = { pos, name: G.level.name, stars: st, sec: t, maxChain: R.maxChain || 0, custom: isCustom, daily: isDaily, url: isCustom && G.level.shareUrl ? G.level.shareUrl : 'https://hirocast.github.io/antflow/' };
+  const chBtn = $('#bClearChallenge');
+  if (chBtn) chBtn.style.display = isCustom ? 'none' : '';
+  const chBox = $('#resChallengeBox');
+  if (chBox) {
+    if (isRival) {
+      const rc = G.rivalChallenge;
+      const escC = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const win = t < rc.targetSec, tie = t === rc.targetSec;
+      const diff = Math.abs(rc.targetSec - t).toFixed(1);
+      chBox.className = 'res-chal on' + (win ? ' win' : '');
+      chBox.innerHTML =
+        '<b>' + (win ? '🏆 勝利！' + escC(rc.name) + 'さんの記録を ' + diff + '秒 更新！'
+          : tie ? '🤝 引き分け！' + escC(rc.name) + 'さんとピッタリ ' + t + '秒！'
+            : '🔥 惜しい！' + escC(rc.name) + 'さんまで あと ' + diff + '秒！') + '</b>' +
+        '<p>あなた：' + t + '秒' + ((R.maxChain || 0) >= 2 ? '（最大' + R.maxChain + 'れんさ）' : '') + ' ／ 目標：' + rc.targetSec + '秒' + (rc.maxChain >= 2 ? '（最大' + rc.maxChain + 'れんさ）' : '') + '</p>';
+    } else {
+      chBox.className = 'res-chal';
+      chBox.innerHTML = '';
+    }
+  }
   if (typeof window.AF_onStageClear === 'function') {
     window.AF_onStageClear({
       candies: R.candies || 0,
@@ -2352,6 +2550,11 @@ function showClear() {
     $('#nextLabel').textContent = '⚡ きょうのチャレンジ記録';
     $('#nextName').textContent = 'タイム ' + t.toFixed(1) + '秒 · ランキングで確認しよう！';
     bn.textContent = '🏆 ランキングを見る';
+  } else if (isRival) {
+    nc.style.display = 'none';
+    $('#nextLabel').textContent = '⚔️ 挑戦状バトルおつかれさま！';
+    $('#nextName').textContent = '「挑戦状URLを送る」でリベンジ勝負を送れるよ！';
+    bn.textContent = '🏠 ホームへもどる';
   } else if (nx) {
     const na = getArt(nx);
     drawThumb(nc, na, 52, !save.cleared[nx]); nc.style.display = '';
@@ -3751,13 +3954,24 @@ function doUndo() {
   G.rewindTok++;
   G.s = G.undo[t]; G.undo.length = t; G.moves.length = t; G.queued = null;
   if (G.run) G.run.undos++;
+  if (G.royalReq && !G.royalReq.done && !G.royalReq.failed && G.royalReq.type === 'noassist') failRoyalRequest();
   resetVisual(); hideOv(); Sound.undo(); haptic(10); updateTip();
   toast(rescued ? '🐜 ありんこ応援レスキュー！解ける盤面までもどしたよ✨' : cnt > 1 ? '⏪ 解ける盤面（' + cnt + '手まえ）までもどしたよ！' : '↶ 1手もどしたよ！', 2400);
 }
 function doRetry() {
   if (G.loading || (G.overlay && G.overlay !== 'jam')) return;
+  const retryOpts = {
+    daily: !!(G.dailyChallenge && G.dailyChallenge.levelId === G.levelId),
+    rival: !!(G.rivalChallenge && G.rivalChallenge.levelId === G.levelId)
+  };
+  const runRetry = () => {
+    hideOv();
+    if (G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel) window.AF_loadCustomLevel(G.customArt);
+    else loadLevel(G.levelId, retryOpts);
+    Sound.undo();
+  };
   if (G.overlay === 'jam' || !G.moves || G.moves.length <= 2) {
-    hideOv(); loadLevel(G.levelId); Sound.undo();
+    runRetry();
     return;
   }
   confirmSpend({
@@ -3767,11 +3981,17 @@ function doRetry() {
     okLabel: 'やりなおす！'
   }, () => {
     if (G.loading || (G.overlay && G.overlay !== 'jam')) return;
-    hideOv(); loadLevel(G.levelId); Sound.undo();
+    runRetry();
   });
 }
 function doHint() {
   if (G.overlay || G.pendingWin || G.loading || !G.s) return;
+  const dRule = G.dailyChallenge && G.dailyChallenge.levelId === G.levelId ? G.dailyChallenge.rule : null;
+  if (dRule && dRule.id === 'nohint') {
+    Sound.deny(); haptic(18);
+    toast('🧠 本日は「純パズル道場」ルールのためヒント封印中！自力クリアで報酬+40%✨', 3000);
+    return;
+  }
   if (G.hintCol >= 0) {
     if (G.s.heads[G.hintCol] < G.s.cols[G.hintCol].length) G.tapFlash = { c: headBox(G.s, G.hintCol).c, t0: G.rt };
     toast('💡 光っている箱がおすすめだよ');
@@ -3793,6 +4013,7 @@ function doHint() {
   G.hintCol = j;
   if (G.s.heads[j] < G.s.cols[j].length) G.tapFlash = { c: headBox(G.s, j).c, t0: G.rt };
   if (G.run) G.run.hints++;
+  if (G.royalReq && !G.royalReq.done && !G.royalReq.failed && G.royalReq.type === 'noassist') failRoyalRequest();
   Sound.nice(); haptic(10);
   toast('💡 光っている箱がおすすめだよ！');
 }
@@ -5044,6 +5265,8 @@ on('#bHint', () => { Sound.init(); doHint(); });
 on('#bScan', () => { Sound.init(); doScan(); });
 on('#bSet', () => { G.fromTitle = false; showOv('settings'); });
 on('#bTitleSet', () => { Sound.init(); Sound.tap(); G.fromTitle = true; showOv('settings'); });
+on('#bTitleArcade', () => { Sound.init(); Sound.tap(); showOv('arcade'); });
+on('#bArcadeClose', () => { Sound.tap(); showOv('title'); });
 on('#bTitleDrop', () => { Sound.init(); Sound.tap(); if (typeof window.openMiniDrop === 'function') window.openMiniDrop(); });
 on('#bTitleDrop2', () => { Sound.init(); Sound.tap(); if (typeof window.openMiniDrop2 === 'function') window.openMiniDrop2(); });
 on('#bTitleTsum', () => { Sound.init(); Sound.tap(); if (typeof window.openMiniTsum === 'function') window.openMiniTsum(); });
@@ -5206,6 +5429,11 @@ on('#bNext', () => {
     if (window.AF_openRanking) window.AF_openRanking('daily', 'title'); else showOv('title');
     return;
   }
+  if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) {
+    G.reveal = null; G.clearTok++; G.rivalChallenge = null;
+    showOv('title');
+    return;
+  }
   const id = G.levelId, nx = nextOf(id);
   if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
   G.reveal = null; G.clearTok++;
@@ -5223,8 +5451,93 @@ on('#bReplay', () => {
   G.reveal = null; G.clearTok++; updateBadge(); hideOv();
   if (G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel) window.AF_loadCustomLevel(G.customArt);
   else if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) loadLevel(G.levelId, { daily: true });
+  else if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) loadLevel(G.levelId, { rival: true });
   else loadLevel(G.levelId);
 });
+function getMyChallengeNick() {
+  try {
+    const o = JSON.parse(localStorage.getItem('antflow-rank-cfg-v1') || '{}');
+    if (o && typeof o.nick === 'string' && o.nick.trim()) return o.nick.trim().slice(0, 14);
+  } catch (e) {}
+  try {
+    const mk = (localStorage.getItem('antflow-nick-v1') || '').trim();
+    if (mk && mk !== '名無しのありんこ') return mk.slice(0, 14);
+  } catch (e) {}
+  return '名軍師ありんこ';
+}
+on('#bClearChallenge', async () => {
+  Sound.tap();
+  const s = G.lastShare || { pos: 1, name: '', stars: 3, sec: 10, maxChain: 0, custom: false };
+  if (s.custom) return;
+  const nick = getMyChallengeNick();
+  const base = 'https://hirocast.github.io/antflow/';
+  const params = new URLSearchParams();
+  params.set('ch', String(s.pos || 1));
+  params.set('t', String(s.sec || 10));
+  if (s.maxChain >= 2) params.set('mc', String(s.maxChain));
+  params.set('n', nick);
+  const url = base + '?' + params.toString();
+  const chainPart = s.maxChain >= 2 ? '・最大' + s.maxChain + 'れんさ' : '';
+  const text = '⚔️【アントフロー挑戦状】\n' + nick + 'さんの記録（Lv.' + s.pos + (s.name ? '「' + s.name + '」' : '') + '：' + s.sec + '秒' + chainPart + '）を超えられるか！？🐜🔥\nURLからすぐゴースト対戦！\n#アントフロー';
+  if (navigator.share) {
+    try { await navigator.share({ title: '⚔️ アントフロー挑戦状！', text, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text + '\n' + url);
+      toast('⚔️ 挑戦状URLをコピーしたよ！友達に送って勝負しよう🔥', 3400);
+      return;
+    } catch (e) {}
+  }
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
+});
+on('#bChalStart', () => {
+  Sound.init(); Sound.tap();
+  const rc = G.pendingChallenge;
+  if (!rc) { showOv('title'); return; }
+  G.rivalChallenge = rc;
+  G.pendingChallenge = null;
+  G.reveal = null; G.clearTok++;
+  hideOv();
+  loadLevel(rc.levelId, { rival: true });
+  toast('⚔️ ' + rc.name + 'さんの記録（' + rc.targetSec + '秒）に挑戦スタート！', 3200);
+});
+on('#bChalCancel', () => {
+  Sound.tap();
+  G.pendingChallenge = null;
+  showOv('title');
+});
+(function checkIncomingChallengeUrl() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const chRaw = sp.get('ch'), tRaw = sp.get('t');
+    if (!chRaw || !tRaw) return;
+    const pos = clamp(parseInt(chRaw, 10) || 0, 1, TOTAL);
+    const targetSec = Math.round(parseFloat(tRaw) * 10) / 10;
+    if (!(pos >= 1 && targetSec >= 0.5 && targetSec <= 9999)) return;
+    const maxChain = clamp(parseInt(sp.get('mc') || '0', 10) || 0, 0, 9);
+    const name = String(sp.get('n') || 'ライバルありんこ').trim().slice(0, 14) || 'ライバルありんこ';
+    const levelId = idAt(pos);
+    const art = getArt(levelId);
+    const escC = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    G.pendingChallenge = { pos, levelId, targetSec, maxChain, name };
+    setTimeout(() => {
+      if (!G.pendingChallenge) return;
+      const cv = $('#chalCv');
+      if (cv && art && typeof drawThumb === 'function') drawThumb(cv, art, 96, false);
+      const meta = $('#chalMeta');
+      if (meta) {
+        meta.innerHTML =
+          '挑戦者：<b>' + escC(name) + '</b><br>' +
+          'ステージ：<b>Lv.' + pos + (art ? '「' + escC(art.n) + '」' : '') + '</b><br>' +
+          '目標タイム：<b>' + targetSec + '秒</b>' + (maxChain >= 2 ? '（最大<b>' + maxChain + 'れんさ</b>）' : '') + '<br>' +
+          '<small style="color:#8a6274">※ プレイ中は相手のゴースト進捗バーとリアルタイム競争！</small>';
+      }
+      showOv('challenge');
+    }, 260);
+  } catch (e) {}
+})();
 on('#bClearShare', async () => {
   Sound.tap();
   const s = G.lastShare || { pos: 1, name: '', stars: 3, sec: 0, custom: false, url: 'https://hirocast.github.io/antflow/' };
@@ -5925,6 +6238,7 @@ layout();
     'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
+    arcade: '#bArcadeClose', challenge: '#bChalCancel',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {

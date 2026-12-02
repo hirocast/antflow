@@ -604,12 +604,17 @@
       const art = typeof getArt === 'function' ? getArt(stId) : null;
       const artName = art ? art.n : ('ステージ Lv.' + pos);
       const artSize = art ? (art.W + '×' + art.H) : '';
+      const dRule = typeof getDailyRule === 'function' ? getDailyRule(rankData.dayId || '') : null;
+      const ruleHtml = dRule
+        ? '<div style="margin:4px 0 2px;padding:4px 8px;border-radius:10px;background:#fff7d6;border:1.5px solid #f4b740;color:#7a3e00;font-size:10.5px;font-weight:900;line-height:1.35">🎲 本日の特別ルール：' + dRule.ico + ' ' + esc(dRule.name) + '<br><span style="font-weight:800;font-size:10px;color:#935516">' + esc(dRule.desc) + '</span></div>'
+        : '';
       html +=
         '<div class="rk-daily-card">' +
           '<canvas id="rkDailyCv" width="68" height="68"></canvas>' +
           '<div class="rk-daily-info">' +
             '<b>⚡ きょうのチャレンジ：Lv.' + pos + '「' + esc(artName) + '」</b>' +
-            '<small>' + (artSize ? artSize + ' · ' : '') + '全員おなじ盤面＆FEVER 0%スタートで最速クリア競争！（' + fmtCountdown(rankData.nextDayMs) + '）</small>' +
+            '<small>' + (artSize ? artSize + ' · ' : '') + '全員おなじ盤面で最速クリア競争！（' + fmtCountdown(rankData.nextDayMs) + '）</small>' +
+            ruleHtml +
             '<button type="button" class="rk-play-btn" id="bRkPlayDaily">▶ きょうのチャレンジに挑戦！</button>' +
           '</div>' +
         '</div>' +
