@@ -1875,10 +1875,10 @@ function onTapCol(j) {
       }
     }
     if (chainLen === 2) {
-      popup('⚡ 2れんさ！ +🪙' + cBonus, slotCX, slotY - slotSize * 1.18, '#ffd23f');
+      popup('⚡ 2れんさ！ +🪙' + cBonus, bcx(), slotY - slotSize * 1.18, '#ffd23f');
     } else if (chainLen === 3) {
       G.slowmo = Math.max(G.slowmo || 0, 0.2);
-      popup('⚡ 3れんさ 大行進！ +🪙' + cBonus, slotCX, slotY - slotSize * 1.32, '#ffd23f', true);
+      popup('⚡ 3れんさ 大行進！ +🪙' + cBonus, bcx(), slotY - slotSize * 1.32, '#ffd23f', true);
       G.skillBanner = {
         title: '⚡ 3れんさ 大行進！ +🪙' + cBonus,
         sub: '👑「' + (typeof CHAIN_QUEEN_LINES !== 'undefined' ? pick(CHAIN_QUEEN_LINES[3]) : '見事な采配ですわ！') + '」',
@@ -1890,7 +1890,7 @@ function onTapCol(j) {
       }
     } else {
       G.slowmo = Math.max(G.slowmo || 0, 0.3);
-      popup('🌟 ' + chainLen + 'れんさ ミラクル！ +🪙' + cBonus, slotCX, slotY - slotSize * 1.35, '#ff9ec8', true);
+      popup('🌟 ' + chainLen + 'れんさ ミラクル！ +🪙' + cBonus, bcx(), slotY - slotSize * 1.35, '#ff9ec8', true);
       G.skillBanner = {
         title: '🌟 ' + chainLen + 'れんさ ミラクル采配！ +🪙' + cBonus,
         sub: '👑「' + (typeof CHAIN_QUEEN_LINES !== 'undefined' ? pick(CHAIN_QUEEN_LINES[4]) : '王国の名軍師ですわ！！') + '」',

@@ -1783,12 +1783,23 @@ function drawFxLocal() {
   }
 }
 function drawPopups() {
+  const maxW = Math.max(80, (CW - 28) / 1.1);
   for (const p of G.popups) {
-    const k = p.t / p.life, sc = p.t < 0.18 ? easeOutBack(p.t / 0.18) : 1, fs = p.big ? 34 : 17;
+    const k = p.t / p.life, sc = p.t < 0.18 ? easeOutBack(p.t / 0.18) : 1;
+    let fs = p.big ? 22 : 17;
     ctx.save();
+    ctx.font = fnt(900, fs);
+    let tw = ctx.measureText(p.text).width + fs * 0.4;
+    if (tw > maxW) {
+      fs = Math.max(12, Math.floor(fs * maxW / tw));
+      ctx.font = fnt(900, fs);
+      tw = ctx.measureText(p.text).width + fs * 0.4;
+    }
+    const half = Math.min((CW - 20) / 2, (tw * Math.max(1, sc)) / 2);
+    const px = clamp(p.x, 10 + half, CW - 10 - half);
     ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
-    ctx.translate(p.x, p.y - k * (p.big ? 20 : 30)); ctx.scale(sc, sc);
-    ctx.font = fnt(900, fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.translate(px, p.y - k * (p.big ? 22 : 30)); ctx.scale(sc, sc);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     ctx.lineWidth = fs * 0.28; ctx.strokeStyle = '#5a3d5c'; ctx.strokeText(p.text, 0, 0);
     ctx.fillStyle = p.col; ctx.fillText(p.text, 0, 0);
     ctx.restore();
