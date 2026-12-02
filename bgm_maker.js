@@ -1321,9 +1321,9 @@
         shBtn.addEventListener('click', async () => {
           Sound.tap();
           const url = location.origin + location.pathname + '?bgm=' + encodeBgm(s);
-          const text = 'アントフローでオリジナルBGM「' + s.name + '」を作ったよ！聴いてみてね🐜🎵\n#アントフロー';
+          const text = 'ありんこ王国でオリジナルBGM「' + s.name + '」を作ったよ！聴いてみてね🐜🎵\n#ありんこ王国';
           if (navigator.share) {
-            try { await navigator.share({ title: 'アントフローBGM｜' + s.name, text, url }); return; }
+            try { await navigator.share({ title: 'ありんこ王国BGM｜' + s.name, text, url }); return; }
             catch (e) { if (e && e.name === 'AbortError') return; }
           }
           if (navigator.clipboard) {

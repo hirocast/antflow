@@ -1,7 +1,7 @@
 {
-  "name": "アントフロー｜ありんこ隊のおはこびパズル",
-  "short_name": "アントフロー",
-  "description": "ありんこ隊がキャンディを運んでピクセルアートをほどいていく、ひと工夫パズル",
+  "name": "ありんこ王国｜ピクセルアートパズル",
+  "short_name": "ありんこ王国",
+  "description": "ありんこ隊がキャンディを運んでピクセルアートをほどいていく、かわいいブラウザパズルゲーム",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#fff0f5",

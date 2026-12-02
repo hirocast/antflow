@@ -19,7 +19,7 @@ self.addEventListener('push', (event) => {
 
   const title = (typeof data.title === 'string' && data.title.trim())
     ? data.title.trim().slice(0, 80)
-    : '🐜 アントフロー';
+    : '🐜 ありんこ王国';
   const body = (typeof data.body === 'string' && data.body.trim())
     ? data.body.trim().slice(0, 220)
     : '新しいお知らせが届いたよ！タップしてあそぼう♪';

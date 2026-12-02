@@ -843,7 +843,8 @@ function updateAnts(dt, rdt) {
   const activeBox = hasActiveSlotBox();
   const comboSteps = (activeBox || G.comboGrace > 0) ? Math.floor(G.combo / 100) : 0;
   const dRule = G.dailyChallenge && G.dailyChallenge.levelId === G.levelId ? G.dailyChallenge.rule : null;
-  const dSpd = dRule && dRule.id === 'speed' ? 1.35 : 1;
+  const expSpd = (G.expedition && G.expedition.active && G.expedition.buffs && G.expedition.buffs.speed) ? (1 + 0.25 * G.expedition.buffs.speed) : 1;
+  const dSpd = (dRule && dRule.id === 'speed' ? 1.35 : 1) * expSpd;
   const dCombo = (dRule && dRule.id === 'queen' && (activeBox || G.comboGrace > 0) && G.combo >= 5) ? 0.3 : 0;
   const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + dCombo;
   const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * comboMul * dSpd, gap = gapCells();
@@ -2886,6 +2887,21 @@ function drawStageRibbons() {
     roundRect(ctx, x, y, w, h, 12); ctx.fill();
     ctx.strokeStyle = '#f2a428'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = '#7c3f00'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, mx, y + h / 2 + 0.5, w - 14);
+    ctx.restore();
+    return;
+  }
+  // 2.5) ひだまり遠征（3連戦）リボン
+  if (G.expedition && G.expedition.active) {
+    const exp = G.expedition;
+    const icos = (exp.buffList || []).map(b => b.ico).join('');
+    const txt = '🏕️ ひだまり遠征 ' + (exp.round + 1) + ' / ' + exp.stages.length + (icos ? ' ｜バフ：' + icos : ' ｜全3戦制覇で豪華報酬！');
+    ctx.font = fnt(900, 11);
+    const w = Math.min(CW - 16, ctx.measureText(txt).width + 22), h = 23, x = mx - w / 2, y = topY;
+    ctx.fillStyle = 'rgba(232,252,240,0.96)';
+    roundRect(ctx, x, y, w, h, 12); ctx.fill();
+    ctx.strokeStyle = '#3fb878'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = '#155c37'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, mx, y + h / 2 + 0.5, w - 14);
     ctx.restore();
     return;

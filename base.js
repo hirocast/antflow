@@ -1992,5 +1992,22 @@ const CHAIN_QUEEN_LINES = {
     'なんて美しい大行進なの！拍手が止まりませんわ！'
   ]
 };
+/* ================= 🏕️ ひだまり遠征（3連戦ローグライト・バフ定義） ================= */
+const EXPEDITION_BUFFS = [
+  { id: 'speed', ico: '🚀', name: 'マーチブーツ', desc: '遠征中、ありんこ隊の移動速度 +25%' },
+  { id: 'fever', ico: '🔥', name: '情熱のたいまつ', desc: '次のラウンドを FEVER 45% からスタート！' },
+  { id: 'chain', ico: '⚡', name: 'れんさの心得', desc: '先読み連鎖のコイン＆フィーバー増加が2倍！' },
+  { id: 'gold', ico: '✨', name: '黄金のみちびき', desc: '次の盤面に金のキャンディが +3個 出現！' },
+  { id: 'food', ico: '🍬', name: 'あまいおやつ', desc: '遠征中、女王さまへの食べ物獲得量 +40%！' },
+  { id: 'coin', ico: '🪙', name: '王国のボーナス', desc: '遠征中、クリア報酬コイン +40%！' }
+];
+function pickExpeditionStages() {
+  const ranges = [[3, 20], [21, 55], [56, Math.min(95, ORDER.length)]];
+  return ranges.map(([a, b]) => {
+    const hi = Math.min(b, ORDER.length), lo = Math.min(a, hi);
+    const pos = lo + Math.floor(Math.random() * Math.max(1, hi - lo + 1));
+    return idAt(pos);
+  });
+}
 
 AF_LOADED.push('base.js');

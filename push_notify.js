@@ -219,7 +219,7 @@
 
       // 初回ON時に「ちゃんと届く」体験のウェルカム通知をローカル表示
       if (reg && typeof reg.showNotification === 'function') {
-        reg.showNotification('🐜 アントフロー通知ON完了！', {
+        reg.showNotification('🐜 ありんこ王国 通知ON完了！', {
           body: '女王さま「イベントや新ステージができたらすぐにお知らせするわね♪」',
           icon: './icon-192.png',
           badge: './icon-192.png',

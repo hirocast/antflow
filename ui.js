@@ -702,6 +702,21 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  #chalCv{display:block;width:96px;height:96px;margin:6px auto 8px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 12px rgba(120,60,90,.18);background:#fff9eb}
  .chal-meta{background:#fff;border:2px solid #ffe0a3;border-radius:14px;padding:8px 10px;margin:6px 0 10px;font-size:12px;font-weight:800;color:#6e3f18;line-height:1.55}
  .chal-meta b{color:#c03060}
+ .exp-cards{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+ .exp-card{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;border:2.5px solid #ffd57e;background:linear-gradient(135deg,#fffef5,#fff3d6);color:var(--ink);font-family:var(--rf);text-align:left;cursor:pointer;box-shadow:0 3px 0 #e6b852;transition:transform .12s}
+ .exp-card:active{transform:translateY(2px);box-shadow:none}
+ .exp-card .ec-ico{font-size:28px;line-height:1;flex:0 0 auto}
+ .exp-card .ec-body{min-width:0;flex:1}
+ .exp-card .ec-body b{display:block;font-size:13px;color:#8a3d00}
+ .exp-card .ec-body small{display:block;font-size:11px;font-weight:800;color:#6e5038;margin-top:2px;line-height:1.35}
+ .qart-wrap{margin:8px 0 10px;padding:8px 9px;border-radius:16px;background:linear-gradient(180deg,#fffdf6,#fff4e4);border:2px solid #f0cfa0;text-align:left}
+ .qart-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#8a4d1a;margin-bottom:6px}
+ .qart-head small{font-size:10px;color:#b85a22;font-weight:800}
+ .qart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .qart-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:74px;padding:6px 4px;border-radius:12px;border:2px solid #e6b86a;background:#fff;cursor:pointer;font-family:var(--rf);box-shadow:0 2px 0 #d9a75a}
+ .qart-slot.empty{border-style:dashed;border-color:#d8b88c;background:rgba(255,255,255,.6);box-shadow:none;color:#9a7750;font-size:10.5px;font-weight:800}
+ .qart-slot canvas{display:block;width:48px;height:48px;border-radius:8px;background:#fffaf0}
+ .qart-slot span{font-size:9.5px;font-weight:900;color:#6e4020;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
   document.head.appendChild(st);
 })();
@@ -890,7 +905,8 @@ function handleTalkLikeClick(e) {
   const titleHelpRow = $('#bTitleAlbum')?.closest('.cfrow') || $('#bTitleAlbum');
   if (titleHelpRow) titleHelpRow.insertAdjacentHTML('afterend', '<div class="cfrow" style="margin-top:8px"><button class="big sec" id="bTitleSet">⚙️ せってい</button><button class="big sec" id="bTitleFeedback">💬 要望・不具合</button></div>');
   const titleCard = $('#ov-title .card');
-  if (titleCard) titleCard.insertAdjacentHTML('beforeend', '<button class="big mint" id="bTitleArcade" style="margin-top:8px">🎮 ミニゲームあそび場（全6種）</button><button class="big mint" id="bTitleA2hs" style="display:none;margin-top:8px">📲 ホーム画面に追加して広く遊ぶ</button>');
+  if (titleCard) titleCard.insertAdjacentHTML('beforeend', '<div class="cfrow" style="margin-top:8px"><button class="big gold-soft" id="bTitleExp">🏕️ ひだまり遠征</button><button class="big mint" id="bTitleArcade">🎮 ミニゲーム集</button></div><button class="big mint" id="bTitleA2hs" style="display:none;margin-top:8px">📲 ホーム画面に追加して広く遊ぶ</button>');
+  if ($('#bViewPlay')) $('#bViewPlay').insertAdjacentHTML('beforebegin', '<button class="big gold-soft" id="bViewDecor" style="margin-bottom:4px">🖼️ 女王さまのお部屋に飾る</button>');
   // あそびかた：ページめくり式に作りかえる
   $('#ov-help .help').innerHTML =
     '<div class="hpic" id="hPic"><canvas id="hCv"></canvas><b class="hnum" id="hNum"></b></div>' +
@@ -914,6 +930,7 @@ function handleTalkLikeClick(e) {
       '<div class="queen-stage" id="queenStage"><img id="queenStageImg" src="assets/queen-room.jpg" alt="女王さまのへや"><span class="queen-badge" id="queenStageLv">👑 Lv.1</span><span class="queen-state-badge" id="queenStateBadge"></span><button type="button" class="queen-zoom-btn" id="bQueenZoom" title="大きくみる" aria-label="イラストを拡大表示">🔍</button></div>' +
       '<div class="queen-mem-bar" id="queenMemBar" style="display:none"><span id="queenMemTxt">📷 思い出表示中</span><button type="button" id="bQueenBackNow">いまの姿へもどす</button></div>' +
       '<div class="queen-gal-wrap"><div class="queen-gal-head"><span>🖼️ 女王さまの成長アルバム</span><small id="queenGalCount">1/8 解放</small></div><div class="queen-gal" id="queenGallery"></div></div>' +
+      '<div class="qart-wrap"><div class="qart-head"><span>🎨 飾っているアルバム作品</span><small id="qRoomArtBonus">食べ物 +0%（最大3つ）</small></div><div class="qart-grid" id="qRoomArts"></div></div>' +
       '<canvas id="qCv"></canvas><p class="qsay" id="qSay"></p>' +
       '<button type="button" class="qstory-alert" id="bQueenStoryAlert" style="display:none"></button>' +
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
@@ -1001,6 +1018,12 @@ function handleTalkLikeClick(e) {
       '<div class="chal-meta" id="chalMeta"></div>' +
       '<button class="big pulse" id="bChalStart">⚔️ この記録に挑戦する！</button>' +
       '<button class="big sec" id="bChalCancel">あとで（ホームへ）</button>' +
+    '</div></div>' +
+    '<div class="ov" id="ov-exp-buff"><div class="card">' +
+      '<h2 id="expBuffTitle">🏕️ ひだまり遠征｜バフ選択</h2>' +
+      '<p class="fine" id="expBuffSub">つぎのステージに持ち込む特別な力を1つ選んでね✨</p>' +
+      '<div class="exp-cards" id="expBuffList"></div>' +
+      '<button class="link" id="bExpQuit" style="display:block;margin:6px auto 0">🏠 ここで遠征を終える</button>' +
     '</div></div>');
 })();
 
@@ -1054,9 +1077,17 @@ Sound.perfectBox = function () { if (this.ok()) [523.25, 659.25, 783.99].forEach
 Sound.chain = function (n) { if (this.ok()) [587.33, 739.99, 880, 1174.66].slice(0, Math.min(4, 2 + (n || 1))).forEach((f, i) => this.mallet(f, i * 0.055, 0.1)); };
 Sound.lastSpurt = function () { if (this.ok()) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.bell(f, i * 0.05, 0.045, 0.45)); };
 
+function appBaseUrl() {
+  try {
+    if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && /^https?:/.test(location.origin)) {
+      return location.origin + location.pathname.replace(/[^/]*$/, '');
+    }
+  } catch (e) {}
+  return 'https://hirocast.github.io/antflow/';
+}
 /* ================= 育成・経済（セーブに項目を足す。古いセーブもそのまま使える） ================= */
 // tut：見おわったチュートリアルの記録
-const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [] };
+const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
 let seenTalkSet = new Set();
 function metaInit(force) {
   for (const k in META_DEF) {
@@ -1104,6 +1135,9 @@ function metaInit(force) {
   save.bingo.card = clamp(Math.floor(save.bingo.card) || 0, 0, BINGO_CARDS.length - 1);
   if (!save.shopBought || typeof save.shopBought !== 'object' || Array.isArray(save.shopBought)) save.shopBought = {};
   if (!Array.isArray(save.shopReceipts)) save.shopReceipts = [];
+  if (!Array.isArray(save.roomArts)) save.roomArts = [];
+  save.roomArts = [...new Set(save.roomArts.map(x => Math.floor(Number(x) || 0)).filter(x => x >= 1 && x <= TOTAL && save.cleared[x]))].slice(0, 3);
+  if (typeof save.expTicketDay !== 'string') save.expTicketDay = '';
   seenTalkSet = new Set(save.seenTalk);
   persist();
 }
@@ -1546,6 +1580,7 @@ function loadLevel(id, opts) {
   id = clamp(id, 1, TOTAL);
   if (!(opts && opts.daily)) G.dailyChallenge = null;
   if (!(opts && opts.rival)) G.rivalChallenge = null;
+  if (!(opts && opts.exp)) G.expedition = null;
   G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.pendingJam = false;
   const tok = ++G.loadTok;
   const tm = setTimeout(() => { if (tok === G.loadTok && G.loading && !G.overlay) showOv('load'); }, 150);
@@ -1556,6 +1591,51 @@ function loadLevel(id, opts) {
     if (G.overlay === 'load') hideOv();
   });
 }
+function startExpedition() {
+  const stages = typeof pickExpeditionStages === 'function' ? pickExpeditionStages() : [idAt(5), idAt(25), idAt(60)];
+  G.expedition = { active: true, stages, round: 0, buffs: {}, buffList: [] };
+  G.dailyChallenge = null; G.rivalChallenge = null;
+  G.reveal = null; G.clearTok++;
+  hideOv();
+  loadLevel(stages[0], { exp: true });
+  toast('🏕️ ひだまり遠征 スタート！全3戦を制覇して豪華報酬をゲットしよう！', 3400);
+}
+function openExpBuffModal() {
+  const exp = G.expedition;
+  if (!exp || !exp.active) { showOv('title'); return; }
+  const nextR = exp.round + 1;
+  const nextId = exp.stages[nextR];
+  const nextArt = getArt(nextId);
+  $('#expBuffTitle').textContent = '🏕️ 第' + (nextR + 1) + '戦へ！遠征バフを選ぼう';
+  $('#expBuffSub').textContent = 'つぎは Lv.' + posOf(nextId) + (nextArt ? '「' + nextArt.n + '」' : '') + '！好きな力を1つ選んでね✨';
+  const pool = (typeof EXPEDITION_BUFFS !== 'undefined' ? EXPEDITION_BUFFS : []).slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const choices = pool.slice(0, 3);
+  const box = $('#expBuffList');
+  box.innerHTML = choices.map((b, i) =>
+    '<button type="button" class="exp-card" data-bi="' + i + '">' +
+      '<span class="ec-ico">' + b.ico + '</span>' +
+      '<div class="ec-body"><b>' + b.name + '</b><small>' + b.desc + '</small></div>' +
+    '</button>'
+  ).join('');
+  box.querySelectorAll('.exp-card').forEach(btn => {
+    btn.onclick = () => {
+      const b = choices[+btn.dataset.bi];
+      if (!b || !G.expedition) return;
+      Sound.nice(); haptic(14);
+      G.expedition.buffs[b.id] = (G.expedition.buffs[b.id] || 0) + 1;
+      G.expedition.buffList.push(b);
+      G.expedition.round = nextR;
+      hideOv();
+      loadLevel(nextId, { exp: true });
+      toast(b.ico + '「' + b.name + '」を装備！第' + (nextR + 1) + '戦スタート！', 2800);
+    };
+  });
+  showOv('exp-buff');
+}
 window.AF_startDailyChallenge = function (stagePos, dayId) {
   const pos = clamp(Math.floor(Number(stagePos) || 5), 1, TOTAL);
   const id = idAt(pos);
@@ -1563,6 +1643,7 @@ window.AF_startDailyChallenge = function (stagePos, dayId) {
   const rule = typeof getDailyRule === 'function' ? getDailyRule(dId) : null;
   G.dailyChallenge = { dayId: dId, stagePos: pos, levelId: id, rule };
   G.rivalChallenge = null;
+  G.expedition = null;
   G.reveal = null; G.clearTok++;
   hideOv();
   loadLevel(id, { daily: true });
@@ -1572,11 +1653,12 @@ function pickGold(L) {
   const set = new Set(), cells = [];
   const dRule = G.dailyChallenge && G.dailyChallenge.levelId === L.id ? G.dailyChallenge.rule : null;
   const gold2x = !!(dRule && dRule.id === 'gold2x');
-  if (!gold2x && (posOf(L.id) <= 2 || Math.random() > (G.perk.gold >= 2 ? 0.9 : 0.6))) return set;
+  const expGold = (G.expedition && G.expedition.active && G.expedition.buffs.gold) ? G.expedition.buffs.gold * 3 : 0;
+  if (!gold2x && !expGold && (posOf(L.id) <= 2 || Math.random() > (G.perk.gold >= 2 ? 0.9 : 0.6))) return set;
   for (let i = 0; i < L.grid.length; i++) if (L.grid[i] >= 0) cells.push(i);
   if (!cells.length) return set;
   const baseN = Math.min(8 + Math.max(0, G.perk.gold - 2) * 2, Math.max(1, Math.round(cells.length / 220)) * G.perk.gold);
-  const n = gold2x ? Math.min(cells.length, Math.max(4, baseN * 2)) : baseN;
+  const n = Math.min(cells.length, (gold2x ? Math.max(4, baseN * 2) : baseN) + expGold);
   for (let k = 0; k < n * 4 && set.size < n; k++) set.add(cells[Math.floor(Math.random() * cells.length)]);
   return set;
 }
@@ -1629,16 +1711,18 @@ function applyLevel(id, L) {
   G.par = parTimes(L); G.waitIds = new Set(); G.timerShown = -9;
   endFever();
   const isRival = !!(G.rivalChallenge && G.rivalChallenge.levelId === id);
+  const isExp = !!(G.expedition && G.expedition.active);
   const dRule = G.dailyChallenge && G.dailyChallenge.levelId === id ? G.dailyChallenge.rule : null;
-  const carryFever = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival) ? clamp(save.feverG || 0, 0, 0.85) : 0;
-  const streakCharge = (!G.firstSim && !G.dailyChallenge && !isRival && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
-  G.fever.g = (dRule && dRule.id === 'fever50') ? 0.5 : Math.min(0.85, carryFever + streakCharge);
+  const carryFever = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && !isExp) ? clamp(save.feverG || 0, 0, 0.85) : 0;
+  const streakCharge = (!G.firstSim && !G.dailyChallenge && !isRival && !isExp && (G.streak || 0) >= 1) ? Math.min(0.25, (G.streak || 0) * 0.05) : 0;
+  const expFever = (isExp && G.expedition.buffs.fever) ? Math.min(0.85, 0.45 * G.expedition.buffs.fever) : 0;
+  G.fever.g = (dRule && dRule.id === 'fever50') ? 0.5 : isExp ? expFever : Math.min(0.85, carryFever + streakCharge);
   G.skill = null;
   G.gold = pickGold(L);
   if (posOf(id) !== 1) G.firstSim = false;
-  if (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival) { save.level = id; persist(); }
+  if (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && !isExp) { save.level = id; persist(); }
   layout(); resetVisual();
-  G.royalReq = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && typeof makeRoyalRequest === 'function')
+  G.royalReq = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && !isExp && typeof makeRoyalRequest === 'function')
     ? makeRoyalRequest(id, L, G.rc)
     : null;
   G.clearShown = false; G.loading = false;
@@ -1649,11 +1733,13 @@ function applyLevel(id, L) {
     const pctStr = Math.round(G.fever.g * 100) + '%';
     const msg = (dRule && dRule.id === 'fever50')
       ? '🔥 特別ルール！FEVER ' + pctStr + ' スタート！'
-      : carryFever > 0 && streakCharge > 0
-        ? '🔥 もちこし＋' + G.streak + '連続! FEVER ' + pctStr
-        : carryFever > 0
-          ? '🔥 ゲージもちこし! FEVER ' + pctStr
-          : '🔥 ' + G.streak + '連続! FEVER+' + pctStr;
+      : isExp
+        ? '🔥 遠征バフ！FEVER ' + pctStr + ' スタート！'
+        : carryFever > 0 && streakCharge > 0
+          ? '🔥 もちこし＋' + G.streak + '連続! FEVER ' + pctStr
+          : carryFever > 0
+            ? '🔥 ゲージもちこし! FEVER ' + pctStr
+            : '🔥 ' + G.streak + '連続! FEVER+' + pctStr;
     popup(msg, bcx(), oy + L.H * cs * 0.38, '#ffd23f');
   }
   if (!G.overlay && typeof isMysteryStage === 'function' && isMysteryStage(id, L.custom)) {
@@ -1765,7 +1851,8 @@ function onTapCol(j) {
   if (wokenSlots.length > 0) {
     const chainLen = wokenSlots.length + 1;
     const dRule = G.dailyChallenge && G.dailyChallenge.levelId === G.levelId ? G.dailyChallenge.rule : null;
-    const chainMul = (dRule && dRule.id === 'chain2x') ? 2 : 1;
+    const expChain = (G.expedition && G.expedition.active && G.expedition.buffs.chain) ? Math.pow(2, G.expedition.buffs.chain) : 1;
+    const chainMul = ((dRule && dRule.id === 'chain2x') ? 2 : 1) * expChain;
     const baseCoin = chainLen === 2 ? 15 : chainLen === 3 ? 45 : chainLen === 4 ? 90 : 150;
     const cBonus = baseCoin * chainMul;
     if (G.run) {
@@ -2248,25 +2335,27 @@ function showClear() {
   const isCustom = !!(G.level && G.level.custom);
   const id = G.levelId, isDaily = !!(G.dailyChallenge && !isCustom && G.dailyChallenge.levelId === id);
   const isRival = !!(G.rivalChallenge && !isCustom && G.rivalChallenge.levelId === id);
+  const isExp = !!(G.expedition && G.expedition.active && !isCustom);
+  const expFinal = isExp && G.expedition.round >= G.expedition.stages.length - 1;
   const dRule = isDaily ? G.dailyChallenge.rule : null;
-  const pos = isCustom ? 1 : posOf(id), first = !isCustom && !isDaily && !isRival && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
+  const pos = isCustom ? 1 : posOf(id), first = !isCustom && !isDaily && !isRival && !isExp && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
   const R = G.run || { time: 0, candies: 0, food: 0, maxCombo: 0, maxChain: 0, chainCoins: 0, chainCount: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0 };
   G.clearShown = true; G.nextBusy = false; G.scanId = 0; refreshPrices();
   endFever();
-  if (!isCustom && !isDaily && !isRival && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
+  if (!isCustom && !isDaily && !isRival && !isExp && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
   G.streak = (G.streak || 0) + 1;
   const t = Math.max(0.1, Math.round(R.time * 10) / 10), par = G.par || parTimes(G.level), st = timeStars(t, par);
-  const prev = !isCustom && save.best[id], firstS3 = !isCustom && !isDaily && !isRival && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
-  if (!isCustom && ((!isDaily && !isRival) || save.cleared[id])) {
+  const prev = !isCustom && save.best[id], firstS3 = !isCustom && !isDaily && !isRival && !isExp && st === 3 && !(prev && prev.s >= 3), newBest = !!prev && t < prev.t;
+  if (!isCustom && ((!isDaily && !isRival && !isExp) || save.cleared[id])) {
     save.best[id] = { s: Math.max(st, prev ? prev.s : 0), t: prev ? Math.min(prev.t, t) : t };
-    if (!isDaily && !isRival) {
+    if (!isDaily && !isRival && !isExp) {
       save.cleared[id] = 1;
       if (first && save.newArts.indexOf(id) < 0) save.newArts.push(id);
       if (pos <= save.maxLevel) save.maxLevel = Math.max(save.maxLevel, Math.min(TOTAL, pos + 1));
     }
   }
-  const nx = (isCustom || isDaily || isRival) ? 0 : nextOf(id);
-  if (!isCustom && !isDaily && !isRival) save.level = nx || id;
+  const nx = (isCustom || isDaily || isRival || isExp) ? 0 : nextOf(id);
+  if (!isCustom && !isDaily && !isRival && !isExp) save.level = nx || id;
 
   // ---- 女王さまのおねだり（クリア時達成判定） ----
   let reqWon = null;
@@ -2293,15 +2382,29 @@ function showClear() {
     if (t < G.rivalChallenge.targetSec) lines.push(['⚔️ 挑戦状クリア勝利！', 50]);
     else if (t === G.rivalChallenge.targetSec) lines.push(['⚔️ 挑戦状ドロー！', 30]);
   }
+  let expBonusFood = 0, gotExpTicket = false;
+  if (expFinal) {
+    expBonusFood = 80;
+    const todayK = dayKey();
+    if (save.expTicketDay !== todayK) {
+      save.expTicketDay = todayK;
+      save.tickets++;
+      gotExpTicket = true;
+    }
+    lines.push(['🏆 ひだまり遠征 全3戦制覇！（🍬+80' + (gotExpTicket ? '・🎟️+1' : '') + '）', 300]);
+  }
   if (first) lines.push(['はじめてのクリア', 30]);
   if (firstS3) lines.push(['はじめての★★★', 40]);
   const sub = lines.reduce((a, l) => a + l[1], 0);
   if (dRule && dRule.id === 'nohint') lines.push(['🧠 純パズル道場ボーナス（+40%）', Math.round(sub * 0.4)]);
+  if (isExp && G.expedition.buffs.coin) lines.push(['🪙 遠征バフ（コイン+' + (40 * G.expedition.buffs.coin) + '%）', Math.round(sub * 0.4 * G.expedition.buffs.coin)]);
   const extra = Math.round(sub * (P.coin - 1)) + P.bonus;
   if (extra > 0) lines.push(['女王さま・きせかえボーナス', extra]);
   const qBeforeLv = save.qlv, qBeforeExp = save.qexp, qBeforeNeed = qNeed(qBeforeLv);
   const dFoodMul = dRule && dRule.id === 'queen' ? 1.5 : dRule && dRule.id === 'nohint' ? 1.4 : 1;
-  const food = Math.round(R.food * P.food * dFoodMul) + (reqWon ? reqWon.food : 0);
+  const expFoodMul = (isExp && G.expedition.buffs.food) ? (1 + 0.4 * G.expedition.buffs.food) : 1;
+  const roomArtMul = 1 + (Array.isArray(save.roomArts) ? Math.min(3, save.roomArts.length) * 0.02 : 0);
+  const food = Math.round(R.food * P.food * dFoodMul * expFoodMul * roomArtMul) + (reqWon ? reqWon.food : 0) + expBonusFood;
   save.food += food;
   let fedFood = 0;
   const qGains = [], qNewStories = [];
@@ -2346,7 +2449,7 @@ function showClear() {
     lines.push(['⭐ スターロード ' + save.road * 10 + '★' + (tk ? '（🎟️+1）' : ''), 100]);
   }
   const total = lines.reduce((a, l) => a + l[1], 0);
-  const LINE_ORDER = ['クリア', 'はじめてのクリア', 'タイム', 'はじめての★★★', '⚔️', '👑', '⚡', '🔥', '🧠', 'もどす', 'さいだい', 'フィーバー', '金の', 'ナイス', '⭐', '女王'];
+  const LINE_ORDER = ['クリア', 'はじめてのクリア', 'タイム', 'はじめての★★★', '🏆', '⚔️', '👑', '⚡', '🔥', '🧠', '🪙', 'もどす', 'さいだい', 'フィーバー', '金の', 'ナイス', '⭐', '女王'];
   const lineRank = l => { const k = LINE_ORDER.findIndex(p => l[0].indexOf(p) === 0); return k < 0 ? 99 : k; };
   const shown = lines.map((l, i) => [l, i]).sort((a, b) => lineRank(a[0]) - lineRank(b[0]) || a[1] - b[1]).map(x => x[0]);
   save.coins += total;
@@ -2354,16 +2457,18 @@ function showClear() {
   if (nx) setTimeout(() => { if (tok === G.clearTok && G.overlay === 'clear') ensureLevel(nx, () => {}); }, 180);
 
   Sound.fanfare(); haptic(30); Sound.duck(1.25);
-  popText($('#clearTitle'), isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (st === 3 ? 'パーフェクト！' : 'クリア！'));
+  popText($('#clearTitle'), expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (st === 3 ? 'パーフェクト！' : 'クリア！')));
   $('#clearLv').textContent = isCustom
     ? 'オリジナルステージ'
     : isDaily
       ? '⚡ きょうのチャレンジ（Lv.' + pos + (dRule ? '・' + dRule.ico + dRule.name : '') + '）'
-      : isRival
-        ? '⚔️ 挑戦状バトル（Lv.' + pos + '）'
-        : 'レベル ' + pos;
+      : isExp
+        ? '🏕️ ひだまり遠征 第' + (G.expedition.round + 1) + '戦（Lv.' + pos + '）'
+        : isRival
+          ? '⚔️ 挑戦状バトル（Lv.' + pos + '）'
+          : 'レベル ' + pos;
   $('#clearName').textContent = '「' + G.level.name + '」がかんせい！';
-  G.lastShare = { pos, name: G.level.name, stars: st, sec: t, maxChain: R.maxChain || 0, custom: isCustom, daily: isDaily, url: isCustom && G.level.shareUrl ? G.level.shareUrl : 'https://hirocast.github.io/antflow/' };
+  G.lastShare = { pos, name: G.level.name, stars: st, sec: t, maxChain: R.maxChain || 0, custom: isCustom, daily: isDaily, url: isCustom && G.level.shareUrl ? G.level.shareUrl : appBaseUrl() };
   const chBtn = $('#bClearChallenge');
   if (chBtn) chBtn.style.display = isCustom ? 'none' : '';
   const chBox = $('#resChallengeBox');
@@ -2550,6 +2655,18 @@ function showClear() {
     $('#nextLabel').textContent = '⚡ きょうのチャレンジ記録';
     $('#nextName').textContent = 'タイム ' + t.toFixed(1) + '秒 · ランキングで確認しよう！';
     bn.textContent = '🏆 ランキングを見る';
+  } else if (isExp) {
+    nc.style.display = 'none';
+    if (expFinal) {
+      $('#nextLabel').textContent = '🏆 ひだまり遠征 全3戦制覇おめでとう！';
+      $('#nextName').textContent = '別のステージ＆バフの組み合わせでまた挑戦しよう！';
+      bn.textContent = '🏕️ もう一度遠征する ▶';
+    } else {
+      const nextR = G.expedition.round + 1;
+      $('#nextLabel').textContent = '🏕️ ひだまり遠征 ' + nextR + ' / ' + G.expedition.stages.length + ' 突破！';
+      $('#nextName').textContent = '3択の遠征バフを選んで第' + (nextR + 1) + '戦へ進もう！';
+      bn.textContent = '✨ バフを選んで第' + (nextR + 1) + '戦へ ▶';
+    }
   } else if (isRival) {
     nc.style.display = 'none';
     $('#nextLabel').textContent = '⚔️ 挑戦状バトルおつかれさま！';
@@ -2951,6 +3068,18 @@ function unseenQueenStories() {
 }
 function queenGreeting() {
   const vst = typeof queenVisualState === 'function' ? queenVisualState(save.qlv) : null;
+  if (Array.isArray(save.roomArts) && save.roomArts.length > 0 && Math.random() < 0.35) {
+    const rid = pick(save.roomArts);
+    const art = getArt(rid);
+    if (art) {
+      const aLines = [
+        'お部屋に飾ってくれた「' + art.n + '」、とっても素敵ですわ♪ 毎日眺めていますのよ',
+        '「' + art.n + '」のピクセルアート、お部屋がぱっと明るくなりますわね✨',
+        'ありんこ隊のみんなも「' + art.n + '」の絵を見てうっとりしていますの♪'
+      ];
+      return '👑「' + pick(aLines) + '」';
+    }
+  }
   if (vst && vst.pregnant && vst.expectingKid && Math.random() < 0.65) {
     const pLines = [
       'お腹の中で元気な気配がしますわ💗 Lv.' + vst.expectingKid.birthLv + ' が待ち遠しいですの♪',
@@ -2966,6 +3095,34 @@ function queenGreeting() {
   }
   return '👑「' + talkLine('queen') + '」';
 }
+function renderRoomArts() {
+  const grid = $('#qRoomArts'), bonusEl = $('#qRoomArtBonus');
+  if (!grid) return;
+  const list = Array.isArray(save.roomArts) ? save.roomArts.filter(x => save.cleared[x]).slice(0, 3) : [];
+  if (bonusEl) bonusEl.textContent = '食べ物 +' + (list.length * 2) + '%（' + list.length + '/3）';
+  grid.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const aid = list[i];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (aid) {
+      const art = getArt(aid);
+      btn.className = 'qart-slot';
+      const cv = document.createElement('canvas');
+      cv.width = 48; cv.height = 48;
+      if (art) drawThumb(cv, art, 48, false);
+      const sp = document.createElement('span');
+      sp.textContent = art ? art.n : ('Lv.' + posOf(aid));
+      btn.appendChild(cv); btn.appendChild(sp);
+      btn.onclick = () => { Sound.tap(); openView(aid); };
+    } else {
+      btn.className = 'qart-slot empty';
+      btn.innerHTML = '<div style="font-size:18px;line-height:1">＋</div><div>アルバムから飾る</div>';
+      btn.onclick = () => { Sound.tap(); openAlbum(true); };
+    }
+    grid.appendChild(btn);
+  }
+}
 function queenImgUrl(st) {
   const path = st && st.img ? st.img : 'assets/queen-room.jpg';
   const ver = (typeof window !== 'undefined' && window.AF_APP_VER) ? window.AF_APP_VER : '20261129a';
@@ -2980,6 +3137,7 @@ function openColony(from) {
   showOv('colony');
 }
 function renderColony() {
+  renderRoomArts();
   const lv = save.qlv, max = lv >= Q_MAX, need = qNeed(lv), chunk = Math.min(save.food, 100), qs = queenStatus();
   const vst = typeof queenVisualState === 'function' ? queenVisualState(lv) : null;
   const stages = typeof QUEEN_STAGES !== 'undefined' ? QUEEN_STAGES : [];
@@ -3962,7 +4120,8 @@ function doRetry() {
   if (G.loading || (G.overlay && G.overlay !== 'jam')) return;
   const retryOpts = {
     daily: !!(G.dailyChallenge && G.dailyChallenge.levelId === G.levelId),
-    rival: !!(G.rivalChallenge && G.rivalChallenge.levelId === G.levelId)
+    rival: !!(G.rivalChallenge && G.rivalChallenge.levelId === G.levelId),
+    exp: !!(G.expedition && G.expedition.active)
   };
   const runRetry = () => {
     hideOv();
@@ -4426,7 +4585,17 @@ function openView(id) {
     }
   }
   G.viewId = id;
+  updateViewDecorBtn(id);
   showOv('view');
+}
+function updateViewDecorBtn(id) {
+  const btn = $('#bViewDecor');
+  if (!btn) return;
+  if (!save.cleared[id]) { btn.style.display = 'none'; return; }
+  btn.style.display = '';
+  const list = Array.isArray(save.roomArts) ? save.roomArts : [];
+  const on = list.indexOf(id) >= 0;
+  btn.textContent = on ? '✅ 女王さまのお部屋に飾り中（はずす）' : '🖼️ 女王さまのお部屋に飾る（' + list.length + '/3）';
 }
 
 /* ================= チュートリアル（説明する場所だけを照らし、アリさんの吹き出しで教える） =================
@@ -5258,6 +5427,28 @@ on('#bAlbum', () => openAlbum(false));
 on('#ov-clear .chip', () => { Sound.tap(); openAlbum('clear'); });
 on('#bAlbumClose', back);
 on('#bViewBack', () => openAlbum(G.fromTitle));
+on('#bViewDecor', () => {
+  const id = G.viewId;
+  if (!id || !save.cleared[id]) return;
+  if (!Array.isArray(save.roomArts)) save.roomArts = [];
+  const idx = save.roomArts.indexOf(id);
+  const art = getArt(id);
+  if (idx >= 0) {
+    save.roomArts.splice(idx, 1);
+    persist();
+    Sound.tap();
+    updateViewDecorBtn(id);
+    toast('🖼️ お部屋からはずしたよ');
+  } else {
+    let swapped = false;
+    if (save.roomArts.length >= 3) { save.roomArts.shift(); swapped = true; }
+    save.roomArts.push(id);
+    persist();
+    Sound.nice(); haptic(12);
+    updateViewDecorBtn(id);
+    toast(swapped ? ('🖼️ いちばん古い絵と入れ替えて「' + (art ? art.n : '') + '」を飾ったよ✨') : ('🖼️ 女王さまのお部屋に「' + (art ? art.n : '') + '」を飾ったよ！（食べ物+' + (save.roomArts.length * 2) + '%）'), 3200);
+  }
+});
 on('#bViewPlay', () => { hideOv(); loadLevel(G.viewId); });
 on('#bUndo', doUndo);
 on('#bRetry', doRetry);
@@ -5265,6 +5456,8 @@ on('#bHint', () => { Sound.init(); doHint(); });
 on('#bScan', () => { Sound.init(); doScan(); });
 on('#bSet', () => { G.fromTitle = false; showOv('settings'); });
 on('#bTitleSet', () => { Sound.init(); Sound.tap(); G.fromTitle = true; showOv('settings'); });
+on('#bTitleExp', () => { Sound.init(); Sound.tap(); startExpedition(); });
+on('#bExpQuit', () => { Sound.tap(); G.expedition = null; showOv('title'); });
 on('#bTitleArcade', () => { Sound.init(); Sound.tap(); showOv('arcade'); });
 on('#bArcadeClose', () => { Sound.tap(); showOv('title'); });
 on('#bTitleDrop', () => { Sound.init(); Sound.tap(); if (typeof window.openMiniDrop === 'function') window.openMiniDrop(); });
@@ -5429,6 +5622,12 @@ on('#bNext', () => {
     if (window.AF_openRanking) window.AF_openRanking('daily', 'title'); else showOv('title');
     return;
   }
+  if (G.expedition && G.expedition.active) {
+    G.reveal = null; G.clearTok++;
+    if (G.expedition.round < G.expedition.stages.length - 1) openExpBuffModal();
+    else startExpedition();
+    return;
+  }
   if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) {
     G.reveal = null; G.clearTok++; G.rivalChallenge = null;
     showOv('title');
@@ -5451,6 +5650,7 @@ on('#bReplay', () => {
   G.reveal = null; G.clearTok++; updateBadge(); hideOv();
   if (G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel) window.AF_loadCustomLevel(G.customArt);
   else if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) loadLevel(G.levelId, { daily: true });
+  else if (G.expedition && G.expedition.active) loadLevel(G.levelId, { exp: true });
   else if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) loadLevel(G.levelId, { rival: true });
   else loadLevel(G.levelId);
 });
@@ -5470,7 +5670,7 @@ on('#bClearChallenge', async () => {
   const s = G.lastShare || { pos: 1, name: '', stars: 3, sec: 10, maxChain: 0, custom: false };
   if (s.custom) return;
   const nick = getMyChallengeNick();
-  const base = 'https://hirocast.github.io/antflow/';
+  const base = appBaseUrl();
   const params = new URLSearchParams();
   params.set('ch', String(s.pos || 1));
   params.set('t', String(s.sec || 10));
@@ -5478,9 +5678,9 @@ on('#bClearChallenge', async () => {
   params.set('n', nick);
   const url = base + '?' + params.toString();
   const chainPart = s.maxChain >= 2 ? '・最大' + s.maxChain + 'れんさ' : '';
-  const text = '⚔️【アントフロー挑戦状】\n' + nick + 'さんの記録（Lv.' + s.pos + (s.name ? '「' + s.name + '」' : '') + '：' + s.sec + '秒' + chainPart + '）を超えられるか！？🐜🔥\nURLからすぐゴースト対戦！\n#アントフロー';
+  const text = '⚔️【ありんこ王国 挑戦状】\n' + nick + 'さんの記録（Lv.' + s.pos + (s.name ? '「' + s.name + '」' : '') + '：' + s.sec + '秒' + chainPart + '）を超えられるか！？🐜🔥\nURLからすぐゴースト対戦！\n#ありんこ王国';
   if (navigator.share) {
-    try { await navigator.share({ title: '⚔️ アントフロー挑戦状！', text, url }); return; }
+    try { await navigator.share({ title: '⚔️ ありんこ王国 挑戦状！', text, url }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5540,14 +5740,14 @@ on('#bChalCancel', () => {
 })();
 on('#bClearShare', async () => {
   Sound.tap();
-  const s = G.lastShare || { pos: 1, name: '', stars: 3, sec: 0, custom: false, url: 'https://hirocast.github.io/antflow/' };
+  const s = G.lastShare || { pos: 1, name: '', stars: 3, sec: 0, custom: false, url: appBaseUrl() };
   const stars = '★'.repeat(s.stars) + '☆'.repeat(3 - s.stars);
   const text = s.custom
-    ? 'アントフローのオリジナルステージ「' + (s.name || 'オリジナル') + '」を ' + stars + '（' + s.sec + '秒）でクリア！🐜🍬\n#アントフロー'
-    : 'アントフロー レベル' + s.pos + (s.name ? '「' + s.name + '」' : '') + 'を ' + stars + '（' + s.sec + '秒）でクリア！🐜🍬\n#アントフロー #ブラウザゲーム';
-  const url = s.url || 'https://hirocast.github.io/antflow/';
+    ? 'ありんこ王国のオリジナルステージ「' + (s.name || 'オリジナル') + '」を ' + stars + '（' + s.sec + '秒）でクリア！🐜🍬\n#ありんこ王国'
+    : 'ありんこ王国 レベル' + s.pos + (s.name ? '「' + s.name + '」' : '') + 'を ' + stars + '（' + s.sec + '秒）でクリア！🐜🍬\n#ありんこ王国 #ピクセルアートパズル';
+  const url = s.url || appBaseUrl();
   if (navigator.share) {
-    try { await navigator.share({ title: 'アントフロー｜ありんこ隊のおはこびパズル', text, url }); return; }
+    try { await navigator.share({ title: 'ありんこ王国｜ピクセルアートパズル', text, url }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const xUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
@@ -5649,7 +5849,7 @@ function syncUpdatesToInbox(data) {
     const notes = Array.isArray(h.notes) ? h.notes : [];
     const tag = [h.date ? String(h.date).replace(/^\d{4}\//, '') : '', h.time || ''].filter(Boolean).join(' ');
     const body = (notes.length ? notes.map(n => '・' + n).join('\n') : (data.headline || 'アプリがアップデートされました！')) +
-      '\n\n※ アントフローはこれからもどんどん新機能を追加していくよ！';
+      '\n\n※ ありんこ王国はこれからもどんどん新機能を追加していくよ！';
     window.AF_pushInboxItem({
       id: 'upd-' + h.version,
       kind: 'update',
@@ -5974,7 +6174,7 @@ function frame(now) {
   const word = document.createElement('div');
   word.className = 'ttl-word';
   const rots = [-4, 3, -2.5, 3, -3.5, 2.5];
-  [...'アントフロー'].forEach((ch, i) => {
+  [...'ありんこ王国'].forEach((ch, i) => {
     const s = document.createElement('span');
     s.textContent = ch;
     s.style.color = POP[i % POP.length];
@@ -5984,7 +6184,7 @@ function frame(now) {
   });
   const sub = document.createElement('div');
   sub.className = 'ttl-sub';
-  sub.textContent = 'ANTFLOW';
+  sub.textContent = 'ピクセルアートパズル';
   el.appendChild(word);
   el.appendChild(sub);
 })();
@@ -6013,7 +6213,7 @@ layout();
   ov.id = 'ov-a2hs';
   ov.innerHTML =
     '<div class="card">' +
-    '<img src="apple-touch-icon.png" alt="アントフロー" style="width:68px;height:68px;border-radius:16px;box-shadow:0 4px 10px rgba(90,61,92,.2);margin:0 auto 6px;display:block">' +
+    '<img src="apple-touch-icon.png" alt="ありんこ王国" style="width:68px;height:68px;border-radius:16px;box-shadow:0 4px 10px rgba(90,61,92,.2);margin:0 auto 6px;display:block">' +
     '<h2>📲 アプリとして保存しよう</h2>' +
     '<p class="fine" style="margin-bottom:8px">ホーム画面に追加すると、ツールバーが消えて<b>広い画面</b>で遊べるよ！</p>' +
     '<div id="a2hsBody" style="background:#fff;border-radius:14px;padding:10px 12px;margin:6px 0;text-align:left;font-size:12px;line-height:1.7;border:2px solid #ffd3e2"></div>' +
@@ -6089,7 +6289,7 @@ layout();
   on('#bA2hsTransfer', () => { Sound.tap(); if (typeof window.AF_openTransfer === 'function') window.AF_openTransfer('a2hs'); });
   on('#bA2hsClose', () => { if (prevOv && prevOv !== 'a2hs') showOv(prevOv); else hideOv(); });
   on('#bA2hsCopy', () => {
-    const url = 'https://hirocast.github.io/antflow/';
+    const url = appBaseUrl();
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('URLをコピーしたよ！SafariやChromeに貼ってね')).catch(() => prompt('このURLをコピーしてね：', url));
     else prompt('このURLをコピーしてね：', url);
   });
@@ -6238,7 +6438,7 @@ layout();
     'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
-    arcade: '#bArcadeClose', challenge: '#bChalCancel',
+    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {

@@ -998,10 +998,10 @@
     const num = (Number(issueNum) | 0) || (saved && Number(saved.issueNum)) || 0;
     if (saved || !issueNum) await saveMyStage(name, grid, w, h, token, talk, bgmToken, allowRemix, diff, genIdx, num);
     const url = await stageShareUrl(name, grid, w, h, token, talk, bgmToken, allowRemix, diff, genIdx, num);
-    const text = 'アントフローでオリジナルステージ「' + name + '」を作ったよ！遊んでみてね🐜🍬\n#アントフロー';
+    const text = 'ありんこ王国でオリジナルステージ「' + name + '」を作ったよ！遊んでみてね🐜🍬\n#ありんこ王国';
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'アントフロー｜' + name, text, url });
+        await navigator.share({ title: 'ありんこ王国｜' + name, text, url });
         if (url.length > 190) toast('※ URLが長いため、LINEではリンクが途中で切れることがあります（メッセージ全体のコピーで遊べます）', 4500);
         return;
       }
@@ -1542,7 +1542,7 @@
       '<div>🥈 <b>特別賞</b>：🪙30,000</div>' +
       '<div>🏆 <b>最優秀賞</b>：🪙60,000</div>' +
       '</div>' +
-      '<div class="mk-rule-note">⚠️ <b>オリジナル作品＆アントフローのキャラのみ応募・公開OK：</b><br>ご自身のオリジナル作品や、<b>アントフローのキャラクター（ありんこ隊・女王さまなど）</b>は自由に使って応募できます！アニメ・ゲーム・絵本など他作品の既存キャラクターは、著作権保護のため選考・公開の対象外となります。</div>' +
+      '<div class="mk-rule-note">⚠️ <b>オリジナル作品＆ありんこ王国のキャラのみ応募・公開OK：</b><br>ご自身のオリジナル作品や、<b>ありんこ王国のキャラクター（ありんこ隊・女王さまなど）</b>は自由に使って応募できます！アニメ・ゲーム・絵本など他作品の既存キャラクターは、著作権保護のため選考・公開の対象外となります。</div>' +
       '<div class="contest-note">📬 <b>結果と賞品の受け取り方：</b><br>発表・賞品はホームの「📬 おしらせ・受賞メール」に届き、コインが自動でもらえます！（ひとり何作品でも応募OK）</div>' +
       '<div class="cfrow">' +
       '<button class="big" id="bCtMake">🎨 さっそくつくる</button>' +
@@ -1744,7 +1744,7 @@
       '<input id="postNick" type="text" maxlength="16" placeholder="ニックネーム（空欄なら「名無しのありんこ」）" style="width:100%;box-sizing:border-box;border:2px solid #f0c6d6;border-radius:12px;padding:8px 10px;font:800 13px var(--rf);color:var(--ink);margin:8px 0;text-align:center;background:#fff">' +
       '<label class="mkperm" style="margin:6px 0"><input type="checkbox" id="postAllowOfficial" checked> <span id="postOfficialLbl">' + (isContestOpen() ? '🏆 コンテスト応募・公式ステージ採用OK' : '✨ 公式ステージ採用・今後のコンテスト候補OK') + '</span></label>' +
       '<p class="fine" id="postOfficialHint" style="font-size:10px;margin:0 0 6px;line-height:1.4">' + (isContestOpen() ? '※ ONのまま投稿すると「' + CONTEST.name + '」に応募されます！（応募者全員に参加賞 🪙5,000）' : '※ 許可した作品の中から、素敵なステージが「公式ステージ」や今後のコンテスト受賞作（報酬つき！）に選ばれることがあります。') + '</p>' +
-      '<div class="mk-rule-note">⚠️ <b>オリジナル作品＆アントフローのキャラのみ投稿OK：</b><br>ご自身のオリジナル作品や、<b>アントフローのキャラクター（ありんこ隊・女王さまなど）</b>は自由に使って投稿できます！アニメ・ゲーム・絵本など他作品の既存キャラクターは、著作権保護のため公開・コンテスト選考の対象外となります。</div>' +
+      '<div class="mk-rule-note">⚠️ <b>オリジナル作品＆ありんこ王国のキャラのみ投稿OK：</b><br>ご自身のオリジナル作品や、<b>ありんこ王国のキャラクター（ありんこ隊・女王さまなど）</b>は自由に使って投稿できます！アニメ・ゲーム・絵本など他作品の既存キャラクターは、著作権保護のため公開・コンテスト選考の対象外となります。</div>' +
       '<p class="fine" id="postSummary" style="margin:4px 0 8px"></p>' +
       '</div>' +
       '<div id="postGhBox">' +
@@ -1771,7 +1771,7 @@
       '<div class="contest-bar contest-maker" id="mkContestBar" style="display:' + (isContestOpen() ? 'flex' : 'none') + '"><div><b>' + CONTEST.title + '（' + CONTEST.period + '）</b><small>①絵と名前をつくる → ②下の「📮 投稿・🏆応募」で完了！</small></div><button type="button" class="contest-q" id="bMkContestInfo">参加方法</button></div>' +
       '<div class="mktop"><button id="bMkSaveDraft" class="mksave">💾 途中保存</button><button id="bMkGalTop">💾 マイ作品・みんなの絵</button><button id="bMkCloseTop">✕ とじる</button></div>' +
       '<div id="mkDraftStat" class="mkdraft-stat"></div>' +
-      '<div class="mk-rule-tip">🐜 オリジナル作品＆<b>アントフローのキャラクター（ありんこ隊・女王さまなど）</b>は自由に使ってOK！※他作品の既存キャラは投稿NG</div>' +
+      '<div class="mk-rule-tip">🐜 オリジナル作品＆<b>ありんこ王国のキャラクター（ありんこ隊・女王さまなど）</b>は自由に使ってOK！※他作品の既存キャラは投稿NG</div>' +
       '<input id="mkName" type="text" maxlength="14" placeholder="ステージ名（例：わたしのハート）">' +
       '<div class="mktools">' +
       '<button class="mksz on" data-sz="16">16×16</button>' +
