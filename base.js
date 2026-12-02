@@ -1927,20 +1927,6 @@ function getDailyRule(dayId) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return DAILY_RULES[(h >>> 0) % DAILY_RULES.length];
 }
-// ❓ おたのしみ箱（ミステリー箱）：公式 Lv.10 以降の一部ステージに登場（先頭に来ると正体が開く）
-function isMysteryStage(levelId, isCustom) {
-  if (isCustom) return false;
-  const pos = posOf(levelId);
-  if (pos < 10) return false;
-  return pos % 2 === 0 || pos >= 25;
-}
-function isMysteryBox(levelId, colIdx, boxIdx, headIdx, isCustom) {
-  if (boxIdx <= headIdx) return false;
-  if (!isMysteryStage(levelId, isCustom)) return false;
-  const pos = posOf(levelId);
-  const rate = pos >= 30 ? 42 : pos >= 18 ? 36 : 30;
-  return (hashInt(levelId * 37 + colIdx * 13, boxIdx + 5) % 100) < rate;
-}
 // 👑 女王さまのおねだり（ステージごとの任意サブ目標・クリアで特別ごほうび）
 function makeRoyalRequest(levelId, L, rc) {
   if (!L || L.custom) return null;

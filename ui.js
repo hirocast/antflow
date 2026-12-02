@@ -1742,9 +1742,6 @@ function applyLevel(id, L) {
             : '🔥 ' + G.streak + '連続! FEVER+' + pctStr;
     popup(msg, bcx(), oy + L.H * cs * 0.38, '#ffd23f');
   }
-  if (!G.overlay && typeof isMysteryStage === 'function' && isMysteryStage(id, L.custom)) {
-    showMicroGuide('mystery', '🎁', 'おたのしみ箱とうじょう！', '後ろの「？」箱は先頭にくると正体がひらくよ！', 4.0);
-  }
   Sound.setBgm(L.name, L.theme);
   if (!G.overlay) G.bgmBanner = save.settings.bgm !== false ? { title: Sound.bgmTitle(), t0: null } : null;
   if (!L.custom) Tut.levelStart(id);
@@ -1906,15 +1903,6 @@ function onTapCol(j) {
     if (typeof Sound.perfectBox === 'function') Sound.perfectBox();
     const tx = trayX(j), ty = trayHeadY;
     for (let p = 0; p < 6; p++) G.parts.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 150, vy: -Math.random() * 120 - 30, life: 0, max: 0.38, col: p === 0 ? '#ffd23f' : HEX[newC], s: Math.max(2.5, headSize * 0.11), star: p <= 2 });
-  }
-  // ❓ おたのしみ箱が先頭に来て正体が開いたときのパカッと演出
-  const newHead = s.heads[j];
-  if (newHead < s.cols[j].length && typeof isMysteryBox === 'function' && isMysteryBox(G.levelId, j, newHead, newHead - 1, !!(G.level && G.level.custom))) {
-    const tx = trayX(j), ty = trayHeadY, rb = s.cols[j][newHead];
-    for (let p = 0; p < 8; p++) {
-      G.parts.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 170, vy: -Math.random() * 130 - 35, life: 0, max: 0.44, col: p % 2 ? '#ffd23f' : HEX[rb.c], s: Math.max(2.5, headSize * 0.12), star: true });
-    }
-    popup('🎁 パカッ！', tx, ty - headSize * 0.58, '#ffd23f');
   }
   if (newId >= 0 && got === 0) G.waitIds.add(newId);
   G.trayOff[j] = trayGap;

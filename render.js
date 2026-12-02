@@ -1503,32 +1503,6 @@ function drawBox(x, y, sz, ci, num, o, g) {
   }
   if (al !== 1) g.globalAlpha = 1;
 }
-function drawMysteryBox(x, y, sz, alpha, g) {
-  g = g || ctx;
-  const w = sz, h = sz * 0.82, r = sz * 0.25;
-  g.save();
-  if (alpha != null && alpha !== 1) g.globalAlpha = alpha;
-  g.translate(x, y);
-  g.fillStyle = 'rgba(84,48,22,.22)'; ell(g, 0, h * 0.52, w * 0.46, sz * 0.075); g.fill();
-  g.fillStyle = '#c88c4b'; roundRect(g, -w / 2, -h / 2, w, h, r); g.fill();
-  const gr = g.createLinearGradient(0, -h / 2, 0, h * 0.42);
-  gr.addColorStop(0, '#fff7d6'); gr.addColorStop(0.55, '#ffd98a'); gr.addColorStop(1, '#f3b75c');
-  g.fillStyle = gr; roundRect(g, -w / 2, -h / 2, w, h * 0.88, r); g.fill();
-  // ピンクのリボン十字
-  g.fillStyle = 'rgba(255,112,158,.78)';
-  g.fillRect(-w * 0.09, -h / 2 + 1, w * 0.18, h * 0.86);
-  g.fillRect(-w / 2 + 2, -h * 0.12, w - 4, h * 0.18);
-  g.strokeStyle = 'rgba(255,252,240,.92)'; g.lineWidth = Math.max(1.4, sz * 0.044);
-  roundRect(g, -w / 2 + 1, -h / 2 + 1, w - 2, h - 2, r); g.stroke();
-  g.strokeStyle = 'rgba(130,74,28,.38)'; g.lineWidth = Math.max(1, sz * 0.026);
-  roundRect(g, -w / 2, -h / 2, w, h, r); g.stroke();
-  // 中央の「？」マーク
-  const fs = Math.max(10, sz * 0.42);
-  g.font = fnt(900, fs); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  g.lineWidth = Math.max(2.4, fs * 0.24); g.strokeStyle = '#6d3920'; g.strokeText('?', 0, h * 0.06);
-  g.fillStyle = '#fffdf8'; g.fillText('?', 0, h * 0.06);
-  g.restore();
-}
 function drawZz(x, y, sz, g) {
   g = g || ctx;
   const r = Math.max(7, sz * 0.16), bob = Math.sin(G.rt * 3) * 2;
@@ -1555,7 +1529,6 @@ function renderTrayTo(g, needHc) {
   ell(g, L + TW - 12, trayTop + 3, 7.5, 3.8, 0.45); g.fill();
   let maxShow = 1;
   while (maxShow < TRAY_MAX && trayHeadY + (TY[maxShow] + 0.41 * TSC[maxShow]) * headSize <= CH - 12) maxShow++;
-  const isCustomLv = !!(G.level && G.level.custom);
   for (let j = 0; j < G.s.cols.length; j++) {
     const col = G.s.cols[j], h = G.s.heads[j], rest = col.length - h;
     let x = trayX(j);
@@ -1575,11 +1548,7 @@ function renderTrayTo(g, needHc) {
       const rr = (k === 0 && G.hc) ? (G.hc[j] || 0) : 0;
       const y = trayHeadY + lerp(TY[k], TY[k + 1], fr) * headSize;
       const al = k === maxShow - 1 ? 1 - fr : 1;
-      if (k > 0 && typeof isMysteryBox === 'function' && isMysteryBox(G.levelId, j, h + k, h, isCustomLv)) {
-        drawMysteryBox(x, y, s, al, g);
-      } else {
-        drawBox(x, y, s, b.c, b.n, { alpha: al, numY: k > 0 ? 0.22 : 0.1, sx, sy }, g);
-      }
+      drawBox(x, y, s, b.c, b.n, { alpha: al, numY: k > 0 ? 0.22 : 0.1, sx, sy }, g);
       if (k === 0 && G.scanId === G.levelId && rr >= b.n) {
         const p = 0.5 + 0.5 * Math.sin(G.rt * 6);
         g.strokeStyle = 'rgba(63,174,127,' + (0.75 + 0.25 * p) + ')'; g.lineWidth = 3.5;
