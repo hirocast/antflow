@@ -395,25 +395,27 @@
       qBox.insertAdjacentHTML('afterend', '<div class="resrank" id="resRankBox"></div>');
     }
 
-    // ホーム画面にランキングボタンを追加
+    // ホーム画面の「いろんなあそびかた」へランキング＆きょうの面ボタンを配置
+    const playSlot = $('#homePlaySlot');
     const inboxBtn = $('#bMInbox') || $('.mrow');
-    if (inboxBtn && !$('#bMRanking')) {
+    if ((playSlot || inboxBtn) && !$('#bMRanking')) {
       const rb = document.createElement('button');
       rb.type = 'button';
       rb.id = 'bMRanking';
       rb.className = 'rank-home-btn';
       rb.innerHTML =
         '<div class="rank-home-l">' +
-          '<b>🏆 ユーザーランキング・きょうの面</b>' +
-          '<small id="rankHomeSub">週間コロニー杯・みんなで協力目標・タイムアタック</small>' +
+          '<b>🏆 ランキング・きょうのチャレンジ</b>' +
+          '<small id="rankHomeSub">週間コロニー杯・協力目標・きょうの面</small>' +
         '</div>' +
-        '<span class="rank-home-pill">みる ▶</span>' +
+        '<span class="rank-home-pill">あそぶ ▶</span>' +
         '<em class="dot" id="rankDot"></em>';
       rb.addEventListener('click', () => {
         if (typeof Sound !== 'undefined' && Sound.tap) Sound.tap();
         openRanking('weekly', 'title');
       });
-      inboxBtn.insertAdjacentElement('beforebegin', rb);
+      if (playSlot) playSlot.insertBefore(rb, playSlot.firstChild);
+      else inboxBtn.insertAdjacentElement('beforebegin', rb);
     }
   }
 

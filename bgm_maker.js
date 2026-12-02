@@ -1533,9 +1533,14 @@
     if (window._AF_openBgmGalInner) window._AF_openBgmGalInner();
   };
 
-  // 設定画面にも「🎵 自作BGMをつくる・えらぶ」ボタンを追加
+  // 設定画面のサウンドカードに「🎼 自作BGM」ボタンを追加
+  const soundBtns = $('#setSoundBtns');
   const setA2hs = $('#bSetA2hs');
-  if (setA2hs) {
+  if (soundBtns && !$('#bSetBgmMaker')) {
+    soundBtns.insertAdjacentHTML('beforeend', '<button type="button" class="big sec" id="bSetBgmMaker">🎼 自作BGM</button>');
+    const sb = $('#bSetBgmMaker');
+    if (sb) sb.addEventListener('click', () => { Sound.tap(); openBgmMaker(); });
+  } else if (setA2hs && !$('#bSetBgmMaker')) {
     setA2hs.insertAdjacentHTML('beforebegin', '<button class="big sec" id="bSetBgmMaker">🎵 自作BGMをつくる・えらぶ</button>');
     const sb = $('#bSetBgmMaker');
     if (sb) sb.addEventListener('click', () => { Sound.tap(); openBgmMaker(); });

@@ -314,28 +314,37 @@
   });
   $('#bJukeboxClose').addEventListener('click', closeJukebox);
 
-  // ホーム画面と設定画面に「🎵 BGMをきく」ボタンを追加
+  // ホーム画面と設定画面に「🎵 BGMをきく」ボタンを整理スロットへ配置
+  const createRow = $('#homeCreateRow');
   const helpBtn = $('#bTitleHelp');
   const titleAnchor = (helpBtn && helpBtn.parentNode && helpBtn.parentNode.classList.contains('cfrow')) ? helpBtn.parentNode : helpBtn;
-  if (titleAnchor && !$('#bTitleJukebox')) {
+  if ((createRow || titleAnchor) && !$('#bTitleJukebox')) {
     const jbHome = document.createElement('button');
     jbHome.type = 'button';
-    jbHome.className = 'jb-home-btn';
     jbHome.id = 'bTitleJukebox';
-    jbHome.textContent = '🎵 BGMをきく';
-    jbHome.addEventListener('click', () => { Sound.tap(); openJukebox('title'); });
-    titleAnchor.insertAdjacentElement('afterend', jbHome);
+    if (createRow) {
+      jbHome.innerHTML = '<i>🎵</i>BGMをきく';
+      jbHome.addEventListener('click', () => { Sound.tap(); openJukebox('title'); });
+      createRow.appendChild(jbHome);
+    } else {
+      jbHome.className = 'jb-home-btn';
+      jbHome.textContent = '🎵 BGMをきく';
+      jbHome.addEventListener('click', () => { Sound.tap(); openJukebox('title'); });
+      titleAnchor.insertAdjacentElement('afterend', jbHome);
+    }
   }
 
+  const soundBtns = $('#setSoundBtns');
   const setHelp = $('#bSetHelp');
-  if (setHelp && !$('#bSetJukebox')) {
+  if ((soundBtns || setHelp) && !$('#bSetJukebox')) {
     const jbSet = document.createElement('button');
     jbSet.type = 'button';
     jbSet.className = 'big sec';
     jbSet.id = 'bSetJukebox';
     jbSet.textContent = '🎵 BGMをきく';
     jbSet.addEventListener('click', () => { Sound.tap(); openJukebox('settings'); });
-    setHelp.insertAdjacentElement('afterend', jbSet);
+    if (soundBtns) soundBtns.appendChild(jbSet);
+    else setHelp.insertAdjacentElement('afterend', jbSet);
   }
 
   window.AF_openJukebox = openJukebox;

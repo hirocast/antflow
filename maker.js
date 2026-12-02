@@ -3288,33 +3288,39 @@
   }
   window.AF_refreshContestUI = refreshContestUI;
 
-  // ホーム画面に「🎨 つくる」「💾 マイ作品」ボタンを追加
+  // ホーム画面に「🎨 つくる」「💾 マイ作品」「📬 おしらせ」を整理スロットへ配置
   buildMakerUI();
+  const topAlerts = document.querySelector('#homeTopAlerts');
   const updBox = document.querySelector('#homeUpdateBox');
-  if (updBox && !$('#devContestRemind')) {
-    updBox.insertAdjacentHTML('afterend', '<div class="dev-judge-bar" id="devContestRemind" style="display:none"></div>');
+  if (!$('#devContestRemind')) {
+    if (topAlerts) topAlerts.insertAdjacentHTML('beforeend', '<div class="dev-judge-bar" id="devContestRemind" style="display:none"></div>');
+    else if (updBox) updBox.insertAdjacentHTML('afterend', '<div class="dev-judge-bar" id="devContestRemind" style="display:none"></div>');
   }
+  const createRow = document.querySelector('#homeCreateRow') || document.querySelector('.mrow');
+  const noticeSlot = document.querySelector('#homeNoticeSlot');
   const mrow = document.querySelector('.mrow');
-  if (mrow) {
+  if (createRow) {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.id = 'bMMake';
     btn.innerHTML = '<i>🎨</i>つくる';
     btn.addEventListener('click', () => { Sound.tap(); openMaker(); });
-    mrow.appendChild(btn);
+    createRow.appendChild(btn);
 
     const gbtn = document.createElement('button');
+    gbtn.type = 'button';
     gbtn.id = 'bMGal';
     gbtn.innerHTML = '<i>💾</i>マイ作品';
     gbtn.addEventListener('click', () => { Sound.tap(); openGallery(); });
-    mrow.appendChild(gbtn);
-
+    createRow.appendChild(gbtn);
+  }
+  if (noticeSlot || mrow) {
     const cb = document.createElement('div');
     cb.id = 'homeContestBar';
     cb.className = 'contest-bar contest-home';
     cb.style.display = isContestOpen() ? 'flex' : 'none';
     cb.innerHTML = '<div><b>' + CONTEST.title + '</b><small>' + CONTEST.period + ' · 参加賞 🪙5,000</small><small>①つくる → ②「📮 投稿・🏆応募」でかんたん応募！</small></div><span>参加方法</span>';
     cb.addEventListener('click', () => { Sound.tap(); openContestGuide('title'); });
-    mrow.insertAdjacentElement('beforebegin', cb);
 
     const ib = document.createElement('button');
     ib.type = 'button';
@@ -3322,7 +3328,14 @@
     ib.className = 'inbox-btn-home';
     ib.innerHTML = '📬 おしらせ・受賞メール<em class="dot" id="inboxDot"></em>';
     ib.addEventListener('click', () => { Sound.tap(); if (window.AF_openInbox) window.AF_openInbox(); });
-    mrow.insertAdjacentElement('beforebegin', ib);
+
+    if (noticeSlot) {
+      noticeSlot.appendChild(cb);
+      noticeSlot.appendChild(ib);
+    } else if (mrow) {
+      mrow.insertAdjacentElement('beforebegin', cb);
+      mrow.insertAdjacentElement('beforebegin', ib);
+    }
   }
 
   seedOfficialNews();

@@ -329,6 +329,7 @@
 
   /* ==================== 各画面への導線配置 ==================== */
   // 1) ホーム画面バナー (#homePushCard)
+  const homePushSlot = document.querySelector('#homePushSlot');
   const homeDaily = document.querySelector('#homeDailyChip');
   const homeCard = document.createElement('div');
   homeCard.id = 'homePushCard';
@@ -342,7 +343,9 @@
       '<span class="pc-rw" id="homePushRw">🎁 初回ONで 🪙2,000＋🎟️1</span>' +
     '</div>' +
     '<button type="button" class="pc-x" id="bHomePushSnooze" aria-label="あとで">✕</button>';
-  if (homeDaily && homeDaily.parentNode) {
+  if (homePushSlot) {
+    homePushSlot.appendChild(homeCard);
+  } else if (homeDaily && homeDaily.parentNode) {
     homeDaily.insertAdjacentElement('afterend', homeCard);
   }
   homeCard.addEventListener('click', (e) => {
@@ -359,14 +362,17 @@
   });
 
   // 2) クリア画面ボタン (#bClearPush)
+  const clearPromoSlot = document.querySelector('#clearPromoSlot');
   const clearA2hs = document.querySelector('#bClearA2hs');
   const clearPushBtn = document.createElement('button');
   clearPushBtn.type = 'button';
   clearPushBtn.className = 'big mint';
   clearPushBtn.id = 'bClearPush';
   clearPushBtn.style.display = 'none';
-  clearPushBtn.textContent = '🔔 イベント・新ステージ通知をON（🎁 🪙2,000＋🎟️1）';
-  if (clearA2hs && clearA2hs.parentNode) {
+  clearPushBtn.textContent = '🔔 通知ONで 🎁🪙2,000＋🎟️1！';
+  if (clearPromoSlot) {
+    clearPromoSlot.insertBefore(clearPushBtn, clearPromoSlot.firstChild);
+  } else if (clearA2hs && clearA2hs.parentNode) {
     clearA2hs.insertAdjacentElement('beforebegin', clearPushBtn);
   }
   clearPushBtn.addEventListener('click', () => {
@@ -404,27 +410,30 @@
   }
 
   // 5) 設定画面に「🔔 通知」セクション＆運営送信パネルを追加
+  const setPushSlot = document.querySelector('#setPushSlot');
   const setTransferBtn = document.querySelector('#bSetTransfer');
-  if (setTransferBtn && setTransferBtn.parentNode) {
-    setTransferBtn.insertAdjacentHTML('beforebegin',
-      '<label class="row" id="pushSetRow">' +
-        '<span>🔔 イベント・新ステージ通知<small class="push-set-sub" id="pushSetSub"></small></span>' +
-        '<input type="checkbox" id="pushToggleChk"><i></i>' +
-      '</label>' +
-      '<button type="button" class="big sec" id="bPushTest" style="display:none;margin-top:8px">📩 テスト通知を自分へ送る</button>' +
-      '<button type="button" class="big mint" id="bPushGuide" style="display:none;margin-top:8px">🔔 通知の受け取り方を見る（🎁 🪙2,000＋🎟️1）</button>' +
-      '<div class="push-owner-box" id="pushOwnerBox">' +
-        '<h4>📣 運営プッシュ一斉送信（オーナー専用）</h4>' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;font-weight:800;color:#2c669e">' +
-          '<span id="pushAdmCount">登録端末数：未確認</span>' +
-          '<button type="button" id="bPushAdmStat" style="border:1.5px solid #9cc8f5;border-radius:8px;background:#fff;color:#2c669e;font:900 10.5px var(--rf);padding:3px 8px;cursor:pointer">🔄 端末数確認</button>' +
-        '</div>' +
-        '<input type="text" id="pushAdmTitle" maxlength="80" placeholder="タイトル（例：🎉 新ステージ追加！）">' +
-        '<textarea id="pushAdmBody" maxlength="220" placeholder="本文（例：新しいステージが登場したよ！さっそくあそぼう♪）"></textarea>' +
-        '<input type="text" id="pushAdmUrl" maxlength="160" value="./" placeholder="遷移先（通常は ./ のままでOK）">' +
-        '<button type="button" class="big" id="bPushAdmSend" style="margin-top:4px;height:44px;font-size:14px">📣 全員にプッシュ通知を送る</button>' +
-      '</div>'
-    );
+  const pushSetHtml =
+    '<label class="row" id="pushSetRow">' +
+      '<span>🔔 イベント・新ステージ通知<small class="push-set-sub" id="pushSetSub"></small></span>' +
+      '<input type="checkbox" id="pushToggleChk"><i></i>' +
+    '</label>' +
+    '<button type="button" class="big sec" id="bPushTest" style="display:none;margin-top:8px">📩 テスト通知を自分へ送る</button>' +
+    '<button type="button" class="big mint" id="bPushGuide" style="display:none;margin-top:8px">🔔 通知の受け取り方（🎁 🪙2,000＋🎟️1）</button>' +
+    '<div class="push-owner-box" id="pushOwnerBox">' +
+      '<h4>📣 運営プッシュ一斉送信（オーナー専用）</h4>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;font-weight:800;color:#2c669e">' +
+        '<span id="pushAdmCount">登録端末数：未確認</span>' +
+        '<button type="button" id="bPushAdmStat" style="border:1.5px solid #9cc8f5;border-radius:8px;background:#fff;color:#2c669e;font:900 10.5px var(--rf);padding:3px 8px;cursor:pointer">🔄 端末数確認</button>' +
+      '</div>' +
+      '<input type="text" id="pushAdmTitle" maxlength="80" placeholder="タイトル（例：🎉 新ステージ追加！）">' +
+      '<textarea id="pushAdmBody" maxlength="220" placeholder="本文（例：新しいステージが登場したよ！さっそくあそぼう♪）"></textarea>' +
+      '<input type="text" id="pushAdmUrl" maxlength="160" value="./" placeholder="遷移先（通常は ./ のままでOK）">' +
+      '<button type="button" class="big" id="bPushAdmSend" style="margin-top:4px;height:44px;font-size:14px">📣 全員にプッシュ通知を送る</button>' +
+    '</div>';
+  if (setPushSlot) {
+    setPushSlot.insertAdjacentHTML('beforeend', pushSetHtml);
+  } else if (setTransferBtn && setTransferBtn.parentNode) {
+    setTransferBtn.insertAdjacentHTML('beforebegin', pushSetHtml);
   }
 
   const pushChk = document.querySelector('#pushToggleChk');
@@ -715,8 +724,8 @@
       const showClr = canOfferBanner && !snoozed && cleared >= 2;
       clearPushBtn.style.display = showClr ? '' : 'none';
       clearPushBtn.textContent = (isIOS && !isStandalone())
-        ? ('🔔 ホーム画面に追加して通知ON' + (rwStr ? '（' + rwStr + '）' : ''))
-        : ('🔔 イベント・新ステージ通知をON' + (rwStr ? '（' + rwStr + '）' : ''));
+        ? ('🔔 アプリ追加＆通知ON' + (rwStr ? '（🎁🪙2,000＋🎟️1）' : ''))
+        : ('🔔 通知ON' + (rwStr ? '（🎁初回 🪙2,000＋🎟️1）' : 'で新ステージを受け取る'));
     }
 
     // おてがみ箱バナー
