@@ -1870,9 +1870,10 @@ function getSkinSkill(k, lvOverride) {
   return { k, name: def.name, type: def.type, lv, need: Math.max(10, def.need - (lv >= 4 ? 1 : 0)), pNeed: Math.max(12, def.pNeed - (lv >= 4 ? 1 : 0)), power, tsumDesc, puzzleDesc };
 }
 
-// 今の女王レベルときせかえ（SLv補正込み）から、特別な力を合計する
-function perks() {
-  const q = (save && save.qlv) || 1, sk = SKINS.find(s => s.k === (save && save.skin)) || SKINS[0], f = sk.fx;
+// 今の女王レベルときせかえ（SLv補正込み）から、特別な力を合計する（qOverride 指定で任意Lvのステータス計算も可）
+function perks(qOverride) {
+  const q = typeof qOverride === 'number' && qOverride >= 1 ? Math.floor(qOverride) : ((save && save.qlv) || 1);
+  const sk = SKINS.find(s => s.k === (save && save.skin)) || SKINS[0], f = sk.fx;
   const lv = Math.max(1, skinLv(sk.k)), mul = 1 + 0.2 * (lv - 1), imul = 1 + 0.25 * (lv - 1);
   let qSpd = 0;
   for (const [slv, sp] of Q_SPEED_STEPS) if (q >= slv) qSpd = sp;

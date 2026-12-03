@@ -838,6 +838,65 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .jam-rec-tag{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:#e8f8f0;border:1.5px solid #8bd9b2;color:#1b7044;font-size:10.5px;font-weight:900}
  .jam-sub-row{display:flex;justify-content:center;gap:14px;margin-top:10px}
  .jam-sub-row .link{margin:0}
+
+ /* === ドラクエ風レベルアップ＆ステータス可視化 === */
+ #ov-lvup{z-index:46;background:rgba(12,8,28,.72)!important;padding:max(14px,env(safe-area-inset-top,14px)) 12px max(14px,env(safe-area-inset-bottom,14px))!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+ #ov-lvup .card{width:min(94vw,390px)!important;max-width:390px!important;height:auto!important;max-height:min(88dvh,720px)!important;background:linear-gradient(180deg,#1a1636 0%,#0f0c24 100%)!important;color:#fff!important;border:3.5px solid #fff!important;border-radius:16px!important;box-shadow:0 0 0 3px #14102b,0 0 0 5px rgba(255,214,102,.85),0 16px 38px rgba(0,0,0,.62)!important;padding:14px 13px 13px!important;text-align:left!important;position:relative}
+ #ov-lvup .card::before{content:'';position:absolute;inset:5px;border:1.5px solid rgba(255,255,255,.22);border-radius:11px;pointer-events:none}
+ .lvup-head{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;border-bottom:2px dashed rgba(255,255,255,.26);margin-bottom:10px}
+ .lvup-av{width:54px;height:54px;border-radius:12px;border:2.5px solid #ffd666;overflow:hidden;flex:0 0 54px;background:#2a2048;box-shadow:0 0 14px rgba(255,214,102,.45)}
+ .lvup-av img{width:100%;height:100%;object-fit:cover;display:block}
+ .lvup-htxt{min-width:0;flex:1}
+ .lvup-kicker{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffd666;text-shadow:0 0 10px rgba(255,214,102,.55)}
+ .lvup-lvrow{display:flex;align-items:baseline;gap:6px;margin-top:2px;flex-wrap:wrap}
+ .lvup-old{font-size:14px;font-weight:900;color:#b8b2d8}
+ .lvup-arr{font-size:13px;font-weight:900;color:#ffd666}
+ .lvup-new{font-size:24px;font-weight:900;color:#fff;text-shadow:0 2px 0 #b87300,0 0 14px rgba(255,214,102,.7);animation:lvPop .48s cubic-bezier(.25,1.6,.5,1)}
+ .lvup-delta{padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,#ff9a3c,#ffd666);color:#3a1d00;font-size:10.5px;font-weight:900}
+ .lvup-banner{font-size:13.5px;font-weight:900;color:#fff7cc;margin:0 0 8px;padding:0 2px;line-height:1.45;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+ .lvup-log{background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 9px;margin-bottom:10px;display:flex;flex-direction:column;gap:5px;max-height:28vh;overflow-y:auto}
+ .lvup-line{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11.5px;font-weight:800;line-height:1.38;color:#f4f2ff;opacity:0;transform:translateX(-8px);transition:opacity .2s ease,transform .22s ease}
+ .lvup-line.on{opacity:1;transform:none}
+ .lvup-line .ll-txt{min-width:0;flex:1}
+ .lvup-line .ll-txt b{color:#ffe066}
+ .lvup-line.special .ll-txt b{color:#7ef7be}
+ .lvup-line.evolve .ll-txt b{color:#ff9fd0}
+ .lvup-pill{flex:0 0 auto;padding:1px 6px;border-radius:7px;background:rgba(255,214,102,.16);border:1px solid rgba(255,214,102,.55);color:#ffe47a;font-size:10px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .lvup-sec-t{font-size:11px;font-weight:900;color:#c9c4e6;letter-spacing:.06em;margin:0 0 5px;display:flex;align-items:center;justify-content:space-between}
+ .lvup-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
+ .lvup-cell{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);border-radius:9px;padding:5px 7px;display:flex;flex-direction:column;gap:1px;min-width:0}
+ .lvup-cell.is-up{background:linear-gradient(135deg,rgba(255,214,102,.22),rgba(255,130,180,.14));border-color:#ffd666;box-shadow:0 0 10px rgba(255,214,102,.28)}
+ .lvup-cell .lc-k{font-size:10px;font-weight:800;color:#cfcbe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lvup-cell .lc-v{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+ .lvup-cell .lc-v b{font-size:13px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+ .lvup-cell.is-up .lc-v b{color:#ffe885}
+ .lvup-cell .lc-up{font-size:10px;font-weight:900;color:#7ef7be;white-space:nowrap}
+ .lvup-next{font-size:10.5px;font-weight:800;color:#bdb6df;background:rgba(255,255,255,.06);border-radius:8px;padding:5px 8px;margin-bottom:10px;line-height:1.4}
+ .lvup-next b{color:#ffe066}
+ .lvup-ok{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;border:2.5px solid #fff;border-radius:12px;background:linear-gradient(180deg,#ffcf4a,#f59e0b);color:#3a1d00;font:900 14.5px var(--rf);box-shadow:0 3px 0 #b45309;cursor:pointer}
+ .lvup-ok:active{transform:translateY(2px);box-shadow:none}
+ .lvup-ok .tri{display:inline-block;animation:lvBlink .85s ease-in-out infinite}
+ @keyframes lvPop{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+ @keyframes lvBlink{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.35;transform:translateY(2px)}}
+
+ /* 女王さまのへや：現在の王国ステータスシート */
+ .qstat-wrap{margin:10px 0;padding:9px 10px;border-radius:16px;background:linear-gradient(180deg,#1e193b,#141129);border:2.5px solid #ffd666;box-shadow:0 3px 0 #b88424;color:#fff;text-align:left}
+ .qstat-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;font-size:12px;font-weight:900;color:#ffe066}
+ .qstat-head small{font-size:10px;font-weight:800;color:#cfc9ec}
+ .qstat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .qstat-item{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;padding:5px 7px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+ .qstat-item.is-up{background:linear-gradient(135deg,rgba(255,214,102,.24),rgba(126,247,190,.14));border-color:#ffd666}
+ .qstat-item span{font-size:10px;font-weight:800;color:#d6d0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .qstat-item b{font-size:12px;font-weight:900;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .qstat-item.is-up b{color:#ffe47a}
+ .qstat-up-tag{display:inline-block;margin-left:3px;padding:0 4px;border-radius:5px;background:#5fcf9f;color:#0e3822;font-size:8.5px;font-weight:900;vertical-align:1px}
+
+ /* リザルト画面内のステータス上昇チップ */
+ .resqueen-stats{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+ .resqueen-stat{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;background:#1d1838;border:1.5px solid #ffd666;color:#fff;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+ .resqueen-stat em{font-style:normal;color:#7ef7be}
+ .resqueen-lvbtn{display:block;width:100%;margin-top:5px;padding:5px 8px;border:1.5px solid #ffd666;border-radius:10px;background:linear-gradient(90deg,#1e193b,#2c2454);color:#ffe47a;font:900 11px var(--rf);cursor:pointer;text-align:center}
+ .resqueen-lvbtn:active{transform:translateY(1px)}
 `;
   document.head.appendChild(st);
 })();
@@ -1055,6 +1114,13 @@ function handleTalkLikeClick(e) {
     if (arr) arr.textContent = open ? '▲' : '▼';
   });
   $('#resQueenBox').addEventListener('click', e => {
+    const lb = e.target.closest('[data-qlvup]');
+    if (lb && G.lastClearLvUp) {
+      e.stopPropagation();
+      Sound.tap();
+      openQueenLvUpModal(G.lastClearLvUp.before, G.lastClearLvUp.after, { retOv: 'clear', storyLvs: [], replay: true });
+      return;
+    }
     const sb = e.target.closest('[data-qstory]');
     if (sb) {
       e.stopPropagation();
@@ -1259,6 +1325,7 @@ function handleTalkLikeClick(e) {
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
       '<p class="fine" id="qFood"></p><div class="feedrow"><button class="big" id="bFeed">🍬 ごはんをあげる</button><button class="big sec" id="bFeedAll">ぜんぶ</button></div>' +
       '<button type="button" class="big gold-soft" id="bQueenShop">🛒 ショップで食べ物を増やす</button>' +
+      '<div class="qstat-wrap" id="qStatBoard"></div>' +
       '<div class="qart-wrap"><div class="qart-head"><span>🎨 飾っているアルバム作品</span><small id="qRoomArtBonus">食べ物 +0%（最大3つ）</small></div><div class="qart-grid" id="qRoomArts"></div></div>' +
       '<div class="queen-gal-wrap"><div class="queen-gal-head"><span>🖼️ 女王さまの成長アルバム</span><small id="queenGalCount">1/8 解放</small></div><div class="queen-gal" id="queenGallery"></div></div>' +
       '<h3 id="qKidsHead">👶 王国の特別な子供アリ（0/10）</h3><div class="qkids" id="qKids"></div>' +
@@ -1349,10 +1416,52 @@ function handleTalkLikeClick(e) {
       '<p class="fine" id="expBuffSub">つぎのステージに持ち込む特別な力を1つ選んでね✨</p>' +
       '<div class="exp-cards" id="expBuffList"></div>' +
       '<button class="link" id="bExpQuit" style="display:block;margin:6px auto 0">🏠 ここで遠征を終える</button>' +
-    '</div></div>');
+    '</div></div>' +
+    '<div class="ov" id="ov-lvup" role="dialog" aria-modal="true" aria-label="レベルアップ">' +
+      '<div class="card" id="lvUpCard">' +
+        '<div class="lvup-head">' +
+          '<div class="lvup-av"><img id="lvUpImg" src="assets/queen-room.jpg" alt="女王さま"></div>' +
+          '<div class="lvup-htxt">' +
+            '<div class="lvup-kicker">✦ LEVEL UP! ✦</div>' +
+            '<div class="lvup-lvrow">' +
+              '<span class="lvup-old" id="lvUpOld">Lv.1</span>' +
+              '<span class="lvup-arr">▶</span>' +
+              '<span class="lvup-new" id="lvUpNew">Lv.2</span>' +
+              '<span class="lvup-delta" id="lvUpDelta">+1</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lvup-banner" id="lvUpBanner"></div>' +
+        '<div class="lvup-log" id="lvUpLog"></div>' +
+        '<div class="lvup-sec-t"><span>⚔️ 現在の王国ステータス</span><span id="lvUpTitleSub"></span></div>' +
+        '<div class="lvup-sheet" id="lvUpSheet"></div>' +
+        '<div class="lvup-next" id="lvUpNext"></div>' +
+        '<button type="button" class="lvup-ok" id="bLvUpOk"><span id="lvUpOkTxt">すべて表示</span><span class="tri">▼</span></button>' +
+      '</div>' +
+    '</div>');
 })();
 
 /* ================= 効果音の追加（sound.js は変更不要） ================= */
+Sound.levelUp = function () {
+  if (!this.ok()) return;
+  // オリジナルRPG風レベルアップ・ファンファーレ（上昇3連＋明るい長和音）
+  const notes = [
+    [523.25, 0.00, 0.09], [659.25, 0.09, 0.09], [783.99, 0.18, 0.09],
+    [1046.5, 0.28, 0.14], [987.77, 0.42, 0.10], [1046.5, 0.54, 0.55]
+  ];
+  notes.forEach(([f, w, d]) => {
+    this.brass(f, w, d, 0.065);
+    this.mallet(f * 2, w, 0.04);
+  });
+  [523.25, 659.25, 783.99, 1046.5].forEach(f => this.bell(f, 0.54, 0.032, 1.1));
+};
+Sound.statTick = function (i) {
+  if (!this.ok()) return;
+  const scale = [587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+  const f = scale[(i || 0) % scale.length];
+  this.tone(f, 0.09, { vol: 0.075, type: 'triangle', attack: 0.004 });
+  this.tone(f * 2, 0.07, { vol: 0.03, type: 'sine', when: 0.01 });
+};
 Sound.fever = function () {
   if (!this.ok()) return;
   [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.mallet(f, i * 0.06, 0.1));
@@ -2294,12 +2403,12 @@ function syncQuickFbVis() {
   const b = $('#bQuickFb');
   const ov = G.overlay;
   if (b) {
-    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily';
+    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup';
     b.classList.toggle('on', !hideFb);
   }
   const bk = $('#bQuickBack');
   if (bk) {
-    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam';
+    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup';
     bk.classList.toggle('on', !hideBk);
   }
 }
@@ -2928,6 +3037,7 @@ function showClear() {
     ? '🍬 食べ物 +' + food + ' → 女王さまにお届け！（+' + fedFood + '）'
     : '🍬 食べ物 +' + food + (save.qlv >= Q_MAX ? '（さいだいLv到達！）' : '');
   const qb = $('#resQueenBox');
+  G.lastClearLvUp = null;
   if (qb) {
     const qMax = save.qlv >= Q_MAX, qAfterNeed = qNeed(save.qlv);
     const beforePct = qBeforeLv >= Q_MAX ? 100 : clamp(100 * qBeforeExp / Math.max(1, qBeforeNeed), 0, 100);
@@ -2936,6 +3046,19 @@ function showClear() {
     const toNext = qMax ? 0 : Math.max(0, qAfterNeed - save.qexp);
     const qEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const storyEv = qNewStories.length ? qNewStories[0] : (unseenQueenStories().length ? queenStoryEvent(unseenQueenStories()[0]) : null);
+    let statChipsHtml = '';
+    if (leveled && typeof diffQueenStats === 'function') {
+      const diff = diffQueenStats(qBeforeLv, save.qlv);
+      G.lastClearLvUp = { before: qBeforeLv, after: save.qlv };
+      G.lastLvUpKeys = new Set(diff.changes.map(c => c.key));
+      if (diff.changes.length) {
+        statChipsHtml =
+          '<div class="resqueen-stats">' +
+            diff.changes.slice(0, 4).map(c => '<span class="resqueen-stat">' + qEsc(c.ico + ' ' + c.short) + ' ' + qEsc(c.beforeStr) + '→' + qEsc(c.afterStr) + ' <em>(' + qEsc(c.deltaStr) + ')</em></span>').join('') +
+          '</div>' +
+          '<button type="button" class="resqueen-lvbtn" data-qlvup="1">⚔️ レベルアップ詳細・ステータス変化を見る ▶</button>';
+      }
+    }
     qb.innerHTML =
       '<div class="resqueen-top">' +
         '<span>👑 ' + (leveled ? 'Lv.' + qBeforeLv + ' → <b>Lv.' + save.qlv + '</b>' : '女王さま Lv.' + save.qlv) + ' · ' + qEsc(qTitle(save.qlv)) + '</span>' +
@@ -2943,6 +3066,7 @@ function showClear() {
       '</div>' +
       '<div class="resqueen-bar"><i id="resQBar" style="width:' + (leveled ? 0 : beforePct).toFixed(1) + '%"></i></div>' +
       '<div class="resqueen-sub"><span>' + (qMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + toNext + 'こ') + '</span><span>' + (qMax ? 'MAX' : save.qexp + ' / ' + qAfterNeed) + '</span></div>' +
+      statChipsHtml +
       (qGains.length ? '<div class="resqueen-gain">✨ 新解放：' + qEsc(qGains.join('・')) + '</div>' : '') +
       (storyEv ? '<button type="button" class="resqueen-story" data-qstory="' + storyEv.lv + '">🎀 特別イベント「' + qEsc(storyEv.title) + '」を見る ▶</button>' : '') +
       (leveled ? '<div class="resqueen-say">👑「' + qEsc(talkLine('queen')) + '」</div>' : '');
@@ -2951,6 +3075,13 @@ function showClear() {
       const bar = $('#resQBar');
       if (bar) bar.style.width = afterPct.toFixed(1) + '%';
     }, 360);
+    if (leveled && !G.auto && typeof openQueenLvUpModal === 'function') {
+      const qStoryLvs = qNewStories.map(ev => ev.lv);
+      setTimeout(() => {
+        if (tok !== G.clearTok || G.overlay !== 'clear' || Tut.blocking()) return;
+        openQueenLvUpModal(qBeforeLv, save.qlv, { retOv: 'clear', storyLvs: qStoryLvs });
+      }, 1050);
+    }
   }
   updateClearQueenBtn();
   const rt = $('#resTotal');
@@ -3381,7 +3512,7 @@ function renderTitle() {
       '</div>' +
       '<div class="hub-sec">' +
         '<div class="hub-sec-h"><span>👑 女王さまの育成</span><button type="button" class="hub-go" data-hub="queen">へやへ ▶</button></div>' +
-        '<div class="hub-line">コインボーナス：<b>+' + (lv - 1) * 2 + '%</b> ／ おへや：<b>' + roomsOn + '/' + ROOMS.length + '</b> ／ 特技：<b>' + perksOn + '/' + Q_PERKS.length + '</b></div>' +
+        '<div class="hub-line">コインボーナス：<b>+' + ((lv - 1) * 0.6).toFixed(1) + '%</b> ／ おへや：<b>' + roomsOn + '/' + ROOMS.length + '</b> ／ 特技：<b>' + perksOn + '/' + Q_PERKS.length + '</b></div>' +
         (qs.nextUnlock ? '<div class="hub-line">つぎの解放：Lv.' + qs.nextUnlock.lv + '「' + qs.nextUnlock.label + '」（あと🍬' + qs.toUnlock + '）</div>' : '') +
       '</div>' +
       '<div class="hub-sec">' +
@@ -3611,9 +3742,215 @@ function renderColony() {
     }
   }
   $('#qRooms').innerHTML = ROOMS.map(r => '<div class="room' + (lv >= r[0] ? '' : ' lock') + '"><i>' + (lv >= r[0] ? r[1] : '🔒') + '</i>' + (lv >= r[0] ? r[2] : 'Lv.' + r[0]) + '</div>').join('');
-  $('#qPerks').innerHTML = '<div class="pk on"><b>いつも</b>クリアのコイン +' + (lv - 1) * 2 + '%（レベルごとに+2%）</div>' +
+  $('#qPerks').innerHTML = '<div class="pk on"><b>いつも</b>クリアのコイン +' + ((lv - 1) * 0.6).toFixed(1) + '%（レベルごとに+0.6%）</div>' +
     Q_PERKS.map(p => '<div class="pk' + (lv >= p[0] ? ' on' : '') + '"><b>Lv.' + p[0] + '</b>' + (lv >= p[0] ? '✅ ' : '') + p[1] + '</div>').join('');
+  renderQueenStatBoard(lv);
 }
+function queenStatRows(lv) {
+  const p = perks(lv);
+  return [
+    { key: 'coin', ico: '🪙', name: 'コイン倍率', short: 'コイン', core: true, val: Math.round(p.coin * 1000) / 10, fmt: v => v.toFixed(1) + '%', diffFmt: d => '+' + d.toFixed(1) + '%', dqUnit: '%' },
+    { key: 'speed', ico: '🐜', name: 'アリの速さ', short: 'アリ速度', core: true, val: Math.round(p.speed * 100), fmt: v => v + '%', diffFmt: d => '+' + d + '%', dqUnit: '%' },
+    { key: 'food', ico: '🍬', name: '食べ物倍率', short: '食べ物', core: true, val: Math.round(p.food * 100), fmt: v => v + '%', diffFmt: d => '+' + d + '%', dqUnit: '%' },
+    { key: 'freeUndo', ico: '↶', name: '無料もどす', short: '無料もどす', core: true, val: p.freeUndo, fmt: v => v + '回/面', diffFmt: d => '+' + d + '回', dqUnit: '回' },
+    { key: 'hintCut', ico: '💡', name: 'ヒント割引', short: 'ヒント割引', core: true, val: Math.round(p.hintCut * 100), fmt: v => v + '%OFF', diffFmt: d => '+' + d + '%', dqUnit: '%' },
+    { key: 'fever', ico: '🔥', name: 'FEVER効率', short: 'FEVER効率', core: true, val: Math.round(p.fever * 100), fmt: v => v + '%', diffFmt: d => '+' + d + '%', dqUnit: '%' },
+    { key: 'feverT', ico: '⏱️', name: 'FEVER時間', short: 'FEVER時間', core: true, val: Math.round(p.feverT * 10) / 10, fmt: v => v.toFixed(1) + '秒', diffFmt: d => '+' + d.toFixed(1) + '秒', dqUnit: '秒' },
+    { key: 'gold', ico: '✨', name: '金キャンディ', short: '金キャンディ', core: true, val: p.gold, fmt: v => '×' + v, diffFmt: d => '+' + d, dqUnit: '個' },
+    { key: 'combo', ico: '⚡', name: 'コンボ加速', short: 'コンボ加速', core: false, val: Math.round(p.combo * 100), fmt: v => '+' + v + '%', diffFmt: d => '+' + d + '%', dqUnit: '%' },
+    { key: 'par', ico: '⭐', name: '★タイム余裕', short: '★タイム余裕', core: false, val: Math.round((p.par - 1) * 100), fmt: v => '+' + v + '%', diffFmt: d => '+' + d + '%', dqUnit: '%' },
+    { key: 'freeHint', ico: '🎁', name: '無料ヒント', short: '無料ヒント', core: false, val: p.freeHint, fmt: v => v + '回/面', diffFmt: d => '+' + d + '回', dqUnit: '回' },
+    { key: 'bonus', ico: '💰', name: 'クリア固定報酬', short: '固定報酬', core: false, val: p.bonus, fmt: v => '+' + v + '🪙', diffFmt: d => '+' + d + '🪙', dqUnit: 'コイン' }
+  ];
+}
+function diffQueenStats(beforeLv, afterLv) {
+  const bRows = queenStatRows(beforeLv), aRows = queenStatRows(afterLv);
+  const changes = [], changeMap = new Map();
+  for (let i = 0; i < aRows.length; i++) {
+    const b = bRows[i], a = aRows[i];
+    const d = Math.round((a.val - b.val) * 10) / 10;
+    if (d > 0) {
+      const item = {
+        key: a.key, ico: a.ico, name: a.name, short: a.short,
+        beforeVal: b.val, afterVal: a.val, delta: d,
+        beforeStr: b.fmt(b.val), afterStr: a.fmt(a.val),
+        deltaStr: a.diffFmt(d),
+        dqDelta: (Number.isInteger(d) ? String(d) : d.toFixed(1)) + a.dqUnit
+      };
+      changes.push(item);
+      changeMap.set(a.key, item);
+    }
+  }
+  const sheet = aRows.filter(r => r.core || r.val > 0 || changeMap.has(r.key)).map(r => ({
+    ...r,
+    valStr: r.fmt(r.val),
+    change: changeMap.get(r.key) || null
+  }));
+  const titleBefore = qTitle(beforeLv), titleAfter = qTitle(afterLv);
+  const bStage = typeof queenVisualState === 'function' ? queenVisualState(beforeLv) : null;
+  const aStage = typeof queenVisualState === 'function' ? queenVisualState(afterLv) : null;
+  const evolved = (bStage && aStage && aStage.stageIdx > bStage.stageIdx) ? aStage.stage : null;
+  const rooms = ROOMS.filter(r => r[0] > beforeLv && r[0] <= afterLv).map(r => r[1] + ' ' + r[2]);
+  const newPerks = Q_PERKS.filter(p => p[0] > beforeLv && p[0] <= afterLv).map(p => p[1]);
+  const stories = typeof QUEEN_STORY_LVS !== 'undefined'
+    ? QUEEN_STORY_LVS.filter(slv => slv > beforeLv && slv <= afterLv).map(slv => queenStoryEvent(slv)).filter(Boolean)
+    : [];
+  const logLines = [];
+  changes.forEach(c => {
+    logLines.push({
+      kind: 'stat',
+      html: '▶ ' + c.ico + ' ' + c.name + 'が <b>' + c.dqDelta + '</b> あがった！',
+      pill: c.beforeStr + '→' + c.afterStr
+    });
+  });
+  if (titleAfter !== titleBefore) {
+    logLines.push({ kind: 'special', html: '▶ 👑 称号が<b>「' + titleAfter + '」</b>になった！', pill: 'NEW称号' });
+  }
+  if (evolved) {
+    logLines.push({ kind: 'evolve', html: '▶ 🎨 すがたが<b>「' + evolved.name + '」</b>に進化した！', pill: 'すがた進化' });
+  }
+  rooms.forEach(rm => {
+    logLines.push({ kind: 'special', html: '▶ 🏠 新おへや<b>「' + rm + '」</b>が解放された！', pill: 'おへや解放' });
+  });
+  newPerks.forEach(pk => {
+    logLines.push({ kind: 'special', html: '▶ ✨ 特技<b>「' + pk + '」</b>をおぼえた！', pill: '特技習得' });
+  });
+  stories.forEach(ev => {
+    logLines.push({ kind: 'evolve', html: '▶ 🎀 特別イベント<b>「' + ev.title + '」</b>解放！', pill: 'ストーリー' });
+  });
+  return {
+    beforeLv, afterLv, deltaLv: afterLv - beforeLv,
+    titleBefore, titleAfter, evolved, rooms, newPerks, stories,
+    changes, sheet, logLines
+  };
+}
+function renderQueenStatBoard(lv) {
+  const el = $('#qStatBoard');
+  if (!el) return;
+  const rows = queenStatRows(lv);
+  const shown = rows.filter(r => r.core || r.val > 0);
+  const upKeys = G.lastLvUpKeys instanceof Set ? G.lastLvUpKeys : null;
+  const sk = SKINS.find(s => s.k === save.skin) || SKINS[0];
+  el.innerHTML =
+    '<div class="qstat-head"><span>⚔️ 現在の王国ステータス</span><small>' + sk.e + ' ' + sk.n + ' 補正込み</small></div>' +
+    '<div class="qstat-grid">' +
+      shown.map(r => {
+        const isUp = !!(upKeys && upKeys.has(r.key));
+        return '<div class="qstat-item' + (isUp ? ' is-up' : '') + '">' +
+          '<span>' + r.ico + ' ' + r.short + '</span>' +
+          '<b>' + r.fmt(r.val) + (isUp ? '<em class="qstat-up-tag" style="font-style:normal">UP</em>' : '') + '</b>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+}
+const _lvUpState = { timers: [], revealed: false, retOv: 'colony', storyLvs: [] };
+function revealAllLvUpLines() {
+  _lvUpState.timers.forEach(id => clearTimeout(id));
+  _lvUpState.timers = [];
+  _lvUpState.revealed = true;
+  document.querySelectorAll('#lvUpLog .lvup-line').forEach(el => el.classList.add('on'));
+  const txt = $('#lvUpOkTxt');
+  if (txt) txt.textContent = _lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！';
+}
+function closeQueenLvUpModal() {
+  if (!_lvUpState.revealed) {
+    Sound.tap();
+    revealAllLvUpLines();
+    return;
+  }
+  Sound.tap();
+  _lvUpState.timers.forEach(id => clearTimeout(id));
+  _lvUpState.timers = [];
+  const stories = _lvUpState.storyLvs.slice();
+  const ret = _lvUpState.retOv || 'colony';
+  _lvUpState.storyLvs = [];
+  if (stories.length) {
+    G.storyQueue = stories.slice(1);
+    openQueenStory(stories[0], ret);
+  } else {
+    showOv(ret);
+  }
+}
+function openQueenLvUpModal(beforeLv, afterLv, opts) {
+  if (afterLv <= beforeLv) return;
+  opts = opts || {};
+  _lvUpState.timers.forEach(id => clearTimeout(id));
+  _lvUpState.timers = [];
+  _lvUpState.revealed = false;
+  _lvUpState.retOv = opts.retOv || (G.overlay === 'clear' ? 'clear' : 'colony');
+  _lvUpState.storyLvs = Array.isArray(opts.storyLvs) ? opts.storyLvs.slice() : [];
+
+  const diff = diffQueenStats(beforeLv, afterLv);
+  G.lastLvUpKeys = new Set(diff.changes.map(c => c.key));
+  renderQueenStatBoard(afterLv);
+  const vst = typeof queenVisualState === 'function' ? queenVisualState(afterLv) : null;
+  const img = $('#lvUpImg');
+  if (img && vst && typeof queenImgUrl === 'function') img.src = queenImgUrl(vst.stage);
+  $('#lvUpOld').textContent = 'Lv.' + beforeLv;
+  $('#lvUpNew').textContent = 'Lv.' + afterLv;
+  $('#lvUpDelta').textContent = '+' + diff.deltaLv + ' LvUP!';
+  $('#lvUpBanner').textContent = '👑 女王さまは レベル ' + afterLv + ' に あがった！';
+  $('#lvUpTitleSub').textContent = diff.titleAfter;
+
+  const logEl = $('#lvUpLog');
+  logEl.innerHTML = diff.logLines.map(ln =>
+    '<div class="lvup-line ' + ln.kind + '"><span class="ll-txt">' + ln.html + '</span><span class="lvup-pill">' + ln.pill + '</span></div>'
+  ).join('');
+
+  const sheetEl = $('#lvUpSheet');
+  sheetEl.innerHTML = diff.sheet.map(s =>
+    '<div class="lvup-cell' + (s.change ? ' is-up' : '') + '">' +
+      '<span class="lc-k">' + s.ico + ' ' + s.short + '</span>' +
+      '<div class="lc-v"><b>' + s.valStr + '</b>' + (s.change ? '<span class="lc-up">' + s.change.deltaStr + '</span>' : '') + '</div>' +
+    '</div>'
+  ).join('');
+
+  const qs = queenStatus();
+  const nextEl = $('#lvUpNext');
+  if (nextEl) {
+    if (qs.nextUnlock) {
+      const remLv = Math.max(1, qs.nextUnlock.lv - afterLv);
+      nextEl.style.display = '';
+      nextEl.innerHTML = '▶ つぎの大きな成長：<b>Lv.' + qs.nextUnlock.lv + '「' + qs.nextUnlock.label + '」</b>（あと ' + remLv + ' Lv）';
+    } else {
+      nextEl.style.display = 'none';
+    }
+  }
+  const okTxt = $('#lvUpOkTxt');
+  if (okTxt) okTxt.textContent = diff.logLines.length > 1 ? 'すべて表示' : (_lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！');
+
+  showOv('lvup');
+  if (!opts.replay) {
+    if (typeof Sound.levelUp === 'function') Sound.levelUp();
+    else Sound.fanfare();
+    haptic(25);
+    Fx.burst(innerWidth / 2, innerHeight * 0.25, diff.evolved ? 95 : 55, diff.evolved ? 420 : 320, ['star', 'conf', 'dot']);
+  }
+  const lines = [...logEl.querySelectorAll('.lvup-line')];
+  if (lines.length <= 1) {
+    if (lines[0]) lines[0].classList.add('on');
+    _lvUpState.revealed = true;
+    if (okTxt) okTxt.textContent = _lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！';
+  } else {
+    lines.forEach((el, idx) => {
+      const tid = setTimeout(() => {
+        el.classList.add('on');
+        if (!opts.replay && typeof Sound.statTick === 'function') Sound.statTick(idx);
+        if (idx === lines.length - 1) {
+          _lvUpState.revealed = true;
+          if (okTxt) okTxt.textContent = _lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！';
+        }
+      }, 220 + idx * 280);
+      _lvUpState.timers.push(tid);
+    });
+  }
+}
+(function bindLvUpEvents() {
+  const okBtn = $('#bLvUpOk');
+  if (okBtn) okBtn.addEventListener('click', e => { e.stopPropagation(); closeQueenLvUpModal(); });
+  const card = $('#lvUpCard');
+  if (card) card.addEventListener('click', () => { if (!_lvUpState.revealed) { Sound.tap(); revealAllLvUpLines(); } });
+})();
 function bounceQueenStage() {
   const qs = $('#queenStage');
   if (!qs) return;
@@ -3688,27 +4025,17 @@ function doFeed(all) {
   const newStoryLvs = [];
   let evolvedStage = null;
   if (save.qlv > before) {
-    const lv = save.qlv, gain = [];
+    const lv = save.qlv;
     const afterVst = typeof queenVisualState === 'function' ? queenVisualState(lv) : null;
     if (afterVst && afterVst.stageIdx > beforeStageIdx) {
       evolvedStage = afterVst.stage;
       G.queenViewStage = null;
-      gain.push('🎨 すがた進化「' + evolvedStage.name + '」');
     }
-    ROOMS.forEach(r => { if (r[0] > before && r[0] <= lv) gain.push(r[1] + r[2]); });
-    Q_PERKS.forEach(p => { if (p[0] > before && p[0] <= lv) gain.push(p[1]); });
     if (typeof QUEEN_STORY_LVS !== 'undefined') {
       QUEEN_STORY_LVS.forEach(slv => {
-        if (slv > before && slv <= lv) {
-          newStoryLvs.push(slv);
-          const ev = queenStoryEvent(slv);
-          if (ev) gain.push(ev.kind === 'birth' ? (ev.kid.e + ev.kid.name + '誕生！') : ('🤰' + ev.title));
-        }
+        if (slv > before && slv <= lv) newStoryLvs.push(slv);
       });
     }
-    toast('👑 女王さまが Lv.' + lv + ' に！' + (gain.length ? ' あたらしく：' + gain.join('・') : ''), evolvedStage ? 4400 : 3600);
-    Sound.fanfare();
-    Fx.burst(innerWidth / 2, innerHeight * 0.3, evolvedStage ? 95 : 60, evolvedStage ? 440 : 380, ['star', 'conf', 'dot']);
     if (evolvedStage) evolveQueenStage();
     if (window.AF_FX && window.AF_FX.playRoyalFlash) window.AF_FX.playRoyalFlash(!!evolvedStage);
   }
@@ -3717,9 +4044,8 @@ function doFeed(all) {
   misAdd('feed', 1, null);
   renderColony(); updateCoins();
   updateClearQueenBtn();
-  if (newStoryLvs.length) {
-    G.storyQueue = newStoryLvs.slice(1);
-    setTimeout(() => openQueenStory(newStoryLvs[0], 'colony'), 420);
+  if (save.qlv > before) {
+    openQueenLvUpModal(before, save.qlv, { retOv: 'colony', storyLvs: newStoryLvs });
   }
 }
 function openQueenStory(lv, retOv) {
@@ -5763,6 +6089,11 @@ window.addEventListener('keydown', e => {
   if (Tut.blocking()) return;
   const k = e.key.toLowerCase();
   if (G.overlay) {
+    if (G.overlay === 'lvup' && (k === 'escape' || k === 'enter' || k === ' ')) {
+      e.preventDefault();
+      closeQueenLvUpModal();
+      return;
+    }
     if (k === 'escape') {
       if (['settings', 'album', 'dev', 'view'].includes(G.overlay)) back();
       else if (['colony', 'missions', 'skins', 'bingo'].includes(G.overlay)) closeMeta();
@@ -6829,7 +7160,7 @@ layout();
     'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
-    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit',
+    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {
