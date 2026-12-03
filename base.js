@@ -1454,8 +1454,7 @@ const SKINS = [
 ];
 // 女王アリのレベルで増える力・おへや・称号（Lv.1000 で旧 Lv.300 相当の強さへゆるやかに成長）
 const Q_MAX = 1000;
-const Q_EARLY_NEED = [0, 32, 46, 58, 70, 84, 98, 112, 126, 140];
-const qNeed = lv => (lv >= 1 && lv < Q_EARLY_NEED.length) ? Q_EARLY_NEED[lv] : Math.round((80 + 7.5 * lv + 0.008 * lv * lv) / 10) * 10;
+const qNeed = lv => Math.round((230 + 16 * lv + 0.008 * lv * lv) / 10) * 10;
 // ありんこ隊（本人・指揮官）レベル：パズルを遊ぶほど育ち、足がぐんぐん速くなり中盤で長押しプレビュー等を解放
 const P_MAX = 1000;
 const P_HOLD_LV = 8;      // ★3中盤（ステージ9）突入に合わせて基本の長押しプレビューを解放
