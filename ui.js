@@ -856,7 +856,7 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .lvup-new{font-size:24px;font-weight:900;color:#fff;text-shadow:0 2px 0 #b87300,0 0 14px rgba(255,214,102,.7);animation:lvPop .48s cubic-bezier(.25,1.6,.5,1)}
  .lvup-delta{padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,#ff9a3c,#ffd666);color:#3a1d00;font-size:10.5px;font-weight:900}
  .lvup-banner{font-size:13.5px;font-weight:900;color:#fff7cc;margin:0 0 8px;padding:0 2px;line-height:1.45;text-shadow:0 1px 0 rgba(0,0,0,.5)}
- .lvup-log{background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 9px;margin-bottom:9px;display:flex;flex-direction:column;gap:4px;max-height:23vh;overflow-y:auto}
+ .lvup-log{background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 9px;margin-bottom:9px;display:flex;flex-direction:column;gap:5px;max-height:36vh;overflow-y:auto}
  .lvup-line{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11.5px;font-weight:800;line-height:1.38;color:#f4f2ff;opacity:0;transform:translateX(-8px);transition:opacity .2s ease,transform .22s ease}
  .lvup-line.on{opacity:1;transform:none}
  .lvup-line .ll-txt{min-width:0;flex:1}
@@ -864,6 +864,11 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .lvup-line.special .ll-txt b{color:#7ef7be}
  .lvup-line.evolve .ll-txt b{color:#ff9fd0}
  .lvup-pill{flex:0 0 auto;padding:1px 6px;border-radius:7px;background:rgba(255,214,102,.16);border:1px solid rgba(255,214,102,.55);color:#ffe47a;font-size:10px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .lvup-more-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 10px;margin-bottom:9px;border:1.5px solid rgba(255,214,102,.42);border-radius:10px;background:rgba(255,255,255,.07);color:#e6e0ff;font:800 11.5px var(--rf);cursor:pointer}
+ .lvup-more-btn:active{background:rgba(255,255,255,.13)}
+ .lvup-more-btn i{font-style:normal;color:#ffd666;font-size:11px}
+ .lvup-more-wrap{display:none}
+ .lvup-more-wrap.open{display:block}
  .lvup-sec-t{font-size:11px;font-weight:900;color:#c9c4e6;letter-spacing:.04em;margin:0 0 5px;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
  .lvup-sec-t #lvUpTitleSub{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
  .lvup-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
@@ -1473,9 +1478,12 @@ function handleTalkLikeClick(e) {
         '</div>' +
         '<div class="lvup-banner" id="lvUpBanner"></div>' +
         '<div class="lvup-log" id="lvUpLog"></div>' +
-        '<div class="lvup-sec-t"><span>⚔️ 現在の王国ステータス</span><span id="lvUpTitleSub"></span></div>' +
-        '<div class="lvup-sheet" id="lvUpSheet"></div>' +
-        '<div class="lvup-next" id="lvUpNext"></div>' +
+        '<button type="button" class="lvup-more-btn" id="bLvUpMore"><span id="lvUpMoreTxt">⚔️ 全ステータス・次の目標を見る</span><i id="lvUpMoreArr">▼</i></button>' +
+        '<div class="lvup-more-wrap" id="lvUpMoreWrap">' +
+          '<div class="lvup-sec-t"><span>⚔️ 現在の王国ステータス</span><span id="lvUpTitleSub"></span></div>' +
+          '<div class="lvup-sheet" id="lvUpSheet"></div>' +
+          '<div class="lvup-next" id="lvUpNext"></div>' +
+        '</div>' +
         '<button type="button" class="lvup-ok" id="bLvUpOk"><span id="lvUpOkTxt">すべて表示</span><span class="tri">▼</span></button>' +
       '</div>' +
     '</div>');
@@ -4164,6 +4172,11 @@ function openPartyLvUpModal(opts) {
   }
   const okTxt = $('#lvUpOkTxt');
   if (okTxt) okTxt.textContent = diff.logLines.length > 1 ? 'すべて表示' : (_lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！');
+  const moreWrap = $('#lvUpMoreWrap'), moreTxt = $('#lvUpMoreTxt'), moreArr = $('#lvUpMoreArr');
+  const openMore = !!opts.replay;
+  if (moreWrap) moreWrap.classList.toggle('open', openMore);
+  if (moreTxt) moreTxt.textContent = openMore ? '⚔️ 全ステータスをとじる' : '⚔️ 全ステータス・次の目標を見る';
+  if (moreArr) moreArr.textContent = openMore ? '▲' : '▼';
 
   showOv('lvup');
   if (!opts.replay) {
@@ -4197,6 +4210,19 @@ function openQueenLvUpModal(beforeLv, afterLv, opts) {
 (function bindLvUpEvents() {
   const okBtn = $('#bLvUpOk');
   if (okBtn) okBtn.addEventListener('click', e => { e.stopPropagation(); closeQueenLvUpModal(); });
+  const moreBtn = $('#bLvUpMore');
+  if (moreBtn) {
+    moreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      Sound.tap();
+      if (!_lvUpState.revealed) revealAllLvUpLines();
+      const w = $('#lvUpMoreWrap');
+      const open = w ? w.classList.toggle('open') : false;
+      const t = $('#lvUpMoreTxt'), a = $('#lvUpMoreArr');
+      if (t) t.textContent = open ? '⚔️ 全ステータスをとじる' : '⚔️ 全ステータス・次の目標を見る';
+      if (a) a.textContent = open ? '▲' : '▼';
+    });
+  }
   const card = $('#lvUpCard');
   if (card) card.addEventListener('click', () => { if (!_lvUpState.revealed) { Sound.tap(); revealAllLvUpLines(); } });
 })();
