@@ -67,7 +67,9 @@ footer{padding:0 10px 6px}
 .card{border:4px solid #ffb6cd;background:linear-gradient(#fffdf6,#fff3df);box-shadow:0 0 0 3px #fff,0 10px 24px rgba(60,30,70,.28)}
 .card h2{display:inline-block;padding:6px 24px;border-radius:16px;background:linear-gradient(#ff9fc0,#ff6f9f);color:#fff;box-shadow:0 4px 0 #d4507c;text-shadow:0 2px 0 rgba(0,0,0,.15);margin:0 0 10px}
 .card h3{margin:14px 0 6px;font-size:14.5px;color:#c0507a;padding-bottom:3px;border-bottom:2px dashed #ffd3e2;text-align:left}
-#toast{position:fixed;bottom:110px;z-index:50;background:rgba(86,50,24,.94);border:2px solid #f0c987;color:#fffaf0}
+#toast{position:fixed;bottom:110px;z-index:90;background:rgba(86,50,24,.94);border:2px solid #f0c987;color:#fffaf0}
+#toast.ov-top{top:max(38px,calc(env(safe-area-inset-top,0px) + 28px));bottom:auto;transform:translate(-50%,-14px);box-shadow:0 6px 18px rgba(50,25,10,.32)}
+#toast.ov-top.show{transform:translate(-50%,0)}
 body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;border-radius:22px;box-shadow:inset 0 0 42px rgba(255,178,92,.82);animation:fvg .45s ease-in-out infinite alternate}
 @keyframes fvg{from{opacity:.5}to{opacity:1}}
 .tinfo{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 6px;margin:4px 0}
@@ -4755,6 +4757,7 @@ function updateTip() {
 let toastTimer = 0;
 function toast(msg, ms) {
   const t = $('#toast');
+  t.classList.toggle('ov-top', !!G.overlay);
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2200);
