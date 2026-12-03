@@ -1779,21 +1779,26 @@ function drawPreview() {
   if (!P) return;
   const W = G.s.W, H = G.s.H, mx = bcx();
   ctx.fillStyle = 'rgba(70,40,70,.45)'; roundRect(ctx, ox - cs, oy - cs, (W + 2) * cs, (H + 2) * cs, cs * 0.8); ctx.fill();
+  const allFit = P.cells.length > 0 && P.cells.length >= P.n;
+  const plusOn = typeof hasHoldPlus === 'function' && hasHoldPlus() && allFit;
   P.cells.forEach((i, k) => {
     const x = ox + (i % W) * cs, y = oy + Math.floor(i / W) * cs;
     ctx.drawImage(cubeSpr[P.c], x, y, cs, cs);
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, Math.min(2, cs * 0.15)); ctx.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+    ctx.strokeStyle = plusOn ? '#6ee7b7' : '#fff'; ctx.lineWidth = Math.max(1, Math.min(2.5, cs * (plusOn ? 0.2 : 0.15))); ctx.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
     if (cs >= 14) {
       ctx.font = fnt(800, cs * 0.48); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(String(k + 1), x + cs / 2, y + cs / 2);
       ctx.fillStyle = '#fff'; ctx.fillText(String(k + 1), x + cs / 2, y + cs / 2);
     }
   });
-  const msg = P.cells.length ? P.cells.length + ' / ' + P.n + ' 個を運ぶよ' + (P.cells.length < P.n ? '（残りは居座る）' : '') : '今は届くキャンディがないよ（おやすみ）';
+  const msg = P.cells.length
+    ? (plusOn ? '✓ 全部運べる！（' + P.cells.length + ' / ' + P.n + ' 個）' : P.cells.length + ' / ' + P.n + ' 個を運ぶよ' + (P.cells.length < P.n ? '（残りは居座る）' : ''))
+    : '今は届くキャンディがないよ（おやすみ）';
   ctx.font = fnt(800, 13);
   const tw = ctx.measureText(msg).width + 24, ty = Math.max(16, oy - cs + 14);
-  ctx.fillStyle = '#fff'; roundRect(ctx, mx - tw / 2, ty - 14, tw, 28, 14); ctx.fill();
-  ctx.fillStyle = '#5a3d5c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(msg, mx, ty);
+  ctx.fillStyle = plusOn ? '#ecfdf5' : '#fff'; roundRect(ctx, mx - tw / 2, ty - 14, tw, 28, 14); ctx.fill();
+  if (plusOn) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.fillStyle = plusOn ? '#065f46' : '#5a3d5c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(msg, mx, ty);
   if (P.wake > 0) {
     const wMsg = '⚡ スロットの ' + P.wake + '箱が目覚める！（' + (P.wake + 1) + 'れんさ！）';
     ctx.font = fnt(900, 12.5);

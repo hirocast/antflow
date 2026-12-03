@@ -1454,7 +1454,47 @@ const SKINS = [
 ];
 // 女王アリのレベルで増える力・おへや・称号（Lv.1000 で旧 Lv.300 相当の強さへゆるやかに成長）
 const Q_MAX = 1000;
-const qNeed = lv => Math.round((80 + 8 * lv + 0.008 * lv * lv) / 10) * 10;
+const qNeed = lv => lv <= 5 ? (15 + 15 * lv) : Math.round((80 + 8 * lv + 0.008 * lv * lv) / 10) * 10;
+// ありんこ隊（本人・指揮官）レベル：パズルを遊ぶほど育ち、足がぐんぐん速くなり中盤で長押しプレビュー等を解放
+const P_MAX = 1000;
+const P_HOLD_LV = 8;      // ★3中盤（ステージ9前後）に合わせて基本の長押しプレビューを解放
+const P_HOLD_PLUS_LV = 15; // ★4中後半に合わせて「✓全部運べる！」強化プレビューを解放
+const P_EARLY_NEED = [0, 25, 32, 36, 40, 44, 48, 52, 60];
+const pNeed = lv => (lv >= 1 && lv < P_EARLY_NEED.length) ? P_EARLY_NEED[lv] : Math.round((60 + 8 * lv + 0.008 * lv * lv) / 10) * 10;
+// ありんこ隊Lvによる基本速度倍率：Lv.1はよちよち86%→Lv.5で98%→Lv.6で標準100%→Lv.10で108%→以降毎Lv+0.1%
+function pSpeedBase(plv) {
+  const p = Math.max(1, Math.floor(plv) || 1);
+  if (p <= 5) return 0.86 + 0.03 * (p - 1);
+  if (p <= 10) return 0.98 + 0.02 * (p - 5);
+  return 1.08 + 0.001 * (p - 10);
+}
+const P_PERKS = [
+  [2, '🐜 てくてく行進（アリ速度が毎LvぐんぐんUP！）'],
+  [4, '↶ 無料もどす +1回/面'],
+  [6, '🐜 きびきび行進（標準スピード100%に到達！）'],
+  [8, '✋ 長押しプレビュー解放！（箱を長押しで届く数が光る）'],
+  [10, '🔥 フィーバー効率 +10%'],
+  [15, '✋ 長押し強化！（全部運べる箱を緑でおしらせ）'],
+  [20, '⏱️ フィーバー時間 +1.0秒'],
+  [30, '⭐ ★タイム余裕 +5%'],
+  [50, '🔥 フィーバー効率 +15%'],
+  [80, '⏱️ フィーバー時間 +1.0秒'],
+  [120, '⭐ ★タイム余裕 +10%']
+];
+const P_TITLES = [
+  [1, '見習いありんこ隊'], [5, 'てくてくありんこ隊'], [8, '先読みありんこ隊'], [15, 'きびきび精鋭隊'],
+  [30, '疾風の指揮官'], [60, '王国のエース隊'], [100, '伝説の指揮官'], [200, '銀河コマンダー'],
+  [500, '時空のマスター指揮官'], [1000, '宇宙一の究極指揮官']
+];
+function pTitle(lv) { let t = P_TITLES[0][1]; for (const [l, n] of P_TITLES) if (lv >= l) t = n; return t; }
+function hasHoldPreview(pOverride) {
+  const p = typeof pOverride === 'number' ? pOverride : ((typeof save !== 'undefined' && save && save.plv) || 1);
+  return p >= P_HOLD_LV;
+}
+function hasHoldPlus(pOverride) {
+  const p = typeof pOverride === 'number' ? pOverride : ((typeof save !== 'undefined' && save && save.plv) || 1);
+  return p >= P_HOLD_PLUS_LV;
+}
 const Q_SPEED_STEPS = [
   [10, 0.05], [25, 0.10], [40, 0.15], [60, 0.20], [85, 0.25], [115, 0.30], [150, 0.35],
   [190, 0.40], [235, 0.45], [290, 0.50], [350, 0.55], [420, 0.60], [490, 0.65],
@@ -1870,29 +1910,34 @@ function getSkinSkill(k, lvOverride) {
   return { k, name: def.name, type: def.type, lv, need: Math.max(10, def.need - (lv >= 4 ? 1 : 0)), pNeed: Math.max(12, def.pNeed - (lv >= 4 ? 1 : 0)), power, tsumDesc, puzzleDesc };
 }
 
-// 今の女王レベルときせかえ（SLv補正込み）から、特別な力を合計する（qOverride 指定で任意Lvのステータス計算も可）
-function perks(qOverride) {
+// 今の女王レベル・ありんこ隊レベル・きせかえ（SLv補正込み）から、特別な力を合計する
+function perks(qOverride, pOverride) {
   const q = typeof qOverride === 'number' && qOverride >= 1 ? Math.floor(qOverride) : ((save && save.qlv) || 1);
+  const p = typeof pOverride === 'number' && pOverride >= 1 ? Math.floor(pOverride) : ((save && save.plv) || 1);
   const sk = SKINS.find(s => s.k === (save && save.skin)) || SKINS[0], f = sk.fx;
   const lv = Math.max(1, skinLv(sk.k)), mul = 1 + 0.2 * (lv - 1), imul = 1 + 0.25 * (lv - 1);
   let qSpd = 0;
   for (const [slv, sp] of Q_SPEED_STEPS) if (q >= slv) qSpd = sp;
-  const evenSteps = Math.floor(q / 2); // Lv.2, 4, 6...
-  const oddSteps = Math.floor((q - 1) / 2); // Lv.3, 5, 7...
-  const step5 = Math.floor(q / 5); // Lv.5, 10, 15...
+  const qEven = Math.floor(q / 2);
+  const qOdd = Math.floor((q - 1) / 2);
+  const qStep5 = Math.floor(q / 5);
+  const pEven = Math.floor(p / 2);
+  const pSpd = pSpeedBase(p);
   return {
     coin: 1 + 0.006 * (q - 1) + (f.coin ? f.coin * mul : 0),
     food: 1 + 0.002 * (q - 1) + (q >= 1000 ? 1.0 : q >= 820 ? 0.8 : q >= 400 ? 0.5 : q >= 240 ? 0.3 : q >= 100 ? 0.15 : 0) + (f.food ? f.food * mul : 0),
-    speed: 1 + 0.001 * (q - 1) + qSpd + (f.speed ? f.speed * mul : 0),
-    combo: 0.001 * oddSteps + (q >= 700 ? 0.1 : q >= 420 ? 0.06 : q >= 160 ? 0.03 : 0) + (f.combo ? f.combo * 0.15 * mul : 0),
+    speed: pSpd + 0.001 * (q - 1) + qSpd + (f.speed ? f.speed * mul : 0),
+    combo: 0.001 * (p - 1) + 0.001 * qOdd + (q >= 700 ? 0.1 : q >= 420 ? 0.06 : q >= 160 ? 0.03 : 0) + (f.combo ? f.combo * 0.15 * mul : 0),
     hintCut: Math.max(q >= 500 ? 0.8 : q >= 220 ? 0.6 : q >= 40 ? 0.4 : q >= 15 ? 0.2 : 0, f.hintCut ? Math.min(0.95, f.hintCut * mul) : 0),
-    fever: 1 + 0.002 * evenSteps + (q >= 25 ? 0.2 : 0) + (q >= 75 ? 0.2 : 0) + (q >= 580 ? 0.3 : 0) + (q >= 860 ? 0.3 : 0) + (f.fever ? f.fever * mul : 0),
-    feverT: (q >= 900 ? 16 : q >= 600 ? 14.5 : q >= 300 ? 13 : q >= 90 ? 11.5 : 10) + (f.feverT ? f.feverT * mul : 0),
+    fever: 1 + 0.003 * pEven + (p >= 10 ? 0.1 : 0) + (p >= 50 ? 0.15 : 0) + 0.002 * qEven + (q >= 25 ? 0.2 : 0) + (q >= 75 ? 0.2 : 0) + (q >= 580 ? 0.3 : 0) + (q >= 860 ? 0.3 : 0) + (f.fever ? f.fever * mul : 0),
+    feverT: (q >= 900 ? 16 : q >= 600 ? 14.5 : q >= 300 ? 13 : q >= 90 ? 11.5 : 10) + (p >= 20 ? 1 : 0) + (p >= 80 ? 1 : 0) + (f.feverT ? f.feverT * mul : 0),
     gold: 1 + (q >= 960 ? 4 : q >= 660 ? 3 : q >= 330 ? 2 : q >= 30 ? 1 : 0) + (f.gold ? Math.round(f.gold * imul) : 0),
-    par: 1 + (q >= 800 ? 0.3 : q >= 520 ? 0.2 : q >= 250 ? 0.1 : 0) + (f.par ? f.par * mul : 0),
-    freeUndo: 1 + (q >= 760 ? 7 : q >= 360 ? 5 : q >= 150 ? 4 : q >= 45 ? 3 : q >= 20 ? 2 : q >= 5 ? 1 : 0) + (f.freeUndo ? Math.round(f.freeUndo * imul) : 0),
+    par: 1 + (p >= 30 ? 0.05 : 0) + (p >= 120 ? 0.1 : 0) + (q >= 800 ? 0.3 : q >= 520 ? 0.2 : q >= 250 ? 0.1 : 0) + (f.par ? f.par * mul : 0),
+    freeUndo: 1 + (p >= 4 ? 1 : 0) + (q >= 760 ? 7 : q >= 360 ? 5 : q >= 150 ? 4 : q >= 45 ? 3 : q >= 20 ? 2 : q >= 5 ? 1 : 0) + (f.freeUndo ? Math.round(f.freeUndo * imul) : 0),
     freeHint: (q >= 920 ? 3 : q >= 550 ? 2 : q >= 280 ? 1 : 0) + (f.freeHint ? Math.round(f.freeHint * imul) : 0),
-    bonus: step5 + (q >= 1000 ? 350 : q >= 980 ? 200 : q >= 630 ? 100 : q >= 320 ? 50 : q >= 120 ? 20 : 0) + (f.bonus ? Math.round(f.bonus * mul) : 0)
+    bonus: qStep5 + (q >= 1000 ? 350 : q >= 980 ? 200 : q >= 630 ? 100 : q >= 320 ? 50 : q >= 120 ? 20 : 0) + (f.bonus ? Math.round(f.bonus * mul) : 0),
+    holdPreview: p >= P_HOLD_LV,
+    holdPlus: p >= P_HOLD_PLUS_LV
   };
 }
 // タイムの★：[★★★の上限秒, ★★の上限秒]。操作時間（箱数）と運搬時間（総マス数・盤面サイズ）に育成進捗の補正を加えて決める
