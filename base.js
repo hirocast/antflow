@@ -1877,19 +1877,22 @@ function perks(qOverride) {
   const lv = Math.max(1, skinLv(sk.k)), mul = 1 + 0.2 * (lv - 1), imul = 1 + 0.25 * (lv - 1);
   let qSpd = 0;
   for (const [slv, sp] of Q_SPEED_STEPS) if (q >= slv) qSpd = sp;
+  const evenSteps = Math.floor(q / 2); // Lv.2, 4, 6...
+  const oddSteps = Math.floor((q - 1) / 2); // Lv.3, 5, 7...
+  const step5 = Math.floor(q / 5); // Lv.5, 10, 15...
   return {
     coin: 1 + 0.006 * (q - 1) + (f.coin ? f.coin * mul : 0),
-    food: 1 + (q >= 1000 ? 1.0 : q >= 820 ? 0.8 : q >= 400 ? 0.5 : q >= 240 ? 0.3 : q >= 100 ? 0.15 : 0) + (f.food ? f.food * mul : 0),
-    speed: 1 + qSpd + (f.speed ? f.speed * mul : 0),
-    combo: (q >= 700 ? 0.1 : q >= 420 ? 0.06 : q >= 160 ? 0.03 : 0) + (f.combo ? f.combo * 0.15 * mul : 0),
+    food: 1 + 0.002 * (q - 1) + (q >= 1000 ? 1.0 : q >= 820 ? 0.8 : q >= 400 ? 0.5 : q >= 240 ? 0.3 : q >= 100 ? 0.15 : 0) + (f.food ? f.food * mul : 0),
+    speed: 1 + 0.001 * (q - 1) + qSpd + (f.speed ? f.speed * mul : 0),
+    combo: 0.001 * oddSteps + (q >= 700 ? 0.1 : q >= 420 ? 0.06 : q >= 160 ? 0.03 : 0) + (f.combo ? f.combo * 0.15 * mul : 0),
     hintCut: Math.max(q >= 500 ? 0.8 : q >= 220 ? 0.6 : q >= 40 ? 0.4 : q >= 15 ? 0.2 : 0, f.hintCut ? Math.min(0.95, f.hintCut * mul) : 0),
-    fever: 1 + (q >= 25 ? 0.2 : 0) + (q >= 75 ? 0.2 : 0) + (q >= 580 ? 0.3 : 0) + (q >= 860 ? 0.3 : 0) + (f.fever ? f.fever * mul : 0),
+    fever: 1 + 0.002 * evenSteps + (q >= 25 ? 0.2 : 0) + (q >= 75 ? 0.2 : 0) + (q >= 580 ? 0.3 : 0) + (q >= 860 ? 0.3 : 0) + (f.fever ? f.fever * mul : 0),
     feverT: (q >= 900 ? 16 : q >= 600 ? 14.5 : q >= 300 ? 13 : q >= 90 ? 11.5 : 10) + (f.feverT ? f.feverT * mul : 0),
     gold: 1 + (q >= 960 ? 4 : q >= 660 ? 3 : q >= 330 ? 2 : q >= 30 ? 1 : 0) + (f.gold ? Math.round(f.gold * imul) : 0),
     par: 1 + (q >= 800 ? 0.3 : q >= 520 ? 0.2 : q >= 250 ? 0.1 : 0) + (f.par ? f.par * mul : 0),
     freeUndo: 1 + (q >= 760 ? 7 : q >= 360 ? 5 : q >= 150 ? 4 : q >= 45 ? 3 : q >= 20 ? 2 : q >= 5 ? 1 : 0) + (f.freeUndo ? Math.round(f.freeUndo * imul) : 0),
     freeHint: (q >= 920 ? 3 : q >= 550 ? 2 : q >= 280 ? 1 : 0) + (f.freeHint ? Math.round(f.freeHint * imul) : 0),
-    bonus: (q >= 1000 ? 350 : q >= 980 ? 200 : q >= 630 ? 100 : q >= 320 ? 50 : q >= 120 ? 20 : 0) + (f.bonus ? Math.round(f.bonus * mul) : 0)
+    bonus: step5 + (q >= 1000 ? 350 : q >= 980 ? 200 : q >= 630 ? 100 : q >= 320 ? 50 : q >= 120 ? 20 : 0) + (f.bonus ? Math.round(f.bonus * mul) : 0)
   };
 }
 // タイムの★：[★★★の上限秒, ★★の上限秒]。操作時間（箱数）と運搬時間（総マス数・盤面サイズ）に育成進捗の補正を加えて決める
