@@ -1454,13 +1454,14 @@ const SKINS = [
 ];
 // 女王アリのレベルで増える力・おへや・称号（Lv.1000 で旧 Lv.300 相当の強さへゆるやかに成長）
 const Q_MAX = 1000;
-const qNeed = lv => lv <= 5 ? (15 + 15 * lv) : Math.round((80 + 8 * lv + 0.008 * lv * lv) / 10) * 10;
+const Q_EARLY_NEED = [0, 32, 46, 58, 70, 84, 98, 112, 126, 140];
+const qNeed = lv => (lv >= 1 && lv < Q_EARLY_NEED.length) ? Q_EARLY_NEED[lv] : Math.round((80 + 7.5 * lv + 0.008 * lv * lv) / 10) * 10;
 // ありんこ隊（本人・指揮官）レベル：パズルを遊ぶほど育ち、足がぐんぐん速くなり中盤で長押しプレビュー等を解放
 const P_MAX = 1000;
-const P_HOLD_LV = 8;      // ★3中盤（ステージ9前後）に合わせて基本の長押しプレビューを解放
-const P_HOLD_PLUS_LV = 15; // ★4中後半に合わせて「✓全部運べる！」強化プレビューを解放
-const P_EARLY_NEED = [0, 25, 32, 36, 40, 44, 48, 52, 60];
-const pNeed = lv => (lv >= 1 && lv < P_EARLY_NEED.length) ? P_EARLY_NEED[lv] : Math.round((60 + 8 * lv + 0.008 * lv * lv) / 10) * 10;
+const P_HOLD_LV = 8;      // ★3中盤（ステージ9）突入に合わせて基本の長押しプレビューを解放
+const P_HOLD_PLUS_LV = 15; // ★5上級（ステージ23）突入に合わせて「✓全部運べる！」強化プレビューを解放
+const P_EARLY_NEED = [0, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100];
+const pNeed = lv => (lv >= 1 && lv < P_EARLY_NEED.length) ? P_EARLY_NEED[lv] : Math.round((70 + 3.5 * lv + 0.008 * lv * lv) / 10) * 10;
 // ありんこ隊Lvによる基本速度倍率：Lv.1はよちよち86%→Lv.5で98%→Lv.6で標準100%→Lv.10で108%→以降毎Lv+0.1%
 function pSpeedBase(plv) {
   const p = Math.max(1, Math.floor(plv) || 1);

@@ -2883,7 +2883,17 @@ function showClear() {
   if (extra > 0) lines.push(['女王さま・きせかえボーナス', extra]);
   const qBeforeLv = save.qlv, qBeforeExp = save.qexp, qBeforeNeed = qNeed(qBeforeLv);
   const pBeforeLv = save.plv, pBeforeExp = save.pexp, pBeforeNeed = pNeed(pBeforeLv);
-  const pExpGain = 14 + st * 4 + (first ? 4 : 0) + Math.min(6, Math.floor((R.maxCombo || 0) / 3)) + (R.fevers || 0) * 2;
+  const pExpCombo = Math.min(10, Math.floor((R.maxCombo || 0) / 2));
+  const pExpFev = (R.fevers || 0) * 3;
+  const pExpChain = Math.min(8, (R.chainCount || 0) * 2);
+  const pExpMode = (isDaily || isRival || isExp) ? 10 : 0;
+  const pExpGain = 14 + d * 4 + st * 4 + (first ? 6 : 0) + pExpCombo + pExpFev + pExpChain + pExpMode;
+  const pExpTags = [];
+  if (st >= 3) pExpTags.push('★3');
+  if (pExpCombo >= 3) pExpTags.push('コンボ');
+  if (pExpFev > 0) pExpTags.push('FEVER');
+  if (pExpChain > 0) pExpTags.push('連鎖');
+  if (pExpMode > 0) pExpTags.push('特別');
   const pGains = [];
   if (save.plv < P_MAX) {
     save.pexp += pExpGain;
@@ -3152,7 +3162,7 @@ function showClear() {
       '<div class="resparty-sec">' +
         '<div class="resqueen-top">' +
           '<span>🎖️ ' + (pLeveled ? 'ありんこ隊 Lv.' + pBeforeLv + ' → <b>Lv.' + save.plv + '</b>' : 'ありんこ隊 Lv.' + save.plv) + ' · ' + qEsc(pTitle(save.plv)) + '</span>' +
-          (pLeveled ? '<em class="resparty-up">🎉 Lv UP!</em>' : '<span>+' + pExpGain + ' EXP</span>') +
+          (pLeveled ? '<em class="resparty-up">🎉 Lv UP!</em>' : '<span>+' + pExpGain + ' EXP' + (pExpTags.length ? '（' + pExpTags.slice(0, 2).join('・') + '）' : '') + '</span>') +
         '</div>' +
         '<div class="resparty-bar"><i id="resPBar" style="width:' + (pLeveled ? 0 : pBeforePct).toFixed(1) + '%"></i></div>' +
         '<div class="resqueen-sub"><span>' + (pMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + pToNext + ' EXP') + (!hasHoldPreview() ? '（Lv.' + P_HOLD_LV + 'で✋長押し解放）' : '') + '</span><span>' + (pMax ? 'MAX' : save.pexp + ' / ' + pAfterNeed) + '</span></div>' +
