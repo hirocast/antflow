@@ -600,8 +600,8 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-banner{margin:0 0 8px;padding:7px 10px;border-radius:13px;background:#eef9ff;border:2px solid #bde3fa;font-size:11px;font-weight:800;color:#1b5b82;line-height:1.45;text-align:left}
 .shop-banner.dev{background:linear-gradient(135deg,#eafff4,#fff9dc);border-color:#68d39a;color:#16643c}
 .shop-banner.live{background:linear-gradient(135deg,#fff8e2,#ffecf2);border-color:#ffcf6e;color:#7a4400}
-.shop-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 7px}
-.shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 1px;background:#fff1d6;color:var(--ink);font:900 10.5px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
+.shop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 7px}
+.shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 2px;background:#fff1d6;color:var(--ink);font:900 11px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
 .shop-tab.on{background:linear-gradient(#ff9fc0,#ff6f9e);color:#fff;box-shadow:0 2px 0 #d4507c}
 .shop-qty-bar{display:flex;align-items:center;gap:5px;margin:0 0 8px;padding:5px 8px;border-radius:13px;background:#fff8eb;border:2px solid #f5ddb5}
 .shop-qty-bar span{font-size:11px;font-weight:900;color:#8a5600;white-space:nowrap;margin-right:auto}
@@ -1037,7 +1037,10 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .heart-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;padding:7px 10px 7px 11px;border-radius:18px;background:linear-gradient(180deg,#fff9fc 0%,#ffe5f1 55%,#ffd3e8 100%);border:2.5px solid #ff82b2;box-shadow:0 4px 0 #eb9ec0,inset 0 2px 0 rgba(255,255,255,.95),0 6px 14px rgba(255,90,150,.18);cursor:pointer;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
  .heart-bar:active{transform:translateY(2px);box-shadow:0 2px 0 #eb9ec0,inset 0 2px 0 rgba(255,255,255,.95)}
  .heart-bar.low{background:linear-gradient(180deg,#fff2f5 0%,#ffd4e0 55%,#ffb8cc 100%);border-color:#ff3d74;box-shadow:0 4px 0 #d96488,inset 0 2px 0 rgba(255,255,255,.95),0 0 14px rgba(255,61,116,.32);animation:hbLowPulse 1.15s ease-in-out infinite alternate}
+ .heart-bar.full{background:linear-gradient(180deg,#fffef5 0%,#ffe9f3 55%,#ffd8ec 100%);border-color:#ff6ba3;box-shadow:0 4px 0 #e58eb6,inset 0 2px 0 rgba(255,255,255,.98),0 0 14px rgba(255,150,190,.36);animation:hbFullGlow 1.9s ease-in-out infinite alternate}
+ .heart-bar.inf{background:linear-gradient(135deg,#fff7d6 0%,#ffe3f4 50%,#e2f0ff 100%);border-color:#a855f7;box-shadow:0 4px 0 #9333ea,inset 0 2px 0 rgba(255,255,255,.98),0 0 16px rgba(168,85,247,.34)}
  @keyframes hbLowPulse{0%{transform:scale(1)}100%{transform:scale(1.015)}}
+ @keyframes hbFullGlow{0%{box-shadow:0 4px 0 #e58eb6,inset 0 2px 0 rgba(255,255,255,.98),0 0 8px rgba(255,130,180,.28)}100%{box-shadow:0 4px 0 #e58eb6,inset 0 2px 0 rgba(255,255,255,.98),0 0 18px rgba(255,190,70,.52)}}
  .hb-hearts{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
  .hb-slot{position:relative;width:30px;height:28px;flex:0 0 auto;display:grid;place-items:center;transition:transform .24s cubic-bezier(.34,1.56,.64,1)}
  .hb-slot svg{width:30px;height:28px;display:block;overflow:visible}
@@ -1049,6 +1052,7 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .hb-pill{min-width:58px;height:28px;padding:0 10px;border-radius:999px;background:linear-gradient(180deg,#7a2650,#521536);border:2px solid rgba(255,255,255,.88);box-shadow:inset 0 2px 4px rgba(0,0,0,.28),0 2px 0 rgba(255,255,255,.75);color:#fff;font:900 12.5px var(--rf);display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
  .hb-pill.max{background:linear-gradient(180deg,#ff5e9c,#d91e6b);color:#fffbe0}
  .hb-pill.over{background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#fef08a}
+ .hb-pill.inf{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff7cc}
  .hb-pill.bump{animation:hbPillBump .36s cubic-bezier(.34,1.56,.64,1)}
  @keyframes hbPillBump{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
  .hb-plus{position:relative;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#ffe866 0%,#ffb703 70%,#e08e00 100%);border:2.2px solid #fff;box-shadow:0 3px 0 #c97800,0 4px 8px rgba(200,120,0,.28);color:#7a3800;font:900 18px/1 var(--rf);display:grid;place-items:center;flex:0 0 auto}
@@ -1083,23 +1087,43 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .hm-minus{position:absolute;left:0;top:-16px;transform:translateX(-50%);font:900 18px var(--rf);color:#ff226e;-webkit-text-stroke:4px #fff;paint-order:stroke fill;text-shadow:0 2px 10px rgba(255,50,125,.58);white-space:nowrap;animation:hmMinus .84s cubic-bezier(.22,1,.36,1) forwards}
  @keyframes hmMinus{0%{transform:translate(-50%,6px) scale(.6);opacity:0}26%{transform:translate(-50%,-20px) scale(1.2);opacity:1}74%{transform:translate(-50%,-42px) scale(1.04);opacity:1}100%{transform:translate(-50%,-54px) scale(.96);opacity:0}}
  #ov-heart{z-index:48;background:rgba(40,18,48,.66)!important;padding:14px!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
- #ov-heart .card{width:min(92vw,360px)!important;max-width:360px!important;height:auto!important;max-height:min(86dvh,620px)!important;border:3.5px solid #ff8fb3!important;border-radius:22px!important;box-shadow:0 0 0 3px #fff,0 14px 32px rgba(50,20,60,.4)!important;padding:16px 14px 14px!important;background:linear-gradient(180deg,#fffdf8,#fff1f6)!important}
- .heart-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 6px;line-height:1}
+ #ov-heart .card{width:min(92vw,360px)!important;max-width:360px!important;height:auto!important;max-height:min(88dvh,680px)!important;overflow-y:auto;border:3.5px solid #ff8fb3!important;border-radius:22px!important;box-shadow:0 0 0 3px #fff,0 14px 32px rgba(50,20,60,.4)!important;padding:15px 14px 13px!important;background:linear-gradient(180deg,#fffdf8,#fff1f6)!important}
+ .heart-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 5px;line-height:1}
  .heart-row .hb-slot,.heart-row .hb-slot svg{width:34px;height:32px}
  .heart-row .h-extra{font-size:13.5px;font-weight:900;color:#fff;background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:2px solid #fff;box-shadow:0 2px 6px rgba(109,40,217,.35);border-radius:999px;padding:3px 9px}
- .heart-stat{font-size:12px;font-weight:900;color:#7a3e58;margin:4px 0 10px;line-height:1.45}
+ .heart-stat{font-size:11.8px;font-weight:900;color:#7a3e58;margin:3px 0 8px;line-height:1.45}
  .heart-stat em{font-style:normal;color:#d82860;font-variant-numeric:tabular-nums}
- .heart-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
- .heart-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid #ffd0df;background:#fff;color:var(--ink);font:800 12.5px var(--rf);cursor:pointer;text-align:left;box-shadow:0 3px 0 #f2c2d4}
+ .heart-sec-lbl{font-size:10.5px;font-weight:900;color:#a84870;text-align:left;margin:2px 2px 5px;letter-spacing:.03em}
+ .heart-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:9px}
+ .heart-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border-radius:14px;border:2px solid #ffd0df;background:#fff;color:var(--ink);font:800 12px var(--rf);cursor:pointer;text-align:left;box-shadow:0 3px 0 #f2c2d4}
  .heart-opt:active{transform:translateY(2px);box-shadow:none}
  .heart-opt:disabled{opacity:.48;cursor:default;transform:none}
  .heart-opt.free{background:linear-gradient(180deg,#f0fff7,#d8fae8);border-color:#78d9a8;box-shadow:0 3px 0 #5ec290}
  .heart-opt.best{background:linear-gradient(180deg,#fff9e6,#ffefc2);border-color:#ffbe44;box-shadow:0 3px 0 #d99520}
- .heart-opt b{display:block;font-size:13px;color:#5a2844}
+ .heart-opt.shop{background:linear-gradient(135deg,#fff5fb,#ffe2f2 55%,#fff4cc);border-color:#ff78b0;box-shadow:0 3px 0 #d85a90}
+ .heart-opt.short{background:#fff8fb;border-style:dashed;border-color:#e5a8c0;box-shadow:0 2px 0 #e5c6d4}
+ .heart-opt b{display:block;font-size:12.5px;color:#5a2844}
  .heart-opt small{display:block;font-size:10px;font-weight:700;color:#8a5d74;margin-top:1px}
- .heart-opt .hp-cost{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#fff1d6;border:1.5px solid #e6b873;color:#7a4400;font-size:11.5px;font-weight:900;white-space:nowrap}
+ .heart-opt .hp-cost{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:#fff1d6;border:1.5px solid #e6b873;color:#7a4400;font-size:11px;font-weight:900;white-space:nowrap}
  .heart-opt.free .hp-cost{background:#22a06b;border-color:#15803d;color:#fff}
- .heart-tip{font-size:10.5px;font-weight:800;color:#9a5876;background:#fff7fa;border:1.5px dashed #ffc4d8;border-radius:10px;padding:6px 8px;margin-bottom:10px;line-height:1.45}
+ .heart-opt.shop .hp-cost{background:linear-gradient(180deg,#ff6fa5,#e03e7c);border-color:#fff;color:#fff}
+ .heart-opt.short .hp-cost{background:linear-gradient(180deg,#ffe082,#ffab40);border-color:#fff;color:#5a2d00}
+ .heart-rest-box{text-align:left;padding:9px 11px;margin:0 0 9px;border-radius:14px;background:linear-gradient(180deg,#f4fbff,#eaf5ff);border:2px solid #b5dcfa;box-shadow:0 2px 0 #c9e4fa}
+ .heart-rest-head{font-size:12px;font-weight:900;color:#1d5c8c;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .heart-rest-desc{font-size:10.5px;font-weight:700;color:#3d6888;line-height:1.45;margin-bottom:7px}
+ .heart-notify-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:linear-gradient(180deg,#4eb5ff,#2684e5);color:#fff;font:900 12px var(--rf);box-shadow:0 3px 0 #1b60b0;cursor:pointer}
+ .heart-notify-btn:active{transform:translateY(2px);box-shadow:none}
+ .heart-notify-btn.done{background:linear-gradient(180deg,#eefbf3,#d6f5e3);border-color:#7fd4a4;color:#14683b;box-shadow:none;cursor:default}
+ .heart-tip{font-size:10.2px;font-weight:800;color:#9a5876;background:#fff7fa;border:1.5px dashed #ffc4d8;border-radius:10px;padding:6px 8px;margin-bottom:9px;line-height:1.45}
+ /* 渋滞画面：残り個数バナー＆ショップ導線 */
+ .jam-left-banner{margin:4px 0 7px;padding:7px 10px;border-radius:13px;background:linear-gradient(135deg,#fff6e0,#ffe8f0);border:2px solid #ffb347;color:#7a3800;font:900 12.5px/1.35 var(--rf);text-align:center;box-shadow:0 2px 6px rgba(255,140,60,.16)}
+ .jam-left-banner b{font-size:15px;color:#d6225a}
+ .jam-left-banner.hot{background:linear-gradient(135deg,#ffe9ef,#fff4cc);border-color:#ff4d7d;color:#a0143c;animation:hbLowPulse .95s ease-in-out infinite alternate}
+ .jam-shop-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0 4px;padding:7px 10px;border-radius:13px;background:linear-gradient(135deg,#fff9dc,#ffeff7);border:2px solid #ffcf5c;text-align:left}
+ .jam-shop-cta div{min-width:0;flex:1;font-size:10.5px;font-weight:800;color:#7a4400;line-height:1.35}
+ .jam-shop-cta div b{display:block;font-size:11.5px;color:#a83400}
+ .jam-shop-cta button{flex:0 0 auto;padding:6px 10px;border:2px solid #fff;border-radius:11px;background:linear-gradient(180deg,#ffcf4a,#ff9632);color:#5a2a00;font:900 11px var(--rf);box-shadow:0 2px 0 #c97010;cursor:pointer;white-space:nowrap}
+ .jam-shop-cta button:active{transform:translateY(1px);box-shadow:none}
 
  /* === Phase 3: サブ画面共通HUD・報酬フライ演出・出撃じゅんびシート === */
  #subResHud{position:fixed;left:46%;top:max(1px,calc(env(safe-area-inset-top,0px) - 34px));transform:translateX(-50%);z-index:25;display:none;align-items:center;gap:4px;pointer-events:auto}
@@ -1628,8 +1652,20 @@ function handleTalkLikeClick(e) {
   }
 
   // === 渋滞画面の整理 ===
+  const jamMsgEl = $('#jamMsg');
+  if (jamMsgEl && !$('#jamLeftBanner')) {
+    jamMsgEl.insertAdjacentHTML('beforebegin', '<div class="jam-left-banner" id="jamLeftBanner" style="display:none"></div>');
+  }
   const jamRewind = $('#bJamRewind');
   if (jamRewind) jamRewind.insertAdjacentHTML('beforebegin', '<span class="jam-rec-tag" id="jamRecTag">✨ おすすめ：解ける地点まで戻せます</span>');
+  const jamRetry = $('#bJamRetry');
+  if (jamRetry && !$('#jamShopCta')) {
+    jamRetry.insertAdjacentHTML('afterend',
+      '<div class="jam-shop-cta" id="jamShopCta" style="display:none">' +
+        '<div id="jamShopTxt"><b>♾️ もどす使い放題パス（¥500/月）</b>何度も試せる安心パス・もどす券はこちら</div>' +
+        '<button type="button" id="bJamShop">🛍️ ショップ</button>' +
+      '</div>');
+  }
   const jamClose = $('#bJamClose');
   if (jamClose && jamClose.parentNode) {
     const jrow = document.createElement('div');
@@ -1702,6 +1738,7 @@ function handleTalkLikeClick(e) {
       '<div class="shop-banner" id="shopBanner"></div>' +
       '<div class="shop-tabs" id="shopTabs">' +
         '<button type="button" class="shop-tab on" data-cat="all">すべて</button>' +
+        '<button type="button" class="shop-tab" data-cat="heart">❤️ ハート</button>' +
         '<button type="button" class="shop-tab" data-cat="undo">↶ もどす</button>' +
         '<button type="button" class="shop-tab" data-cat="set">🌟 セット</button>' +
         '<button type="button" class="shop-tab" data-cat="food">🍬 食べ物</button>' +
@@ -1789,10 +1826,17 @@ function handleTalkLikeClick(e) {
         '<h2 id="heartTitle">❤️ ハート（スタミナ）</h2>' +
         '<div class="heart-row" id="heartIcons"></div>' +
         '<div class="heart-stat" id="heartStat"></div>' +
+        '<div class="heart-sec-lbl">⚡ 今すぐつづきを遊ぶ</div>' +
         '<div class="heart-opts">' +
           '<button type="button" class="heart-opt free" id="bHeartFree"><div><b>🎁 1日1回 おうえん補給（❤️+3）</b><small id="heartFreeSub">ありんこ隊からの差し入れ！毎日1回無料</small></div><span class="hp-cost" id="heartFreeCost">無料</span></button>' +
-          '<button type="button" class="heart-opt" id="bHeartBuy1"><div><b>❤️ ハート +1 回復</b><small>すぐ1プレイ遊べるよ</small></div><span class="hp-cost">🪙 ' + HEART_COIN_1 + '</span></button>' +
-          '<button type="button" class="heart-opt best" id="bHeartBuy5"><div><b>💖 ハート +5 まとめ回復</b><small>たっぷり5回分！1回あたり100🪙でおとく</small></div><span class="hp-cost">🪙 ' + HEART_COIN_5 + '</span></button>' +
+          '<button type="button" class="heart-opt" id="bHeartBuy1"><div><b>❤️ ハート +1 回復</b><small id="heartBuy1Sub">すぐ1プレイ遊べるよ</small></div><span class="hp-cost" id="heartBuy1Cost">🪙 ' + HEART_COIN_1 + '</span></button>' +
+          '<button type="button" class="heart-opt best" id="bHeartBuy5"><div><b>💖 ハート +5 まとめ回復</b><small id="heartBuy5Sub">たっぷり5回分！1回あたり100🪙でおとく</small></div><span class="hp-cost" id="heartBuy5Cost">🪙 ' + HEART_COIN_5 + '</span></button>' +
+          '<button type="button" class="heart-opt shop" id="bHeartShop"><div><b>🛍️ ハート回復・使い放題パック</b><small>❤️+5（¥120〜）や 💖1時間・24時間使い放題！</small></div><span class="hp-cost">ショップ ▶</span></button>' +
+        '</div>' +
+        '<div class="heart-rest-box" id="heartRestBox">' +
+          '<div class="heart-rest-head"><span>☕ すこしひと休みしませんか？</span><span id="heartFullEta"></span></div>' +
+          '<div class="heart-rest-desc" id="heartRestDesc">ありんこ隊も休憩中♪ 15分ごとに1こ自動回復するよ。満タンになったらお知らせを受け取ってね！</div>' +
+          '<button type="button" class="heart-notify-btn" id="bHeartNotify">🔔 満タンになったら通知でお知らせ</button>' +
         '</div>' +
         '<div class="heart-tip">💡 ハートは <b>15分ごとに1こ自動回復</b>（最大5こ）！<br>さらに <b>レベルアップでまんたん全回復</b> ＆ 毎日ログインでも回復するよ✨</div>' +
         '<button type="button" class="big sec" id="bHeartClose">とじる</button>' +
@@ -1976,37 +2020,78 @@ function heartSvgHtml(filled) {
       : '') +
   '</svg>';
 }
+function hasHeartInf() {
+  return !!(save && save.heartInfUntil && save.heartInfUntil > Date.now());
+}
+function heartInfRemainText() {
+  if (!hasHeartInf()) return '';
+  const ms = Math.max(0, save.heartInfUntil - Date.now());
+  const totalMin = Math.ceil(ms / 60000);
+  if (totalMin >= 60) {
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    return h + '時間' + (m > 0 ? m + '分' : '');
+  }
+  return totalMin + '分';
+}
+function heartFullAtMs() {
+  if (!save) return 0;
+  syncHearts(false);
+  if (hasHeartInf() || save.hearts >= HEART_MAX || !save.heartAt) return 0;
+  const missing = HEART_MAX - save.hearts;
+  return save.heartAt + missing * HEART_MS;
+}
+function fmtClockHM(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function notifyHeartSchedule(immediate) {
+  if (window.AF_pushNotify && typeof window.AF_pushNotify.syncHeartReminder === 'function') {
+    window.AF_pushNotify.syncHeartReminder(heartFullAtMs(), !!immediate);
+  }
+}
+window.AF_getHeartFullAt = heartFullAtMs;
+
 function renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, h, sec) {
+  const inf = hasHeartInf();
   if (slotsEl) {
     let html = '';
     for (let i = 0; i < HEART_MAX; i++) {
-      const on = i < h;
+      const on = inf || i < h;
       html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '" data-hi="' + i + '">' + heartSvgHtml(on) + '</span>';
     }
     slotsEl.innerHTML = html;
   }
   if (pillEl) {
-    pillEl.classList.remove('max', 'over');
-    if (h > HEART_MAX) {
+    pillEl.classList.remove('max', 'over', 'inf');
+    if (inf) {
+      pillEl.classList.add('inf');
+      pillEl.textContent = '♾️ ' + heartInfRemainText();
+    } else if (h > HEART_MAX) {
       pillEl.classList.add('over');
       pillEl.textContent = '+' + (h - HEART_MAX);
     } else if (h === HEART_MAX) {
       pillEl.classList.add('max');
-      pillEl.textContent = '✨ MAX';
+      pillEl.textContent = '✨ まんたん！';
     } else {
       pillEl.textContent = fmtHeartTime(sec);
     }
   }
-  if (barEl) barEl.classList.toggle('low', h <= 1);
+  if (barEl) {
+    barEl.classList.toggle('low', !inf && h <= 1);
+    barEl.classList.toggle('full', !inf && h === HEART_MAX);
+    barEl.classList.toggle('inf', inf);
+  }
   if (dotEl && save) {
     const today = typeof dayKey === 'function' ? dayKey() : '';
-    dotEl.classList.toggle('on', h < HEART_MAX && !!(today && save.heartFreeDay !== today));
+    dotEl.classList.toggle('on', !inf && h < HEART_MAX && !!(today && save.heartFreeDay !== today));
   }
 }
 function syncHearts(doPersist) {
   if (!save) return 0;
   let h = typeof save.hearts === 'number' && !isNaN(save.hearts) ? Math.floor(save.hearts) : HEART_MAX;
   h = clamp(h, 0, HEART_CAP);
+  const prevH = h;
   let at = Math.max(0, Math.floor(Number(save.heartAt) || 0));
   const now = Date.now();
   let changed = (h !== save.hearts || at !== save.heartAt);
@@ -2025,7 +2110,13 @@ function syncHearts(doPersist) {
   }
   save.hearts = h;
   save.heartAt = at;
-  if (changed && doPersist) persist();
+  if (changed && doPersist) {
+    persist();
+    notifyHeartSchedule(false);
+    if (prevH < HEART_MAX && h >= HEART_MAX && typeof toast === 'function' && !document.hidden) {
+      toast('❤️ ハートがまんたんになったよ！いま遊ばなきゃもったいない♪', 3200);
+    }
+  }
   return h;
 }
 function heartNextSec() {
@@ -2047,6 +2138,7 @@ function grantHearts(addN, fillToMax) {
   if (addN > 0) save.hearts = Math.min(HEART_CAP, save.hearts + Math.floor(addN));
   if (save.hearts >= HEART_MAX) save.heartAt = 0;
   persist();
+  notifyHeartSchedule(false);
   updateHeartUI();
   return { before, after: save.hearts, delta: save.hearts - before, refilledToMax: !!(fillToMax && before < HEART_MAX) };
 }
@@ -2061,24 +2153,36 @@ function updateHeartUI() {
 }
 function renderHeartModal() {
   syncHearts(true);
-  const h = save.hearts, sec = heartNextSec();
+  const h = save.hearts, sec = heartNextSec(), inf = hasHeartInf();
   const iconsEl = $('#heartIcons');
   if (iconsEl) {
     let html = '';
     for (let i = 0; i < HEART_MAX; i++) {
-      const on = i < h;
+      const on = inf || i < h;
       html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '">' + heartSvgHtml(on) + '</span>';
     }
-    if (h > HEART_MAX) html += '<span class="h-extra">+' + (h - HEART_MAX) + '</span>';
+    if (inf) html += '<span class="h-extra">♾️</span>';
+    else if (h > HEART_MAX) html += '<span class="h-extra">+' + (h - HEART_MAX) + '</span>';
     iconsEl.innerHTML = html;
   }
   const titleEl = $('#heartTitle');
-  if (titleEl) titleEl.textContent = _heartUI.pendingAction && h <= 0 ? '💔 ハートがたりないよ！' : '❤️ ハート（スタミナ）';
+  if (titleEl) {
+    titleEl.textContent = inf
+      ? '💖 ハート使い放題 発動中！'
+      : (_heartUI.pendingAction && h <= 0 ? '💔 ハートがたりないよ！' : '❤️ ハート（スタミナ）');
+  }
   const statEl = $('#heartStat');
   if (statEl) {
-    statEl.innerHTML = h >= HEART_MAX
-      ? 'いま <em>' + h + ' こ</em> まんたん！ いつでも遊べるよ✨'
-      : 'いま <em>' + h + ' / ' + HEART_MAX + ' こ</em>　｜　つぎの回復まで <em>' + fmtHeartTime(sec) + '</em>';
+    if (inf) {
+      statEl.innerHTML = '♾️ 使い放題 あと <em>' + heartInfRemainText() + '</em>！ハート消費なしで遊べるよ✨';
+    } else if (h >= HEART_MAX) {
+      statEl.innerHTML = 'いま <em>' + h + ' こ</em> まんたん！<br>✨ 回復タイマー停止中 — いま遊ばなきゃもったいないよ♪';
+    } else {
+      const fullMs = heartFullAtMs();
+      const fullMin = fullMs ? Math.max(1, Math.ceil((fullMs - Date.now()) / 60000)) : 0;
+      statEl.innerHTML = 'いま <em>' + h + ' / ' + HEART_MAX + ' こ</em>　｜　つぎの回復まで <em>' + fmtHeartTime(sec) + '</em>' +
+        (fullMin > 0 ? '<br><small style="color:#9a5876">まんたんまで あと約' + fullMin + '分（' + fmtClockHM(fullMs) + 'ごろ）</small>' : '');
+    }
   }
   const today = typeof dayKey === 'function' ? dayKey() : '';
   const freeUsed = !!(today && save.heartFreeDay === today);
@@ -2086,9 +2190,60 @@ function renderHeartModal() {
   if (bFree) bFree.disabled = freeUsed;
   if (fSub) fSub.textContent = freeUsed ? 'きょうのおうえん補給は受け取り済み（またあした！）' : 'ありんこ隊からの差し入れ！毎日1回無料';
   if (fCost) fCost.textContent = freeUsed ? '受取済' : '無料';
+
   const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
-  if (b1) b1.disabled = save.coins < HEART_COIN_1;
-  if (b5) b5.disabled = save.coins < HEART_COIN_5;
+  const s1 = $('#heartBuy1Sub'), c1 = $('#heartBuy1Cost');
+  const s5 = $('#heartBuy5Sub'), c5 = $('#heartBuy5Cost');
+  const short1 = save.coins < HEART_COIN_1;
+  const short5 = save.coins < HEART_COIN_5;
+  if (b1) {
+    b1.disabled = false;
+    b1.classList.toggle('short', short1);
+    if (s1) s1.textContent = short1 ? ('🪙あと' + (HEART_COIN_1 - save.coins).toLocaleString() + '不足 → タップでコイン補充へ') : 'すぐ1プレイ遊べるよ';
+    if (c1) c1.textContent = short1 ? '🛍️ 補充へ' : ('🪙 ' + HEART_COIN_1);
+  }
+  if (b5) {
+    b5.disabled = false;
+    b5.classList.toggle('short', short5);
+    if (s5) s5.textContent = short5 ? ('🪙あと' + (HEART_COIN_5 - save.coins).toLocaleString() + '不足 → タップでコイン補充へ') : 'たっぷり5回分！1回あたり100🪙でおとく';
+    if (c5) c5.textContent = short5 ? '🛍️ 補充へ' : ('🪙 ' + HEART_COIN_5);
+  }
+
+  // セクション②：ひと休み＆満タン通知予約ボックス
+  const restBox = $('#heartRestBox'), etaEl = $('#heartFullEta'), restDesc = $('#heartRestDesc'), nBtn = $('#bHeartNotify');
+  if (restBox) {
+    const showRest = !inf && h < HEART_MAX;
+    restBox.style.display = showRest ? '' : 'none';
+    if (showRest) {
+      const fullMs = heartFullAtMs();
+      const hm = fmtClockHM(fullMs);
+      if (etaEl) etaEl.textContent = hm ? (hm + 'ごろ満タン') : '';
+      const ps = window.AF_pushNotify && typeof window.AF_pushNotify.getState === 'function' ? window.AF_pushNotify.getState() : null;
+      if (ps && ps.subscribed) {
+        if (restDesc) restDesc.textContent = 'ありんこ隊も甘いお菓子で休憩中♪ 満タンになったらスマホ通知でお呼びするね！';
+        if (nBtn) {
+          nBtn.classList.add('done');
+          nBtn.disabled = true;
+          nBtn.textContent = '🔔 満タン通知 予約ずみ ✓' + (hm ? '（' + hm + 'ごろ）' : '');
+        }
+      } else {
+        const rw = ps && ps.rewardLabel ? ('（' + ps.rewardLabel + '）') : '';
+        const needA2hs = !!(ps && ps.isIOS && !ps.isStandalone);
+        if (restDesc) {
+          restDesc.textContent = needA2hs
+            ? 'ありんこ隊もひと休み中♪ ホーム画面に追加すると「❤️満タン通知」を受け取れるよ！'
+            : 'ありんこ隊もひと休み中♪ 通知をONにしておくと、満タンになった瞬間にすぐお知らせするよ！';
+        }
+        if (nBtn) {
+          nBtn.classList.remove('done');
+          nBtn.disabled = !!(ps && ps.busy);
+          nBtn.textContent = needA2hs
+            ? ('📲 ホーム画面に追加して満タン通知ON' + rw)
+            : ('🔔 満タンになったら通知でお知らせ' + rw);
+        }
+      }
+    }
+  }
 }
 function spawnHeartRainbowMagic(cx, cy) {
   const layer = $('#heartMagicLayer');
@@ -2188,7 +2343,7 @@ function openHeartModal(opts) {
 function closeHeartModal(fromRefill) {
   const act = _heartUI.pendingAction, cancel = _heartUI.pendingCancel, ret = _heartUI.retOv;
   _heartUI.pendingAction = null; _heartUI.pendingCancel = null;
-  if (fromRefill && act && syncHearts(false) >= 1) {
+  if (fromRefill && act && (hasHeartInf() || syncHearts(false) >= 1)) {
     if (ret) showOv(ret); else hideOv();
     spendHeartForPlay({ free: false }, act);
     return;
@@ -2200,7 +2355,7 @@ function spendHeartForPlay(opts, onOk) {
   opts = opts || {};
   if (_heartUI.consuming) return false;
   const isFirstSt1 = !!(save && save.cleared && !save.cleared[idAt(1)] && (!opts.id || posOf(opts.id) === 1));
-  const exempt = !!(opts.free || G.firstSim || G.auto || isFirstSt1 || (typeof isDevMode === 'function' && isDevMode()));
+  const exempt = !!(opts.free || G.firstSim || G.auto || isFirstSt1 || hasHeartInf() || (typeof isDevMode === 'function' && isDevMode()));
   if (exempt) { onOk(); return true; }
   syncHearts(true);
   if (save.hearts >= 1) {
@@ -2208,6 +2363,7 @@ function spendHeartForPlay(opts, onOk) {
     save.hearts--;
     if (save.hearts < HEART_MAX && !save.heartAt) save.heartAt = Date.now();
     persist();
+    notifyHeartSchedule(false);
     const after = save.hearts, secAfter = heartNextSec();
     playHeartConsumeFx(before, after, secAfter, onOk);
     return true;
@@ -2239,7 +2395,11 @@ function spendHeartForPlay(opts, onOk) {
     else renderHeartModal();
   });
   const buyH = (n, cost, btnEl) => {
-    if (save.coins < cost) { toast('🪙 コインがたりないよ！', 2200); return; }
+    if (save.coins < cost) {
+      Sound.tap();
+      openShop('heart', 'coin');
+      return;
+    }
     save.coins -= cost;
     grantHearts(n, false);
     updateCoins(false);
@@ -2249,10 +2409,29 @@ function spendHeartForPlay(opts, onOk) {
     if (_heartUI.pendingAction) closeHeartModal(true);
     else renderHeartModal();
   };
-  const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
+  const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5'), bShop = $('#bHeartShop'), bNotify = $('#bHeartNotify');
   if (b1) b1.addEventListener('click', () => buyH(1, HEART_COIN_1, b1));
   if (b5) b5.addEventListener('click', () => buyH(5, HEART_COIN_5, b5));
-  setInterval(() => { if (save && save.hearts < HEART_MAX && !_heartUI.consuming) updateHeartUI(); }, 1000);
+  if (bShop) bShop.addEventListener('click', () => { Sound.tap(); openShop('heart', 'heart'); });
+  if (bNotify) bNotify.addEventListener('click', async () => {
+    Sound.tap();
+    if (!window.AF_pushNotify) { toast('通知機能を読み込み中だよ', 2200); return; }
+    const ps = typeof window.AF_pushNotify.getState === 'function' ? window.AF_pushNotify.getState() : null;
+    if (ps && ps.subscribed) return;
+    if (ps && ((ps.isIOS && !ps.isStandalone) || !ps.hasPush || ps.perm === 'denied')) {
+      window.AF_pushNotify.openGuide('heart');
+      return;
+    }
+    const ok = await window.AF_pushNotify.enable();
+    if (ok) {
+      notifyHeartSchedule(true);
+      renderHeartModal();
+    }
+  });
+  setInterval(() => {
+    if (!save || _heartUI.consuming) return;
+    if (save.hearts < HEART_MAX || hasHeartInf()) updateHeartUI();
+  }, 1000);
 })();
 
 /* ================= Phase 3: サブ画面共通HUD・報酬フライ演出・出撃じゅんび ================= */
@@ -2260,9 +2439,9 @@ function updateSubResHud() {
   if (!save) return;
   const cEl = $('#subResCoins'), hEl = $('#subResHearts'), hb = $('#subResHeartBtn');
   if (cEl) cEl.textContent = (save.coins || 0).toLocaleString();
-  const h = syncHearts(false);
-  if (hEl) hEl.textContent = h > HEART_MAX ? (HEART_MAX + '+' + (h - HEART_MAX)) : (h + '/' + HEART_MAX);
-  if (hb) hb.classList.toggle('low', h <= 1);
+  const h = syncHearts(false), inf = hasHeartInf();
+  if (hEl) hEl.textContent = inf ? '♾️' : (h > HEART_MAX ? (HEART_MAX + '+' + (h - HEART_MAX)) : (h + '/' + HEART_MAX));
+  if (hb) hb.classList.toggle('low', !inf && h <= 1);
 }
 function flyRewardToHud(type, count, originEl) {
   try {
@@ -2417,6 +2596,7 @@ function metaInit(force) {
   while (save.plv < P_MAX && save.pexp >= pNeed(save.plv)) { save.pexp -= pNeed(save.plv); save.plv++; }
   if (save.plv >= P_MAX) save.pexp = 0;
   if (typeof save.heartFreeDay !== 'string') save.heartFreeDay = '';
+  save.heartInfUntil = Math.max(0, Math.floor(Number(save.heartInfUntil) || 0));
   syncHearts(false);
   save.feverG = clamp(Number(save.feverG) || 0, 0, 0.85);
   save.coins = Math.max(0, Math.floor(save.coins) || 0);
@@ -4188,9 +4368,56 @@ function flyToAlbum(id) {
     Fx.burst(dst.left + dst.width / 2, dst.top + dst.height / 2, 18, 220, ['star', 'dot']);
   }, 900);
 }
+function refreshJamShopCta() {
+  const cta = $('#jamShopCta'), txt = $('#jamShopTxt');
+  if (!cta) return;
+  const sub = hasUndoSub();
+  const show = !sub && !(G.level && G.level.custom && gotCount() === 0);
+  cta.style.display = show ? '' : 'none';
+  if (show && txt) {
+    const lowCoins = (save.coins || 0) < PRICE.rewind;
+    const uT = save.undoT || 0;
+    if (lowCoins && uT <= 0) {
+      txt.innerHTML = '<b>🪙 コイン・もどす券を補充しよう！</b>もどす券（¥100〜）・使い放題パス（¥500/月）で安心攻略';
+    } else {
+      txt.innerHTML = '<b>♾️ もどす使い放題パス（¥500/月）</b>コインを気にせず何度でも戻せて難関ステージも安心！';
+    }
+  }
+  const ub = $('#bJamUndo'), btn = $('#bJamRewind');
+  if (ub && ub.style.display !== 'none') {
+    const uLbl = payInfo('undo').ok ? priceLabel('undo') : '🐜応援むりょう！';
+    ub.textContent = '↶ 1手もどす（' + uLbl + '）';
+  }
+  if (btn && btn.style.display !== 'none' && !btn.disabled && G.rewindTo >= 0) {
+    const cnt = G.undo.length - G.rewindTo;
+    const rLbl = hasUndoSub() ? '♾️パス' : save.coins >= PRICE.rewind ? ('🪙' + PRICE.rewind) : '🐜応援むりょう！';
+    btn.textContent = '⏪ ' + cnt + '手もどす（' + rLbl + '）';
+  }
+}
 function showJam() {
   Sound.jam(); Sound.muffle(true); G.jamShake = 0.4; haptic(40);
-  const say = '🐜「' + talkLine('jam') + '」', btn = $('#bJamRewind'), ub = $('#bJamUndo');
+  const leftCnt = G.s ? Math.max(0, G.s.left | 0) : 0;
+  const totalCnt = (G.level && G.level.total) ? G.level.total : 0;
+  const pct = totalCnt > 0 ? clamp(Math.round((totalCnt - leftCnt) * 100 / totalCnt), 0, 99) : 0;
+  const hot = leftCnt > 0 && leftCnt <= 10;
+  const leftEl = $('#jamLeftBanner');
+  if (leftEl) {
+    if (leftCnt > 0) {
+      leftEl.style.display = '';
+      leftEl.classList.toggle('hot', hot);
+      leftEl.innerHTML = hot
+        ? ('🔥 あと <b>' + leftCnt + 'こ</b> でクリアだった！' + (pct ? '（達成率 ' + pct + '%）' : ''))
+        : (leftCnt <= 25
+          ? ('🍬 あと <b>' + leftCnt + 'こ</b> で完成だった！' + (pct ? '（達成率 ' + pct + '%）' : ''))
+          : ('🍬 のこり <b>' + leftCnt + 'こ</b>' + (pct ? '（達成率 ' + pct + '%）' : '')));
+    } else {
+      leftEl.style.display = 'none';
+    }
+  }
+  const say = hot
+    ? '🐜「あと' + leftCnt + 'こで女王さまにお届けできたのに〜！もどして決めよう！」'
+    : '🐜「' + talkLine('jam') + '」';
+  const btn = $('#bJamRewind'), ub = $('#bJamUndo');
   const uLbl = payInfo('undo').ok ? priceLabel('undo') : '🐜応援むりょう！';
   $('#jamMsg').textContent = say + ' 戻り先を探してるよ…';
   $('#bJamRetry').textContent = '⟳ 最初から（むりょう）';
@@ -4198,6 +4425,7 @@ function showJam() {
   btn.style.display = ''; btn.disabled = true; btn.textContent = '⏪ 戻り先を調べています…';
   ub.style.display = ''; ub.disabled = false; ub.classList.add('sec');
   ub.textContent = '↶ 1手もどす（' + uLbl + '）';
+  refreshJamShopCta();
   showOv('jam');
   const tok = ++G.rewindTok, n = G.undo.length, sol = G.level.solution, t0 = Date.now();
   G.rewindTo = -1;
@@ -4221,14 +4449,14 @@ function showJam() {
       if (jamTag) { jamTag.textContent = '✨ おすすめ：1手もどして別の箱を試そう'; jamTag.style.display = ''; }
       ub.classList.remove('sec');
       ub.textContent = '↶ 1手もどす（' + uLbl + '）';
-      $('#jamMsg').textContent = say + ' あとちょっと！1手もどして別の箱を試そう';
+      $('#jamMsg').textContent = say + (hot ? ' 1手もどせばクリア目前だよ！' : ' あとちょっと！1手もどして別の箱を試そう');
       return;
     }
     G.rewindTo = t; btn.disabled = false;
     const rLbl = hasUndoSub() ? '♾️パス' : save.coins >= PRICE.rewind ? ('🪙' + PRICE.rewind) : '🐜応援むりょう！';
     if (jamTag) { jamTag.textContent = '✨ おすすめ：解ける地点まで一気に戻せます'; jamTag.style.display = ''; }
     btn.textContent = '⏪ ' + cnt + '手もどす（' + rLbl + '）';
-    $('#jamMsg').textContent = say + ' あとちょっと！⏪で解ける所まで一気に戻れるよ';
+    $('#jamMsg').textContent = say + (hot ? ' ⏪で解ける所までもどして一気に決めよう！' : ' あとちょっと！⏪で解ける所まで一気に戻れるよ');
   };
   const step = () => {
     if (tok !== G.rewindTok) return;
@@ -4401,14 +4629,26 @@ function renderHomePlayBtn() {
   const targetId = willLoadNext ? save.level : (G.level && !G.level.custom ? G.levelId : save.level);
   const targetArt = getArt(targetId);
   const targetTheme = targetArt ? (save.cleared[targetId] ? '「' + targetArt.n + '」' : '「' + targetArt.theme + '」の絵') : '';
-  const isFree = resuming || (typeof isDevMode === 'function' && isDevMode()) || (!save.cleared[idAt(1)] && posOf(targetId) === 1);
+  const inf = hasHeartInf();
+  const isFree = resuming || inf || (typeof isDevMode === 'function' && isDevMode()) || (!save.cleared[idAt(1)] && posOf(targetId) === 1);
   const hNow = syncHearts(false);
   const costChip = resuming
     ? '<span class="play-hcost free">つづき</span>'
-    : (isFree
-      ? '<span class="play-hcost free">無料</span>'
-      : (hNow >= 1 ? '<span class="play-hcost">❤️1</span>' : '<span class="play-hcost zero">💔回復</span>'));
+    : (inf
+      ? '<span class="play-hcost free">♾️使い放題</span>'
+      : (isFree
+        ? '<span class="play-hcost free">無料</span>'
+        : (hNow >= 1 ? '<span class="play-hcost">❤️1</span>' : '<span class="play-hcost zero">💔回復</span>')));
   playBtn.innerHTML = '<span class="play-top-line">▶ ' + (resuming ? 'つづき' : 'あそぶ') + ' Lv.' + posOf(targetId) + costChip + '</span>' + (targetTheme ? '<small>' + targetTheme + '</small>' : '');
+}
+let _lastFullHeartNudgeAt = 0;
+function showHeroBubble(text, ms) {
+  const bbl = $('#afHeroBubble');
+  if (!bbl || !text) return;
+  bbl.textContent = text;
+  bbl.classList.add('on');
+  clearTimeout(heroBubbleTimer);
+  heroBubbleTimer = setTimeout(() => bbl.classList.remove('on'), ms || 2600);
 }
 function renderTitle() {
   const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
@@ -4443,6 +4683,15 @@ function renderTitle() {
     '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊Lv.' + plv + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button>';
   updateHeartUI();
+  if (!isFirst && !hasHeartInf() && save.hearts >= HEART_MAX && Date.now() - _lastFullHeartNudgeAt > 45000) {
+    _lastFullHeartNudgeAt = Date.now();
+    const fullLines = [
+      '❤️ ハートまんたん！いま遊ばなきゃもったいないよ♪',
+      '❤️ まんたん充電OK！女王さまにおみやげ運ぼう👑',
+      '❤️ ハートいっぱい！ひと勝負いっくぞー！✨'
+    ];
+    showHeroBubble(fullLines[Math.floor(Math.random() * fullLines.length)], 3200);
+  }
   const misLeft = save.mis.list.filter(m => !m.done).length;
   const queenStoryN = unseenQueenStories().length;
   const queenBadgeN = (qs.canLvUp || qs.canUnlock ? 1 : 0) + queenStoryN;
@@ -5643,6 +5892,11 @@ function formatJpyFull(yen) {
 function packRewardsText(p, qty) {
   const n = shopQtyFor(p, qty);
   const parts = [];
+  if (p.heartInfMin > 0) {
+    const mins = p.heartInfMin * n;
+    parts.push('💖 ハート使い放題（' + (mins >= 60 && mins % 60 === 0 ? (mins / 60) + '時間' : mins + '分') + '）');
+  }
+  if (p.hearts > 0) parts.push('❤️ ハート +' + (p.hearts * n).toLocaleString());
   if (p.undoSubDays > 0) parts.push('♾️ もどす使い放題パス（' + (p.undoSubDays * n).toLocaleString() + '日間）');
   if (p.undoT > 0) parts.push('↶ もどす券 +' + (p.undoT * n).toLocaleString() + '回');
   if (p.food > 0) parts.push('🍬 食べ物 +' + (p.food * n).toLocaleString());
@@ -5663,7 +5917,15 @@ function closeShop() {
   const f = G.shopFrom;
   if (f === 'colony') { renderColony(); showOv('colony'); }
   else if (f === 'skins') { renderSkins(); showOv('skins'); }
-  else if (f === 'gacha') {
+  else if (f === 'heart') {
+    if (_heartUI.pendingAction && (hasHeartInf() || syncHearts(false) >= 1)) {
+      closeHeartModal(true);
+    } else {
+      renderHeartModal(); showOv('heart');
+    }
+  } else if (f === 'jam') {
+    refreshJamShopCta(); showOv('jam');
+  } else if (f === 'gacha') {
     const g1 = gachaCost(1), g10 = gachaCost(10);
     $('#bGachaAgain1').innerHTML = '🎁 もう1回<small>' + g1.short + '</small>';
     $('#bGachaAgain10').innerHTML = '✨ もう10連<small>' + g10.short + '</small>';
@@ -5689,10 +5951,20 @@ function grantShopPack(packId, receiptId, qty) {
     const base = Math.max(Date.now(), save.undoSubUntil || 0);
     save.undoSubUntil = base + p.undoSubDays * n * 86400000;
   }
+  if (p.heartInfMin > 0) {
+    const baseH = Math.max(Date.now(), save.heartInfUntil || 0);
+    save.heartInfUntil = baseH + p.heartInfMin * n * 60000;
+  }
+  if (p.hearts > 0) {
+    save.hearts = Math.min(HEART_CAP, (save.hearts || 0) + p.hearts * n);
+    if (save.hearts >= HEART_MAX) save.heartAt = 0;
+  }
   save.shopBought[p.id] = (save.shopBought[p.id] || 0) + n;
   save.shopReceipts.push(rid);
   if (save.shopReceipts.length > 100) save.shopReceipts = save.shopReceipts.slice(-100);
   persist();
+  notifyHeartSchedule(false);
+  updateHeartUI();
   updateCoins(true);
   Sound.fanfare();
   haptic(18);
@@ -5752,10 +6024,14 @@ function renderShop() {
   const dev = !!save.settings.dev;
   const wallet = $('#shopWallet');
   if (wallet) {
+    const heartBadge = hasHeartInf()
+      ? '<span class="sk-pill">💖 ハート <b>♾️残' + heartInfRemainText() + '</b></span>'
+      : '<span class="sk-pill">❤️ ハート <b>' + syncHearts(false) + '/' + HEART_MAX + '</b></span>';
     const undoBadge = hasUndoSub()
       ? '<span class="sk-pill">♾️ もどす <b>残' + undoSubDaysLeft() + '日</b></span>'
       : '<span class="sk-pill">↶ もどす <b>' + (save.undoT || 0) + '回</b></span>';
     wallet.innerHTML =
+      heartBadge +
       undoBadge +
       '<span class="sk-pill">🍬 食べ物 <b>' + save.food.toLocaleString() + '</b></span>' +
       '<span class="sk-pill coin">🪙 コイン <b>' + save.coins.toLocaleString() + '</b></span>' +
@@ -5779,8 +6055,8 @@ function renderShop() {
   const listEl = $('#shopList');
   if (!listEl) return;
   const groups = cat === 'all'
-    ? [['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜100万円）'], ['food', '🍬 女王さまの食べ物（〜5万円）'], ['coin', '🪙 コイン（〜10万円）']]
-    : [[cat, cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
+    ? [['heart', '❤️ ハート回復・使い放題'], ['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜100万円）'], ['food', '🍬 女王さまの食べ物（〜5万円）'], ['coin', '🪙 コイン（〜10万円）']]
+    : [[cat, cat === 'heart' ? '❤️ ハート回復・使い放題' : cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
   let html = '';
   for (const [gCat, gTitle] of groups) {
     const items = SHOP_PACKS.filter(x => x.cat === gCat);
@@ -5790,8 +6066,13 @@ function renderShop() {
       const boughtOnce = !!(p.once && save.shopBought && save.shopBought[p.id]);
       const n = shopQtyFor(p, qty);
       const totalJpy = p.priceJpy * n;
-      const featured = p.id === 'undo_sub' || p.id === 'undo_sub_yr' || p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set' || p.id === 'royal_set' || p.id === 'emperor_set';
+      const featured = p.id === 'heart_inf_1h' || p.id === 'heart_inf_24h' || p.id === 'undo_sub' || p.id === 'undo_sub_yr' || p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set' || p.id === 'royal_set' || p.id === 'emperor_set';
       const chips = [];
+      if (p.heartInfMin > 0) {
+        const mins = p.heartInfMin * n;
+        chips.push('<span class="shop-chip">💖 使い放題 ' + (mins >= 60 && mins % 60 === 0 ? (mins / 60) + '時間' : mins + '分') + '</span>');
+      }
+      if (p.hearts > 0) chips.push('<span class="shop-chip">❤️ ハート +' + (p.hearts * n).toLocaleString() + '</span>');
       if (p.undoSubDays > 0) chips.push('<span class="shop-chip">♾️ 使い放題 ' + (p.undoSubDays * n).toLocaleString() + '日間</span>');
       if (p.undoT > 0) chips.push('<span class="shop-chip">↶ もどす ' + (p.undoT * n).toLocaleString() + '回</span>');
       if (p.food > 0) chips.push('<span class="shop-chip">🍬 ' + (p.food * n).toLocaleString() + '</span>');
@@ -8116,6 +8397,7 @@ document.querySelectorAll('[data-v]').forEach(inp => {
     if (k === 'sfxVol') { Sound.lastPop = 0; Sound.pop(); }
   });
 });
+if ($('#bJamShop')) $('#bJamShop').addEventListener('click', () => { Sound.tap(); openShop('jam', 'undo'); });
 let heroBubbleTimer = 0;
 const HERO_CHATS = ['キャンディ運ぶよ！🍬', 'きょうもいっしょに遊ぼう！✨', '女王さまも応援してるよ👑', '指揮官どの、まかせて！', 'みんな仲良しひだまりコロニー♪', 'おみやげたくさん見つけよう！'];
 function onMascotTap() {
@@ -8125,11 +8407,11 @@ function onMascotTap() {
   if (Sound && Sound.squeak) Sound.squeak();
   if (bbl) {
     const sk = save.skin && save.skin !== 'none' ? SKINS.find(x => x.k === save.skin) : null;
-    const pool = sk ? HERO_CHATS.concat(['「' + sk.n + '」女王さまのお見立てなんだ♪', sk.e + ' おそろいのユニフォームどう？']) : HERO_CHATS;
-    bbl.textContent = pool[Math.floor(Math.random() * pool.length)];
-    bbl.classList.add('on');
-    clearTimeout(heroBubbleTimer);
-    heroBubbleTimer = setTimeout(() => bbl.classList.remove('on'), 2200);
+    let pool = sk ? HERO_CHATS.concat(['「' + sk.n + '」女王さまのお見立てなんだ♪', sk.e + ' おそろいのユニフォームどう？']) : HERO_CHATS.slice();
+    if (!hasHeartInf() && syncHearts(false) >= HEART_MAX) {
+      pool = pool.concat(['❤️ ハートまんたん！いま遊ばなきゃもったいないよ♪', '❤️ 回復タイマー止まってるよ！1面あそぼう✨']);
+    }
+    showHeroBubble(pool[Math.floor(Math.random() * pool.length)], 2400);
   }
 }
 if ($('#mascot')) $('#mascot').addEventListener('click', onMascotTap);
@@ -8137,7 +8419,12 @@ if ($('#afHeroAnt')) $('#afHeroAnt').addEventListener('click', onMascotTap);
 document.addEventListener('visibilitychange', () => {
   lastT = performance.now();
   if (Sound.ctx) { if (document.hidden) Sound.ctx.suspend(); else Sound.ctx.resume(); }
-  if (!document.hidden) checkAppUpdate(false);
+  if (document.hidden) {
+    notifyHeartSchedule(true);
+  } else {
+    updateHeartUI();
+    checkAppUpdate(false);
+  }
 });
 if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(stage); else window.addEventListener('resize', layout);
 

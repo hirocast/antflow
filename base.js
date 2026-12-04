@@ -1387,14 +1387,17 @@ const BINGO_CARDS = [
 const PRICE = { undo: 0, hint: 150, rewind: 40, box: 30000, scan: 200 };
 // FEVER_CANDIES：どの盤面でも巣に入れたキャンディ基本520個でフィーバー突入（育成・スキン特典で短縮）
 const FEVER_CANDIES = 520;
-// SHOP_PACKS：ショップの販売パック定義（もどす ¥100/5回〜年間パス、食べ物 ¥320〜¥50,000、コイン ¥650〜¥100,000、セット ¥480〜¥100,000）
+// SHOP_PACKS：ショップの販売パック定義（ハート ¥120〜、もどす ¥100/5回〜年間パス、食べ物 ¥320〜¥50,000、コイン ¥650〜¥100,000、セット ¥480〜¥100,000）
 const SHOP_PACKS = [
+  { id: 'heart_5', cat: 'heart', e: '❤️', n: 'ハート回復 +5', tag: 'すぐ遊べる', priceJpy: 120, hearts: 5, desc: 'ハートをすぐ5こ補充！コインを温存してそのまま続きを遊べます。' },
+  { id: 'heart_inf_1h', cat: 'heart', e: '💖', n: 'ハート使い放題（1時間）', tag: '集中プレイに人気', priceJpy: 250, heartInfMin: 60, hearts: 5, desc: '60分間ハート消費ゼロ＆ハート+5付き！一気にステージを進めたいときに。' },
+  { id: 'heart_inf_24h', cat: 'heart', e: '🌈', n: 'ハート使い放題（24時間）', tag: '週末おすすめ', priceJpy: 600, heartInfMin: 1440, hearts: 5, undoT: 5, desc: '丸1日ハート消費ゼロ＋ハート+5＋もどす券5回付き！たっぷり遊べるパック。' },
   { id: 'undo_5', cat: 'undo', e: '↶', n: 'もどすチケット 5回', tag: 'おためし', priceJpy: 100, undoT: 5, desc: '「もどす」を5回使えるチケット。ミスした手をすぐやり直せます！' },
   { id: 'undo_10', cat: 'undo', e: '⏪', n: 'もどすチケット 10回', tag: 'ストック用', priceJpy: 200, undoT: 10, desc: '「もどす」を10回使えるチケット。難関ステージの攻略に安心！' },
   { id: 'undo_50', cat: 'undo', e: '🔁', n: 'もどすチケット 50回', tag: 'おとく +20%', priceJpy: 800, undoT: 50, desc: '「もどす」を50回まとめて補充！高難度ステージをじっくり攻略できます。' },
   { id: 'undo_sub', cat: 'undo', e: '♾️', n: 'もどす使い放題パス（1か月）', tag: '月額サブスク・人気', priceJpy: 500, undoSubDays: 30, desc: '30日間「もどす」が回数制限なしで使い放題！どれだけ試しても安心です。' },
   { id: 'undo_sub_yr', cat: 'undo', e: '👑', n: 'もどす使い放題 年間パス（1年）', tag: '2か月分おとく', priceJpy: 4800, undoSubDays: 365, desc: '365日間ずっと「もどす」使い放題！1年分まとめて安心のロングパス。' },
-  { id: 'starter', cat: 'set', e: '🌱', n: 'おためし応援パック', tag: '1回限定・超おとく', priceJpy: 480, food: 30000, coins: 30000, tickets: 3, undoT: 10, once: true, desc: 'ガチャ券3まい＋コイン30,000（1回分）＋食べ物3万＋もどす10回のお得スターター！' },
+  { id: 'starter', cat: 'set', e: '🌱', n: 'おためし応援パック', tag: '1回限定・超おとく', priceJpy: 480, hearts: 5, food: 30000, coins: 30000, tickets: 3, undoT: 10, once: true, desc: 'ハート+5＋ガチャ券3まい＋コイン30,000＋食べ物3万＋もどす10回のお得スターター！' },
   { id: 'dx_set', cat: 'set', e: '✨', n: 'ありんこ隊まるごとDX', tag: '定番人気', priceJpy: 4900, food: 450000, coins: 300000, tickets: 3, undoT: 20, desc: '食べ物45万＋コイン30万（10連1回分）＋ガチャ券3まい＋もどす20回の豪華セット！' },
   { id: 'royal_set', cat: 'set', e: '🏰', n: 'ひだまり王国ロイヤルパック', tag: '大ボリューム', priceJpy: 15000, food: 1600000, coins: 1200000, tickets: 15, undoT: 50, undoSubDays: 30, desc: '食べ物160万＋コイン120万（40連分）＋ガチャ券15まい＋使い放題30日の王室セット！' },
   { id: 'emperor_set', cat: 'set', e: '🌟', n: '女王さま皇帝プレミアム', tag: '超特大セット', priceJpy: 50000, food: 5500000, coins: 5000000, tickets: 50, undoT: 150, undoSubDays: 180, desc: '食べ物550万（Lv.900級！）＋コイン500万＋ガチャ券50まい＋使い放題180日を一気に！' },

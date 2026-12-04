@@ -1982,7 +1982,9 @@ const OWNER_PLAYER_ID_HASHES = [
   '51b41d0e9b39e9357cf5b7c734c6b1146e6a939c1b318f35ad265134a5a4ea8d'
 ];
 const PUSH_SUB_PREFIX = 'push:sub:';
+const PUSH_HEART_PREFIX = 'push:heart:';
 const PUSH_SUB_TTL_SEC = 180 * 86400; // 180日（起動時リフレッシュで延長）
+const PUSH_HEART_TTL_SEC = 4 * 3600; // ハート満タン予約は最大4時間で自動失効
 const PUSH_BATCH_DEFAULT = 15;
 const GH_OIDC_AUD = 'https://antflow.hiroshi-artcast.workers.dev';
 const GH_JWKS_URL = 'https://token.actions.githubusercontent.com/.well-known/jwks';
@@ -2381,8 +2383,104 @@ async function handlePushUnsubscribe(request, env, cors) {
   const id = await pushSubId(endpoint);
   try {
     await env.RATE_LIMIT_KV.delete(PUSH_SUB_PREFIX + id);
+    await env.RATE_LIMIT_KV.delete(PUSH_HEART_PREFIX + id);
   } catch {}
   return jsonRes({ ok: true, id }, 200, cors);
+}
+
+async function handlePushHeartSchedule(request, env, cors) {
+  const { body, errorRes } = await parseJsonPost(request, env, cors, 4096);
+  if (errorRes) return errorRes;
+  if (!env || !env.RATE_LIMIT_KV) {
+    return jsonRes({ ok: false, error: '通知ストアが利用できません' }, 503, cors);
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (checkBurstLimit(ip)) {
+    return jsonRes({ ok: false, error: 'アクセスが集中しています。少し待ってね' }, 429, cors);
+  }
+  const endpoint = String(body.endpoint || (body.subscription && body.subscription.endpoint) || '').trim();
+  if (!isAllowedPushEndpoint(endpoint)) {
+    return jsonRes({ ok: false, error: '購読URLが正しくありません' }, 400, cors);
+  }
+  const id = await pushSubId(endpoint);
+  const heartKey = PUSH_HEART_PREFIX + id;
+  const now = Date.now();
+  const fullAt = Math.floor(Number(body.fullAt) || 0);
+
+  if (!fullAt || fullAt <= now + 30000) {
+    await env.RATE_LIMIT_KV.delete(heartKey).catch(() => {});
+    return jsonRes({ ok: true, scheduled: false }, 200, cors);
+  }
+
+  // 最大3時間先まで（通常5ハート満タンは最大75分）
+  const maxAhead = 3 * 3600 * 1000;
+  const clampedFullAt = Math.min(fullAt, now + maxAhead);
+
+  // 登録済み購読がある場合のみ予約を受け付ける
+  const subRec = await env.RATE_LIMIT_KV.get(PUSH_SUB_PREFIX + id, 'json').catch(() => null);
+  if (!subRec || !subRec.endpoint) {
+    return jsonRes({ ok: false, error: '通知購読が見つかりません' }, 404, cors);
+  }
+
+  const ttlSec = Math.max(600, Math.min(PUSH_HEART_TTL_SEC, Math.ceil((clampedFullAt - now) / 1000) + 1800));
+  try {
+    await env.RATE_LIMIT_KV.put(
+      heartKey,
+      JSON.stringify({ id, fullAt: clampedFullAt, updatedAt: now }),
+      { expirationTtl: ttlSec, metadata: { fullAt: clampedFullAt } }
+    );
+  } catch {
+    return jsonRes({ ok: false, error: '満タン通知の予約に失敗しました' }, 502, cors);
+  }
+  return jsonRes({ ok: true, scheduled: true, fullAt: clampedFullAt }, 200, cors);
+}
+
+async function processDueHeartReminders(env) {
+  if (!env || !env.RATE_LIMIT_KV || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) return;
+  const now = Date.now();
+  const listed = await env.RATE_LIMIT_KV.list({ prefix: PUSH_HEART_PREFIX, limit: 100 }).catch(() => null);
+  if (!listed || !Array.isArray(listed.keys) || !listed.keys.length) return;
+
+  const due = [];
+  for (const k of listed.keys) {
+    const metaFullAt = Number(k.metadata && k.metadata.fullAt) || 0;
+    if (metaFullAt > 0 && metaFullAt > now) continue;
+    due.push(k.name);
+    if (due.length >= 25) break;
+  }
+  if (!due.length) return;
+
+  const payload = {
+    title: '❤️ ハートがまんたんになったよ！',
+    body: 'ありんこ隊が元気いっぱい！女王さまのお茶会へキャンディを運ぼう♪',
+    url: './',
+    tag: 'antflow-heart-full',
+    icon: './icon-192.png',
+    badge: './icon-192.png'
+  };
+
+  for (const heartKey of due) {
+    try {
+      const rec = await env.RATE_LIMIT_KV.get(heartKey, 'json').catch(() => null);
+      if (!rec || !rec.id) {
+        await env.RATE_LIMIT_KV.delete(heartKey).catch(() => {});
+        continue;
+      }
+      if (rec.fullAt && rec.fullAt > now) continue;
+
+      const subKey = PUSH_SUB_PREFIX + rec.id;
+      const sub = await env.RATE_LIMIT_KV.get(subKey, 'json').catch(() => null);
+      if (sub && sub.endpoint && sub.keys) {
+        const res = await sendOneWebPush(sub, payload, env).catch(() => ({ ok: false, gone: false }));
+        if (res && res.gone) {
+          await env.RATE_LIMIT_KV.delete(subKey).catch(() => {});
+        }
+      }
+      await env.RATE_LIMIT_KV.delete(heartKey).catch(() => {});
+    } catch {
+      await env.RATE_LIMIT_KV.delete(heartKey).catch(() => {});
+    }
+  }
 }
 
 async function handlePushTest(request, env, cors) {
@@ -2568,6 +2666,9 @@ export default {
     if (request.method === 'POST' && url.pathname === '/push/unsubscribe') {
       return handlePushUnsubscribe(request, env, cors);
     }
+    if (request.method === 'POST' && url.pathname === '/push/heart-schedule') {
+      return handlePushHeartSchedule(request, env, cors);
+    }
     if (request.method === 'POST' && url.pathname === '/push/test') {
       return handlePushTest(request, env, cors);
     }
@@ -2704,5 +2805,8 @@ export default {
     }
 
     return jsonRes({ ok: true, number: created.number, url: created.html_url, author }, 201, cors);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(processDueHeartReminders(env));
   }
 };

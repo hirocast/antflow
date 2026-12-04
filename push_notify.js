@@ -214,6 +214,9 @@
       await syncSubscriptionToServer(sub);
       state.sub = sub;
       clearSnooze();
+      if (typeof window.AF_getHeartFullAt === 'function') {
+        syncHeartReminder(window.AF_getHeartFullAt(), true);
+      }
       const gotBonus = grantOptInRewardIfFirst();
       refreshPushUI();
 
@@ -764,6 +767,59 @@
     if (typeof G !== 'undefined' && G && G.overlay === 'push') {
       renderPushModal();
     }
+    if (typeof G !== 'undefined' && G && G.overlay === 'heart' && typeof renderHeartModal === 'function') {
+      renderHeartModal();
+    }
+  }
+
+  let _lastHeartFullAt = -1;
+  let _heartSyncTimer = null;
+  let _pendingHeartFullAt = null;
+  async function sendHeartScheduleNow(fullAtMs) {
+    if (!state.sub || !state.sub.endpoint) return false;
+    const normalized = fullAtMs > Date.now() + 30000 ? Math.floor(fullAtMs) : 0;
+    if (_lastHeartFullAt === normalized) return true;
+    _lastHeartFullAt = normalized;
+    try {
+      const res = await fetch(WORKER_BASE + '/push/heart-schedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: state.sub.endpoint, fullAt: normalized })
+      });
+      if (!res.ok) _lastHeartFullAt = -1;
+      return res.ok;
+    } catch {
+      _lastHeartFullAt = -1;
+      return false;
+    }
+  }
+
+  function syncHeartReminder(fullAtMs, immediate) {
+    const val = Math.max(0, Math.floor(Number(fullAtMs) || 0));
+    _pendingHeartFullAt = val;
+    if (!state.sub) return;
+    if (immediate) {
+      if (_heartSyncTimer) { clearTimeout(_heartSyncTimer); _heartSyncTimer = null; }
+      sendHeartScheduleNow(val);
+      return;
+    }
+    if (_heartSyncTimer) clearTimeout(_heartSyncTimer);
+    _heartSyncTimer = setTimeout(() => {
+      _heartSyncTimer = null;
+      sendHeartScheduleNow(_pendingHeartFullAt);
+    }, 1200);
+  }
+
+  function getPushState() {
+    return {
+      subscribed: !!state.sub,
+      busy: !!state.busy,
+      perm: permState(),
+      hasPush,
+      isIOS,
+      isStandalone: isStandalone(),
+      rewardLabel: rewardLabel()
+    };
   }
 
   // おてがみ箱・クリア画面表示時に状態を再同期
@@ -778,7 +834,7 @@
   if (origShowOv) {
     window.showOv = function (name) {
       const r = origShowOv.apply(this, arguments);
-      if (name === 'title' || name === 'clear' || name === 'settings' || name === 'inbox' || name === 'a2hs') {
+      if (name === 'title' || name === 'clear' || name === 'settings' || name === 'inbox' || name === 'a2hs' || name === 'heart') {
         refreshPushUI();
       }
       return r;
@@ -790,11 +846,17 @@
     disable: disablePush,
     test: sendSelfTestPush,
     openGuide: openPushGuide,
+    syncHeartReminder,
+    getState: getPushState,
     refresh: () => checkSubscription(false)
   };
 
   refreshPushUI();
-  checkSubscription(true);
+  checkSubscription(true).then(sub => {
+    if (sub && typeof window.AF_getHeartFullAt === 'function') {
+      syncHeartReminder(window.AF_getHeartFullAt(), true);
+    }
+  });
 })();
 
 AF_LOADED.push('push_notify.js');
