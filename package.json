@@ -1,0 +1,11 @@
+{
+  "name": "antflow",
+  "private": true,
+  "description": "ありんこ王国｜ピクセルアートパズル（WEB版）",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:bgm": "node scripts/verify_bgm.mjs",
+    "bump": "node scripts/bump_version.mjs",
+    "dev": "python3 -m http.server 8080"
+  }
+}
