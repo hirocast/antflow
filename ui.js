@@ -96,8 +96,8 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 .af-hero-ant.hop{animation:afHeroHop .42s cubic-bezier(.25,1.6,.5,1)!important}
 @keyframes afHeroFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
 @keyframes afHeroHop{0%{transform:scale(1) translateY(0)}40%{transform:scale(1.08,.93) translateY(-16px)}100%{transform:scale(1) translateY(0)}}
-.af-hero-bubble{position:absolute;top:10px;right:10px;z-index:3;max-width:136px;padding:4px 9px;border-radius:14px;background:rgba(255,255,255,.95);border:2px solid #ffb6cd;box-shadow:0 3px 8px rgba(90,61,92,.18);font-size:10.5px;font-weight:900;color:#b83862;line-height:1.3;opacity:0;transform:translateY(4px) scale(.92);transition:opacity .2s,transform .2s;pointer-events:none}
-.af-hero-bubble.on{opacity:1;transform:translateY(0) scale(1)}
+.af-hero-bubble{position:absolute;top:92px;left:50%;z-index:3;width:max-content;max-width:min(210px,calc(100% - 190px));text-align:center;padding:4px 9px;border-radius:14px;background:rgba(255,255,255,.95);border:2px solid #ffb6cd;box-shadow:0 3px 8px rgba(90,61,92,.18);font-size:10.5px;font-weight:900;color:#b83862;line-height:1.3;opacity:0;transform:translate(-50%,4px) scale(.92);transition:opacity .2s,transform .2s;pointer-events:none}
+.af-hero-bubble.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .af-hero #ttl{position:relative;z-index:2;margin:0}
 .af-load-ant{display:block;width:112px;height:auto;margin:0 auto 4px;filter:drop-shadow(0 8px 10px rgba(90,61,92,.2));animation:afLoadBounce .75s ease-in-out infinite alternate}
 @keyframes afLoadBounce{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-9px) scale(1.03)}}
