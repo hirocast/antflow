@@ -737,7 +737,7 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  #ov-title.first-run #homeSecUtil{margin:0;padding:0;background:none;border:none;box-shadow:none}
  #ov-title.first-run #homeSecUtil > :not(#homeUtilRow){display:none!important}
  /* 1) 固定トップHUD（全タブ共通） */
- .home-hud{flex:0 0 auto;padding:max(8px,calc(env(safe-area-inset-top,0px) + 6px)) 11px 7px;background:linear-gradient(180deg,#fffdf9 0%,#fff3f8 100%);border-bottom:2px solid #f7d5e4;box-shadow:0 3px 10px rgba(120,55,95,.07);z-index:3}
+ .home-hud{flex:0 0 auto;padding:max(6px,env(safe-area-inset-top,0px)) 11px 6px;background:linear-gradient(180deg,#fffdf9 0%,#fff3f8 100%);border-bottom:2px solid #f7d5e4;box-shadow:0 3px 10px rgba(120,55,95,.07);z-index:3}
  .home-hud-top{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:5px}
  .tinfo{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:4px;margin:0;padding:1px 0}
  .tinfo::-webkit-scrollbar{display:none}
@@ -751,7 +751,11 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .home-pane.on{display:block}
  .home-pane[data-tab="home"].on{display:flex;flex-direction:column;justify-content:space-between;gap:6px;overflow:hidden;padding:7px 11px 9px}
  #homeTopAlerts:empty{display:none}
- #homeTopAlerts .upd-bar{margin:0 0 4px}
+ .upd-mini-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:12px;background:linear-gradient(90deg,#fff0f6,#ffe0ee);border:2px solid #ff8ab5;box-shadow:0 2px 0 #e89ab8;font:900 11px/1.1 var(--rf);color:#b02058}
+ .upd-mini-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .upd-mini-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+ .upd-mini-btn{border:none;border-radius:999px;padding:3px 9px;background:linear-gradient(180deg,#ff6da5,#e23878);color:#fff;font:900 10.5px var(--rf);cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #b8245a}
+ .upd-mini-btn.sec{background:#fff;color:#9a3660;border:1.5px solid #f0b0ca;box-shadow:none}
  /* ホーム（Tab1）：中央ヒーロー＋左右クイック丸アイコン */
  .home-stage{position:relative;flex:1 1 auto;min-height:175px;display:flex;flex-direction:column}
  .home-stage .af-hero{flex:1 1 auto;margin:0;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;min-height:170px}
@@ -772,6 +776,9 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  /* 親指ゾーン主CTA（[きせかえ] [▶ あそぶ ❤️1] [ランキング]） */
  .home-main-cta{flex:0 0 auto;margin:0}
  .ngoal{margin:0 0 6px;padding:6px 10px;border-radius:13px;background:linear-gradient(135deg,#fff9e6,#fff0f6);border:2px solid #ffd37a;box-shadow:0 2px 0 #f0cf88}
+ .ngoal-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .ngoal-top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+ .ngoal-top b{flex:0 0 auto;white-space:nowrap;font-size:11.5px}
  .ngoal-kicker{display:inline-block;margin-right:4px;padding:1px 6px;border-radius:999px;background:#ff7aa6;color:#fff;font-size:9.5px;font-weight:900;vertical-align:1px}
  .home-cta-row{display:flex;align-items:stretch;gap:7px}
  .home-cta-side{position:relative;flex:0 0 60px;height:58px;border-radius:17px;border:2.5px solid #fff;background:linear-gradient(180deg,#fff8e2,#ffdf85);box-shadow:0 4px 0 #d99d24,0 5px 12px rgba(190,130,20,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:var(--rf);color:#6e3f00;padding:0 2px;transition:transform .1s}
@@ -1128,6 +1135,22 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .prep-hearts .ph-cost.zero{background:#dc2626}
  .prep-skip{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;font:800 11px var(--rf);color:#8a5d74;cursor:pointer;user-select:none}
  .prep-skip input{width:15px;height:15px;accent-color:#ff5c93;margin:0}
+ /* インフォメーション・アップデート通知モーダル（一目で閉じる場所がわかる設計） */
+ #ov-info{z-index:49;background:rgba(36,16,46,.72)!important;padding:14px!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+ #ov-info .card{position:relative;display:flex;flex-direction:column;width:min(92vw,372px)!important;max-width:372px!important;height:auto!important;max-height:min(82dvh,600px)!important;border:3.5px solid #ff8cb8!important;border-radius:22px!important;box-shadow:0 0 0 3px #fff,0 16px 36px rgba(40,14,52,.48)!important;padding:14px 14px 14px!important;background:linear-gradient(180deg,#fffef9,#fff2f8)!important;text-align:left;overflow:hidden!important}
+ .info-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:2px dashed #f5cde0;flex:0 0 auto}
+ .info-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:linear-gradient(180deg,#ff5e9c,#d91e6b);color:#fff;font:900 11.5px var(--rf);box-shadow:0 2px 0 #a81450}
+ .info-badge.done{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 2px 0 #047857}
+ .info-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;background:linear-gradient(180deg,#ffe6f0,#ffc4dc);color:#a81c54;font:900 17px/1 var(--rf);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 #e09ab8}
+ .info-x:active{transform:translateY(2px);box-shadow:none}
+ .info-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 2px 8px}
+ .info-hl{font:900 14.5px/1.38 var(--rf);color:#6e1f44;margin:0 0 8px}
+ .info-ul{margin:0;padding-left:18px;font:700 12px/1.55 var(--rf);color:#4f2e42}
+ .info-ul li{margin-bottom:6px}
+ .info-note{margin-top:8px;padding:6px 9px;border-radius:10px;background:#fff8e6;border:1.5px dashed #f0c978;font:800 10.5px/1.4 var(--rf);color:#8a5600}
+ .info-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:2px solid #f7d6e6}
+ .info-foot .big{margin:0!important;height:48px;font-size:15px}
+ .info-foot .big.sec{height:42px;font-size:13.5px}
 `;
   document.head.appendChild(st);
 })();
@@ -1809,6 +1832,16 @@ function handleTalkLikeClick(e) {
         '<div class="prep-hearts" id="prepHearts"></div>' +
         '<div class="cfrow"><button type="button" class="big sec" id="bPrepCancel">もどる</button><button type="button" class="big pulse" id="bPrepGo">▶ スタート！</button></div>' +
         '<label class="prep-skip"><input type="checkbox" id="chkPrepSkip"><span>次回から確認せずすぐ遊ぶ</span></label>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ov" id="ov-info" role="dialog" aria-modal="true" aria-label="おしらせ・アップデート">' +
+      '<div class="card">' +
+        '<div class="info-head">' +
+          '<span class="info-badge" id="infoBadge">📢 おしらせ</span>' +
+          '<button type="button" class="info-x" id="bInfoX" aria-label="とじる">✕</button>' +
+        '</div>' +
+        '<div class="info-body" id="infoBody"></div>' +
+        '<div class="info-foot" id="infoFoot"></div>' +
       '</div>' +
     '</div>');
 })();
@@ -3265,12 +3298,12 @@ function syncQuickFbVis() {
   const b = $('#bQuickFb');
   const ov = G.overlay;
   if (b) {
-    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup' || ov === 'heart' || ov === 'prep';
+    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup' || ov === 'heart' || ov === 'prep' || ov === 'info';
     b.classList.toggle('on', !hideFb);
   }
   const bk = $('#bQuickBack');
   if (bk) {
-    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup' || ov === 'heart' || ov === 'prep';
+    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup' || ov === 'heart' || ov === 'prep' || ov === 'info';
     bk.classList.toggle('on', !hideBk);
   }
   const sr = $('#subResHud');
@@ -3334,6 +3367,7 @@ function showOv(name) {
     abandonRunOnHome();
     renderTitle();
     if (typeof checkAppUpdate === 'function') checkAppUpdate(false);
+    if (typeof maybeAutoOpenInfo === 'function') setTimeout(maybeAutoOpenInfo, 220);
   } else {
     collapseHomeHist();
   }
@@ -7296,6 +7330,11 @@ window.addEventListener('keydown', e => {
       if ($('#bPrepCancel')) $('#bPrepCancel').click();
       return;
     }
+    if (G.overlay === 'info' && k === 'escape') {
+      e.preventDefault();
+      if (typeof closeInfoModal === 'function') closeInfoModal();
+      return;
+    }
     if (k === 'escape') {
       if (['settings', 'album', 'dev', 'view'].includes(G.overlay)) back();
       else if (['colony', 'missions', 'skins', 'bingo'].includes(G.overlay)) closeMeta();
@@ -7790,6 +7829,53 @@ function syncUpdatesToInbox(data) {
     });
   }
 }
+function openInfoModal(forceMode) {
+  const d = appUpd.data;
+  if (!d) return;
+  const isUpd = forceMode ? (forceMode === 'update') : !!appUpd.hasUpdate;
+  const shortDate = d.date ? d.date.replace(/^\d{4}\//, '') : '';
+  const verLabel = [shortDate, d.time ? d.time : ''].filter(Boolean).join(' ');
+  const badgeEl = $('#infoBadge'), bodyEl = $('#infoBody'), footEl = $('#infoFoot');
+  if (badgeEl) {
+    badgeEl.className = 'info-badge' + (isUpd ? '' : ' done');
+    badgeEl.textContent = isUpd
+      ? ('🔴 NEW! 更新があります' + (verLabel ? '（' + verLabel + '）' : ''))
+      : ('🎉 アップデート完了！' + (verLabel ? '（' + verLabel + '）' : ''));
+  }
+  const notes = Array.isArray(d.notes) ? d.notes : [];
+  if (bodyEl) {
+    let bHtml = '';
+    if (d.headline) bHtml += '<div class="info-hl">✨ ' + escUpd(d.headline) + '</div>';
+    if (notes.length) bHtml += '<ul class="info-ul">' + notes.map(n => '<li>' + escUpd(n) + '</li>').join('') + '</ul>';
+    if (isUpd) bHtml += '<div class="info-note">💡「今すぐ更新する！」で最新版になります（セーブデータは消えません）</div>';
+    bodyEl.innerHTML = bHtml;
+    bodyEl.scrollTop = 0;
+  }
+  if (footEl) {
+    footEl.innerHTML = isUpd
+      ? '<button type="button" class="big pulse" id="bInfoUpdate">🔄 今すぐ更新する！</button><button type="button" class="big sec" id="bInfoClose">あとで（とじる）</button>'
+      : '<button type="button" class="big" id="bInfoClose">OK（とじる）</button>';
+  }
+  showOv('info');
+}
+function closeInfoModal() {
+  Sound.tap();
+  appUpd.modalDismissed = true;
+  if (appUpd.justUpdated) {
+    appUpd.justUpdated = false;
+    try { if (window.AF_APP_VER) localStorage.setItem(SEEN_VER_KEY, window.AF_APP_VER); } catch (e) {}
+  }
+  renderUpdateBox();
+  showOv('title');
+}
+function maybeAutoOpenInfo() {
+  if (appUpd.modalDismissed || !appUpd.data) return;
+  if (!appUpd.hasUpdate && !appUpd.justUpdated) return;
+  if (G.overlay !== 'title') return;
+  const ovT = $('#ov-title');
+  if (ovT && ovT.classList.contains('first-run')) return;
+  openInfoModal(appUpd.hasUpdate ? 'update' : 'done');
+}
 function renderUpdateBox() {
   const box = $('#homeUpdateBox');
   const setDot = $('#setUpdDot');
@@ -7798,13 +7884,29 @@ function renderUpdateBox() {
   if (setBtn && !appUpd.busy) {
     setBtn.textContent = appUpd.hasUpdate ? '🔴 NEW! アプリを最新に更新（新機能あり）' : '🔄 アプリを最新に更新';
   }
-  if (!box) return;
+  // ホーム上部の #homeTopAlerts には1行のスリムバーのみ表示（下部の▶あそぶボタンを絶対に隠さない）
   const topSlot = $('#homeTopAlerts'), footSlot = $('#homeFooterVer');
-  if (topSlot && footSlot) {
-    const wantTop = !!(appUpd.hasUpdate || appUpd.justUpdated);
-    const targetParent = wantTop ? topSlot : footSlot;
-    if (box.parentNode !== targetParent) targetParent.insertBefore(box, targetParent.firstChild);
+  if (box && footSlot && box.parentNode !== footSlot) footSlot.appendChild(box);
+  if (topSlot) {
+    let mini = $('#homeUpdMini');
+    if (appUpd.hasUpdate) {
+      if (!mini) {
+        mini = document.createElement('div');
+        mini.id = 'homeUpdMini';
+        mini.className = 'upd-mini-bar';
+        topSlot.insertBefore(mini, topSlot.firstChild);
+      }
+      mini.innerHTML =
+        '<span>🔴 新しいバージョンがあります！</span>' +
+        '<div class="upd-mini-acts">' +
+          '<button type="button" class="upd-mini-btn sec" data-upd-mini="detail">内容</button>' +
+          '<button type="button" class="upd-mini-btn" data-upd-mini="go">🔄 更新</button>' +
+        '</div>';
+    } else if (mini) {
+      mini.remove();
+    }
   }
+  if (!box) return;
   const d = appUpd.data, curVer = window.AF_APP_VER || '';
   const shortDate = d && d.date ? d.date.replace(/^\d{4}\//, '') : '';
   const verLabel = [shortDate, d && d.time ? d.time : ''].filter(Boolean).join(' ');
@@ -7824,39 +7926,37 @@ function renderUpdateBox() {
     html += '<span class="upd-badge">✨ 更新を確認中…</span></div>' +
       '<button type="button" class="upd-hist-btn" data-upd="recheck">🔄 更新確認</button></div>';
   }
-
-  // 更新が必要な人には、更新内容をそのまま自動で表示してお知らせ
   if (appUpd.hasUpdate && d) {
     const notes = Array.isArray(d.notes) ? d.notes : [];
     html += '<div class="upd-notes">';
     if (d.headline) html += '<div class="upd-hl">✨ ' + escUpd(d.headline) + '</div>';
     if (notes.length) html += '<ul class="upd-ul">' + notes.map(n => '<li>' + escUpd(n) + '</li>').join('') + '</ul>';
     html += '<div class="upd-sub">※「今すぐ更新！」で最新版になります（セーブデータは消えません）</div></div>';
-  } else if (d && (appUpd.justUpdated || appUpd.openHist)) {
+  } else if (d && appUpd.openHist) {
     html += '<div class="upd-notes">';
-    if (appUpd.justUpdated && !appUpd.openHist) {
-      const notes = Array.isArray(d.notes) ? d.notes : [];
-      html += '<div class="upd-hl">🎉 最新版（' + escUpd(verLabel || curVer) + '）にアップデートしました！<button type="button" class="upd-ok" data-upd="ok">OK</button></div>';
-      if (notes.length) html += '<ul class="upd-ul">' + notes.map(n => '<li>' + escUpd(n) + '</li>').join('') + '</ul>';
-    } else {
-      const hist = Array.isArray(d.history) && d.history.length ? d.history : [{ version: d.version, date: shortDate, time: d.time, title: d.headline || '最新アップデート', notes: d.notes || [] }];
-      const shown = appUpd.showAllHist ? hist : hist.slice(0, 5);
-      html += '<div class="upd-hl">🚀 どんどん進化中！' + (appUpd.showAllHist ? 'すべてのアップデート履歴' : '最近のアップデート') + '</div>';
-      html += shown.map(h => {
-        const tag = [h.date, h.time].filter(Boolean).join(' ');
-        return '<div class="upd-hitem"><b>' + (tag ? '[' + escUpd(tag) + '] ' : '') + escUpd(h.title || '') + '</b>' +
-          (Array.isArray(h.notes) && h.notes.length ? '<ul class="upd-ul">' + h.notes.map(n => '<li>' + escUpd(n) + '</li>').join('') + '</ul>' : '') +
-          '</div>';
-      }).join('');
-      if (hist.length > 5) {
-        html += '<div style="margin-top:6px;text-align:center"><button type="button" class="upd-hist-btn" data-upd="more">' +
-          (appUpd.showAllHist ? '▲ 最新の5件だけ表示' : '📜 古い履歴もすべて見る（あと' + (hist.length - 5) + '件）') + '</button></div>';
-      }
-      html += '<div class="upd-sub" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span>💌 おてがみ箱にも残るよ</span><button type="button" class="upd-hist-btn" data-upd="recheck">🔄 更新を確認</button></div>';
+    const hist = Array.isArray(d.history) && d.history.length ? d.history : [{ version: d.version, date: shortDate, time: d.time, title: d.headline || '最新アップデート', notes: d.notes || [] }];
+    const shown = appUpd.showAllHist ? hist : hist.slice(0, 5);
+    html += '<div class="upd-hl">🚀 どんどん進化中！' + (appUpd.showAllHist ? 'すべてのアップデート履歴' : '最近のアップデート') + '</div>';
+    html += shown.map(h => {
+      const tag = [h.date, h.time].filter(Boolean).join(' ');
+      return '<div class="upd-hitem"><b>' + (tag ? '[' + escUpd(tag) + '] ' : '') + escUpd(h.title || '') + '</b>' +
+        (Array.isArray(h.notes) && h.notes.length ? '<ul class="upd-ul">' + h.notes.map(n => '<li>' + escUpd(n) + '</li>').join('') + '</ul>' : '') +
+        '</div>';
+    }).join('');
+    if (hist.length > 5) {
+      html += '<div style="margin-top:6px;text-align:center"><button type="button" class="upd-hist-btn" data-upd="more">' +
+        (appUpd.showAllHist ? '▲ 最新の5件だけ表示' : '📜 古い履歴もすべて見る（あと' + (hist.length - 5) + '件）') + '</button></div>';
     }
+    html += '<div class="upd-sub" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span>💌 おてがみ箱にも残るよ</span><button type="button" class="upd-hist-btn" data-upd="recheck">🔄 更新を確認</button></div>';
     html += '</div>';
   }
   box.innerHTML = html;
+  if (typeof setNumBadge === 'function') {
+    const updReady = !!(appUpd.hasUpdate || appUpd.justUpdated);
+    setNumBadge('#tabBadgeMore', updReady ? 1 : 0, updReady ? '!' : '');
+    const hudDot = $('#hudSetDot');
+    if (hudDot) hudDot.classList.toggle('on', updReady);
+  }
 }
 async function checkAppUpdate(force) {
   const now = Date.now();
@@ -7879,21 +7979,38 @@ async function checkAppUpdate(force) {
     }
     syncUpdatesToInbox(data);
     renderUpdateBox();
+    maybeAutoOpenInfo();
     return appUpd.hasUpdate;
   } catch (e) {
     renderUpdateBox();
     return false;
   }
 }
+(function bindInfoModalEvents() {
+  const bX = $('#bInfoX');
+  if (bX) bX.addEventListener('click', closeInfoModal);
+  const ovInfo = $('#ov-info');
+  if (ovInfo) {
+    ovInfo.addEventListener('click', e => {
+      if (e.target === ovInfo) { closeInfoModal(); return; }
+      if (e.target.closest('#bInfoClose')) { closeInfoModal(); return; }
+      if (e.target.closest('#bInfoUpdate')) { Sound.tap(); execAppUpdateNow(); }
+    });
+  }
+  const topSlot = $('#homeTopAlerts');
+  if (topSlot) {
+    topSlot.addEventListener('click', e => {
+      const btn = e.target.closest('[data-upd-mini]');
+      if (!btn) return;
+      Sound.tap();
+      if (btn.dataset.updMini === 'detail') openInfoModal('update');
+      else if (btn.dataset.updMini === 'go') execAppUpdateNow();
+    });
+  }
+})();
 const homeUpdEl = $('#homeUpdateBox');
 if (homeUpdEl) {
   homeUpdEl.addEventListener('click', async e => {
-    const clampTitleScroll = () => {
-      const card = $('#ov-title .card');
-      if (!card) return;
-      const max = Math.max(0, card.scrollHeight - card.clientHeight);
-      if (card.scrollTop > max) card.scrollTop = max;
-    };
     const histBtn = e.target.closest('[data-upd="hist"]');
     if (histBtn) {
       Sound.tap();
@@ -7903,11 +8020,10 @@ if (homeUpdEl) {
       }
       appUpd.openHist = !appUpd.openHist;
       renderUpdateBox();
-      clampTitleScroll();
       return;
     }
     const moreBtn = e.target.closest('[data-upd="more"]');
-    if (moreBtn) { Sound.tap(); appUpd.showAllHist = !appUpd.showAllHist; renderUpdateBox(); clampTitleScroll(); return; }
+    if (moreBtn) { Sound.tap(); appUpd.showAllHist = !appUpd.showAllHist; renderUpdateBox(); return; }
     const okBtn = e.target.closest('[data-upd="ok"]');
     if (okBtn) {
       Sound.tap();
@@ -7920,6 +8036,7 @@ if (homeUpdEl) {
     if (recheckBtn) {
       Sound.tap();
       recheckBtn.textContent = '確認中…';
+      appUpd.modalDismissed = false;
       const found = await checkAppUpdate(true);
       if (!found) toast('✨ すでに最新版です！');
       return;
@@ -8373,7 +8490,7 @@ layout();
     'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
-    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk', heart: '#bHeartClose', prep: '#bPrepCancel',
+    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk', heart: '#bHeartClose', prep: '#bPrepCancel', info: '#bInfoX',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {

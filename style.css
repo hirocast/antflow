@@ -129,9 +129,10 @@ body.dev .ib{width:34px;font-size:15px}
 .feedrow .big{margin-top:0;flex:2}
 .feedrow #bFeedAll{flex:1;font-size:15px}
 @media (max-width:600px){
- .ov:not(#ov-load):not(#ov-jam):not(#ov-confirm):not(#ov-daily):not(#ov-award):not(#ov-stageerr):not(#ov-posthelp):not(#ov-bgm-posthelp):not(#ov-lvup):not(#ov-heart):not(#ov-prep){padding:0!important;background:#fffdf8}
- .ov:not(#ov-load):not(#ov-jam):not(#ov-confirm):not(#ov-daily):not(#ov-award):not(#ov-stageerr):not(#ov-posthelp):not(#ov-bgm-posthelp):not(#ov-lvup):not(#ov-heart):not(#ov-prep) .card{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:max(30px,calc(env(safe-area-inset-top,0px) + 28px)) 14px max(4px,calc(env(safe-area-inset-bottom,0px) - 12px))!important}
- .ov:not(#ov-load):not(#ov-jam):not(#ov-confirm):not(#ov-daily):not(#ov-award):not(#ov-stageerr):not(#ov-posthelp):not(#ov-bgm-posthelp)#ov-title .card{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important}
+ .ov:not(#ov-load):not(#ov-jam):not(#ov-confirm):not(#ov-daily):not(#ov-award):not(#ov-stageerr):not(#ov-posthelp):not(#ov-bgm-posthelp):not(#ov-lvup):not(#ov-heart):not(#ov-prep):not(#ov-info){padding:0!important;background:#fffdf8}
+ .ov:not(#ov-load):not(#ov-jam):not(#ov-confirm):not(#ov-daily):not(#ov-award):not(#ov-stageerr):not(#ov-posthelp):not(#ov-bgm-posthelp):not(#ov-lvup):not(#ov-heart):not(#ov-prep):not(#ov-info):not(#ov-title) .card{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:max(30px,calc(env(safe-area-inset-top,0px) + 28px)) 14px max(4px,calc(env(safe-area-inset-bottom,0px) - 12px))!important}
+ #ov-title .card{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;border:none!important;border-radius:0!important;box-shadow:none!important}
+ #ov-title.first-run .card{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px max(18px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important}
  #ov-title:not(.first-run) .card{padding:0!important;overflow:hidden!important}
 }
 .af-booting #app,.af-booting .ov{opacity:0;pointer-events:none}
