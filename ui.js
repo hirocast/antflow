@@ -943,15 +943,60 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .lvup-dual-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,214,102,.65);font-size:11px;font-weight:900;color:#fff}
  .lvup-dual-badge.party{border-color:#7ef7be;color:#d6f5e6}
 
- /* === ツムツム風ハート（スタミナ）UI＆回復モーダル === */
- .tinfo-btn.heart{background:linear-gradient(180deg,#fff3f7,#ffdbe8);border-color:#ff8fb3;color:#b82858}
- .tinfo-btn.heart.low{background:linear-gradient(180deg,#ffe4ea,#ffc2d4);border-color:#ff4d7d;color:#a0143c;animation:bump 1.1s ease-in-out infinite alternate}
- .tinfo-btn.heart small{font-size:9.5px;font-weight:800;opacity:.85;margin-left:3px;font-variant-numeric:tabular-nums}
+ /* === ハート（スタミナ）バー＆虹の魔法消費アニメーション＆回復モーダル === */
+ .heart-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;padding:7px 10px 7px 11px;border-radius:18px;background:linear-gradient(180deg,#fff9fc 0%,#ffe5f1 55%,#ffd3e8 100%);border:2.5px solid #ff82b2;box-shadow:0 4px 0 #eb9ec0,inset 0 2px 0 rgba(255,255,255,.95),0 6px 14px rgba(255,90,150,.18);cursor:pointer;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+ .heart-bar:active{transform:translateY(2px);box-shadow:0 2px 0 #eb9ec0,inset 0 2px 0 rgba(255,255,255,.95)}
+ .heart-bar.low{background:linear-gradient(180deg,#fff2f5 0%,#ffd4e0 55%,#ffb8cc 100%);border-color:#ff3d74;box-shadow:0 4px 0 #d96488,inset 0 2px 0 rgba(255,255,255,.95),0 0 14px rgba(255,61,116,.32);animation:hbLowPulse 1.15s ease-in-out infinite alternate}
+ @keyframes hbLowPulse{0%{transform:scale(1)}100%{transform:scale(1.015)}}
+ .hb-hearts{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
+ .hb-slot{position:relative;width:30px;height:28px;flex:0 0 auto;display:grid;place-items:center;transition:transform .24s cubic-bezier(.34,1.56,.64,1)}
+ .hb-slot svg{width:30px;height:28px;display:block;overflow:visible}
+ .hb-slot.on svg{filter:drop-shadow(0 2px 3px rgba(215,24,96,.38))}
+ .hb-slot.off svg{opacity:.42;filter:drop-shadow(0 1px 0 rgba(255,255,255,.65))}
+ .hb-slot.pop{animation:hbSlotPop .34s cubic-bezier(.34,1.56,.64,1)}
+ @keyframes hbSlotPop{0%{transform:scale(1.26)}60%{transform:scale(.82)}100%{transform:scale(1)}}
+ .hb-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+ .hb-pill{min-width:58px;height:28px;padding:0 10px;border-radius:999px;background:linear-gradient(180deg,#7a2650,#521536);border:2px solid rgba(255,255,255,.88);box-shadow:inset 0 2px 4px rgba(0,0,0,.28),0 2px 0 rgba(255,255,255,.75);color:#fff;font:900 12.5px var(--rf);display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .hb-pill.max{background:linear-gradient(180deg,#ff5e9c,#d91e6b);color:#fffbe0}
+ .hb-pill.over{background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#fef08a}
+ .hb-pill.bump{animation:hbPillBump .36s cubic-bezier(.34,1.56,.64,1)}
+ @keyframes hbPillBump{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+ .hb-plus{position:relative;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#ffe866 0%,#ffb703 70%,#e08e00 100%);border:2.2px solid #fff;box-shadow:0 3px 0 #c97800,0 4px 8px rgba(200,120,0,.28);color:#7a3800;font:900 18px/1 var(--rf);display:grid;place-items:center;flex:0 0 auto}
+ .hb-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff2d55;border:2px solid #fff;display:none}
+ .hb-dot.on{display:block;animation:hbLowPulse .85s ease-in-out infinite alternate}
+ @media (max-width:360px){
+  .heart-bar{padding:6px 8px;gap:5px}
+  .hb-slot,.hb-slot svg{width:26px;height:24px}
+  .hb-hearts{gap:3px}
+  .hb-pill{min-width:50px;padding:0 8px;font-size:11.5px;height:26px}
+  .hb-plus{width:27px;height:27px;font-size:16px}
+ }
+ /* 非ホーム画面用フローティング消費バー＆虹の魔法エフェクト層 */
+ #heartConsumeFx{position:fixed;left:50%;top:max(62px,10.5vh);transform:translateX(-50%) scale(.88);opacity:0;z-index:94;pointer-events:none;width:min(90vw,336px);transition:opacity .16s ease,transform .22s cubic-bezier(.34,1.56,.64,1)}
+ #heartConsumeFx.show{opacity:1;transform:translateX(-50%) scale(1)}
+ #heartConsumeFx .heart-bar{margin:0;box-shadow:0 4px 0 #eb9ec0,inset 0 2px 0 rgba(255,255,255,.95),0 12px 28px rgba(45,12,56,.34)}
+ #heartMagicLayer{position:fixed;inset:0;pointer-events:none;z-index:96;overflow:visible}
+ .hm-anchor{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none}
+ .hm-aura{position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.98) 0%,rgba(110,234,255,.78) 32%,rgba(255,120,200,.46) 58%,rgba(255,255,255,0) 75%);animation:hmAura .84s cubic-bezier(.16,1,.3,1) forwards}
+ @keyframes hmAura{0%{transform:scale(.22);opacity:0}20%{transform:scale(1.3);opacity:1}65%{transform:scale(2.05);opacity:.65}100%{transform:scale(2.7);opacity:0}}
+ .hm-ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:3.5px solid rgba(255,255,255,.96);box-shadow:0 0 14px rgba(80,224,255,.95),0 0 22px rgba(255,110,195,.65);animation:hmRing .76s cubic-bezier(.16,1,.3,1) forwards}
+ @keyframes hmRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.3);opacity:0}}
+ .hm-rainbow{position:absolute;left:-76px;top:-68px;width:152px;height:88px;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,255,255,.98)) drop-shadow(0 3px 10px rgba(255,95,180,.48));animation:hmRbFade .92s ease-out forwards}
+ .hm-rainbow path{fill:none;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:hmRbDraw .44s cubic-bezier(.22,1,.36,1) var(--rd,0s) forwards}
+ @keyframes hmRbDraw{0%{stroke-dashoffset:200;opacity:.35}30%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+ @keyframes hmRbFade{0%{opacity:0;transform:scale(.8) translateY(8px)}16%{opacity:1;transform:scale(1) translateY(0)}74%{opacity:1;transform:scale(1.05) translateY(-5px)}100%{opacity:0;transform:scale(1.12) translateY(-12px)}}
+ .hm-fly-heart{position:absolute;left:-18px;top:-17px;width:36px;height:34px;animation:hmFlyHeart .74s cubic-bezier(.22,1,.36,1) forwards}
+ .hm-fly-heart svg{width:36px;height:34px;display:block;overflow:visible;filter:drop-shadow(0 0 8px rgba(255,255,255,.98)) drop-shadow(0 0 14px rgba(255,70,155,.85))}
+ @keyframes hmFlyHeart{0%{transform:scale(1) translateY(0);opacity:1;filter:brightness(1)}36%{transform:scale(1.52) translateY(-16px);opacity:1;filter:brightness(1.65)}100%{transform:scale(.45) translateY(-44px);opacity:0;filter:brightness(2.1)}}
+ .hm-spark{position:absolute;left:0;top:0;font-weight:900;line-height:1;color:var(--sc,#fff);-webkit-text-stroke:1.2px rgba(255,255,255,.9);paint-order:stroke fill;text-shadow:0 0 8px rgba(255,255,255,.98),0 0 12px var(--sc,#ff85c0);animation:hmSpark .84s cubic-bezier(.16,1,.3,1) var(--sd,0s) both}
+ @keyframes hmSpark{0%{transform:translate(-50%,-50%) scale(.2) rotate(0deg);opacity:0}20%{opacity:1}72%{opacity:1}100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-34px))) scale(1.2) rotate(var(--sr,90deg));opacity:0}}
+ .hm-minus{position:absolute;left:0;top:-16px;transform:translateX(-50%);font:900 18px var(--rf);color:#ff226e;-webkit-text-stroke:4px #fff;paint-order:stroke fill;text-shadow:0 2px 10px rgba(255,50,125,.58);white-space:nowrap;animation:hmMinus .84s cubic-bezier(.22,1,.36,1) forwards}
+ @keyframes hmMinus{0%{transform:translate(-50%,6px) scale(.6);opacity:0}26%{transform:translate(-50%,-20px) scale(1.2);opacity:1}74%{transform:translate(-50%,-42px) scale(1.04);opacity:1}100%{transform:translate(-50%,-54px) scale(.96);opacity:0}}
  #ov-heart{z-index:48;background:rgba(40,18,48,.66)!important;padding:14px!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
  #ov-heart .card{width:min(92vw,360px)!important;max-width:360px!important;height:auto!important;max-height:min(86dvh,620px)!important;border:3.5px solid #ff8fb3!important;border-radius:22px!important;box-shadow:0 0 0 3px #fff,0 14px 32px rgba(50,20,60,.4)!important;padding:16px 14px 14px!important;background:linear-gradient(180deg,#fffdf8,#fff1f6)!important}
- .heart-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 4px;font-size:26px;line-height:1}
- .heart-row span.off{opacity:.25;filter:grayscale(1)}
- .heart-row .h-extra{font-size:13px;font-weight:900;color:#d82860;background:#ffe4ee;border:1.5px solid #ff9bbb;border-radius:999px;padding:2px 8px}
+ .heart-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 6px;line-height:1}
+ .heart-row .hb-slot,.heart-row .hb-slot svg{width:34px;height:32px}
+ .heart-row .h-extra{font-size:13.5px;font-weight:900;color:#fff;background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:2px solid #fff;box-shadow:0 2px 6px rgba(109,40,217,.35);border-radius:999px;padding:3px 9px}
  .heart-stat{font-size:12px;font-weight:900;color:#7a3e58;margin:4px 0 10px;line-height:1.45}
  .heart-stat em{font-style:normal;color:#d82860;font-variant-numeric:tabular-nums}
  .heart-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
@@ -1040,6 +1085,20 @@ function handleTalkLikeClick(e) {
   titleInfoEl.className = 'tinfo';
   titleInfoEl.id = 'titleInfo';
   titleCard.appendChild(titleInfoEl);
+
+  const heartBarEl = document.createElement('div');
+  heartBarEl.className = 'heart-bar';
+  heartBarEl.id = 'homeHeartBar';
+  heartBarEl.setAttribute('role', 'button');
+  heartBarEl.setAttribute('tabindex', '0');
+  heartBarEl.setAttribute('aria-label', 'ハート（スタミナ）を開く');
+  heartBarEl.innerHTML =
+    '<div class="hb-hearts" id="homeHeartSlots"></div>' +
+    '<div class="hb-meta">' +
+      '<span class="hb-pill max" id="homeHeartPill">✨ MAX</span>' +
+      '<span class="hb-plus" aria-hidden="true">＋<em class="hb-dot" id="homeHeartDot"></em></span>' +
+    '</div>';
+  titleCard.appendChild(heartBarEl);
 
   const mainCta = document.createElement('div');
   mainCta.className = 'home-main-cta';
@@ -1524,7 +1583,28 @@ function handleTalkLikeClick(e) {
         '<div class="heart-tip">💡 ハートは <b>15分ごとに1こ自動回復</b>（最大5こ）！<br>さらに <b>レベルアップでまんたん全回復</b> ＆ 毎日ログインでも回復するよ✨</div>' +
         '<button type="button" class="big sec" id="bHeartClose">とじる</button>' +
       '</div>' +
-    '</div>');
+    '</div>' +
+    '<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">' +
+      '<defs>' +
+        '<radialGradient id="afHeartGradOn" cx="34%" cy="26%" r="74%">' +
+          '<stop offset="0%" stop-color="#ffc2df"/>' +
+          '<stop offset="34%" stop-color="#ff4d94"/>' +
+          '<stop offset="76%" stop-color="#e31662"/>' +
+          '<stop offset="100%" stop-color="#ad0747"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="afHeartGradOff" cx="40%" cy="34%" r="72%">' +
+          '<stop offset="0%" stop-color="#cfa3b6"/>' +
+          '<stop offset="100%" stop-color="#7d4f66"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+    '</svg>' +
+    '<div id="heartConsumeFx" aria-hidden="true">' +
+      '<div class="heart-bar">' +
+        '<div class="hb-hearts" id="fxHeartSlots"></div>' +
+        '<div class="hb-meta"><span class="hb-pill max" id="fxHeartPill">✨ MAX</span></div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="heartMagicLayer" aria-hidden="true"></div>');
 })();
 
 /* ================= 効果音の追加（sound.js は変更不要） ================= */
@@ -1540,6 +1620,42 @@ Sound.levelUp = function () {
     this.mallet(f * 2, w, 0.04);
   });
   [523.25, 659.25, 783.99, 1046.5].forEach(f => this.bell(f, 0.54, 0.032, 1.1));
+};
+// 虹が出る魔法のような明るいハート消費SE（上昇クリスタルハープ＋フェアリーシマー＋星鐘）
+Sound.heartSpend = function () {
+  if (!this.ctx && typeof this.init === 'function') this.init();
+  if (!this.ok() || !this.ctx || !this.sfx) return;
+  try {
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const c = this.ctx, t0 = c.currentTime;
+    // 1) ハートが弾ける明るいポップ音
+    this.tone(523.25, 0.11, { vol: 0.12, glide: 1.55, attack: 0.003, type: 'sine' });
+    // 2) 虹が描かれるような上昇フェアリーシマー（帯域スイープノイズ）
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf();
+    f.type = 'bandpass'; f.Q.value = 2.0;
+    f.frequency.setValueAtTime(1400, t0);
+    f.frequency.exponentialRampToValueAtTime(4300, t0 + 0.36);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.048, t0 + 0.14);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+    s.connect(f); f.connect(g); g.connect(this.sfx);
+    s.start(t0); s.stop(t0 + 0.46);
+    // 3) 虹色の明るいCリディアン上昇クリスタルハープ（C5→E5→G5→B5→D6→F#6→G6→C7）
+    const gliss = [523.25, 659.25, 783.99, 987.77, 1174.66, 1479.98, 1567.98, 2093.0];
+    gliss.forEach((freq, i) => {
+      const w = 0.015 + i * 0.036;
+      this.tone(freq, 0.36, { vol: 0.095, when: w, attack: 0.004, type: 'sine' });
+      if (freq < 1800) this.tone(freq * 2, 0.22, { vol: 0.032, when: w + 0.006, attack: 0.003, type: 'triangle' });
+    });
+    // 4) 虹の頂点でキラキラ降る星鐘チャイム＆やさしい長7和音の余韻
+    [[1567.98, 0.28, 0.055, 0.56], [2093.0, 0.33, 0.068, 0.68], [2637.02, 0.39, 0.048, 0.60], [3135.96, 0.45, 0.034, 0.52]].forEach(([fr, w, v, d]) => {
+      this.bell(fr, w, v, d);
+    });
+    [1046.5, 1318.51, 1567.98, 1975.53].forEach(fr => {
+      this.tone(fr, 0.48, { vol: 0.024, when: 0.26, attack: 0.035, type: 'sine' });
+    });
+  } catch (e) {}
 };
 Sound.statTick = function (i) {
   if (!this.ok()) return;
@@ -1610,7 +1726,44 @@ function appBaseUrl() {
 const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, hearts: HEART_MAX, heartAt: 0, heartFreeDay: '', feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
 let seenTalkSet = new Set();
 /* ================= ハート（スタミナ）システム ================= */
-const _heartUI = { retOv: 'title', pendingAction: null, pendingCancel: null };
+const _heartUI = { retOv: 'title', pendingAction: null, pendingCancel: null, consuming: false, fxTok: 0 };
+function heartSvgHtml(filled) {
+  return '<svg viewBox="0 0 36 34" aria-hidden="true">' +
+    '<path d="M18 31.2 C17.3 31.2 3.8 22.8 3.8 12.6 C3.8 7.2 8 3.2 13 3.2 C15.8 3.2 17.5 4.8 18 6.4 C18.5 4.8 20.2 3.2 23 3.2 C28 3.2 32.2 7.2 32.2 12.6 C32.2 22.8 18.7 31.2 18 31.2 Z" fill="url(#' + (filled ? 'afHeartGradOn' : 'afHeartGradOff') + ')" stroke="' + (filled ? '#fff' : 'rgba(255,255,255,.55)') + '" stroke-width="' + (filled ? '2.2' : '1.8') + '" stroke-linejoin="round"/>' +
+    (filled
+      ? '<ellipse cx="11.4" cy="10.4" rx="3.9" ry="2.2" transform="rotate(-28 11.4 10.4)" fill="rgba(255,255,255,.82)"/>' +
+        '<circle cx="15.2" cy="8.2" r="1.15" fill="rgba(255,255,255,.9)"/>' +
+        '<path d="M26.5 17.8 C25 21.8 21.6 25.2 18.8 27.3" fill="none" stroke="rgba(255,215,235,.5)" stroke-width="1.6" stroke-linecap="round"/>'
+      : '') +
+  '</svg>';
+}
+function renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, h, sec) {
+  if (slotsEl) {
+    let html = '';
+    for (let i = 0; i < HEART_MAX; i++) {
+      const on = i < h;
+      html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '" data-hi="' + i + '">' + heartSvgHtml(on) + '</span>';
+    }
+    slotsEl.innerHTML = html;
+  }
+  if (pillEl) {
+    pillEl.classList.remove('max', 'over');
+    if (h > HEART_MAX) {
+      pillEl.classList.add('over');
+      pillEl.textContent = '+' + (h - HEART_MAX);
+    } else if (h === HEART_MAX) {
+      pillEl.classList.add('max');
+      pillEl.textContent = '✨ MAX';
+    } else {
+      pillEl.textContent = fmtHeartTime(sec);
+    }
+  }
+  if (barEl) barEl.classList.toggle('low', h <= 1);
+  if (dotEl && save) {
+    const today = typeof dayKey === 'function' ? dayKey() : '';
+    dotEl.classList.toggle('on', h < HEART_MAX && !!(today && save.heartFreeDay !== today));
+  }
+}
 function syncHearts(doPersist) {
   if (!save) return 0;
   let h = typeof save.hearts === 'number' && !isNaN(save.hearts) ? Math.floor(save.hearts) : HEART_MAX;
@@ -1659,14 +1812,10 @@ function grantHearts(addN, fillToMax) {
   return { before, after: save.hearts, delta: save.hearts - before, refilledToMax: !!(fillToMax && before < HEART_MAX) };
 }
 function updateHeartUI() {
-  if (!save) return;
+  if (!save || _heartUI.consuming) return;
   syncHearts(true);
   const h = save.hearts, sec = heartNextSec();
-  const pill = $('#bHomeHeart');
-  if (pill) {
-    pill.classList.toggle('low', h <= 1);
-    pill.innerHTML = '❤️ ' + h + (h < HEART_MAX ? '/' + HEART_MAX + '<small>' + fmtHeartTime(sec) + '</small>' : (h > HEART_MAX ? '' : '/' + HEART_MAX));
-  }
+  renderHeartBarDOM($('#homeHeartSlots'), $('#homeHeartPill'), $('#homeHeartBar'), $('#homeHeartDot'), h, sec);
   if (G.overlay === 'heart') renderHeartModal();
 }
 function renderHeartModal() {
@@ -1675,7 +1824,10 @@ function renderHeartModal() {
   const iconsEl = $('#heartIcons');
   if (iconsEl) {
     let html = '';
-    for (let i = 0; i < HEART_MAX; i++) html += '<span class="' + (i < h ? '' : 'off') + '">❤️</span>';
+    for (let i = 0; i < HEART_MAX; i++) {
+      const on = i < h;
+      html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '">' + heartSvgHtml(on) + '</span>';
+    }
     if (h > HEART_MAX) html += '<span class="h-extra">+' + (h - HEART_MAX) + '</span>';
     iconsEl.innerHTML = html;
   }
@@ -1697,6 +1849,93 @@ function renderHeartModal() {
   if (b1) b1.disabled = save.coins < HEART_COIN_1;
   if (b5) b5.disabled = save.coins < HEART_COIN_5;
 }
+function spawnHeartRainbowMagic(cx, cy) {
+  const layer = $('#heartMagicLayer');
+  if (!layer) return;
+  const cols = ['#ff4b82', '#ff942e', '#ffe033', '#3ee082', '#2ec8ff', '#6c7dff', '#cc6bff'];
+  let rbPaths = '';
+  for (let i = 0; i < cols.length; i++) {
+    const r = 60 - i * 4.7;
+    const x1 = (76 - r).toFixed(1), x2 = (76 + r).toFixed(1);
+    rbPaths += '<path d="M ' + x1 + ' 72 A ' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + x2 + ' 72" stroke="' + cols[i] + '" stroke-width="4.6" style="--rd:' + (i * 0.018).toFixed(3) + 's"/>';
+  }
+  const glyphs = ['✦', '★', '✧', '✦', '★', '✦', '✧', '★', '✦', '✧', '★', '✦', '✧', '✦'];
+  let sparks = '';
+  for (let i = 0; i < glyphs.length; i++) {
+    const ang = -Math.PI * 1.12 + (i / (glyphs.length - 1)) * Math.PI * 1.24 + (Math.random() - 0.5) * 0.16;
+    const dist = 38 + (i % 3) * 20 + Math.random() * 14;
+    const dx = (Math.cos(ang) * dist).toFixed(1);
+    const dy = (Math.sin(ang) * dist - 10).toFixed(1);
+    const sz = 12 + (i % 3) * 4;
+    const rot = ((i % 2 ? 1 : -1) * (80 + i * 14)) + 'deg';
+    const sd = (0.04 + (i % 5) * 0.035).toFixed(2) + 's';
+    sparks += '<span class="hm-spark" style="font-size:' + sz + 'px;--sc:' + cols[i % cols.length] + ';--dx:' + dx + 'px;--dy:' + dy + 'px;--sr:' + rot + ';--sd:' + sd + '">' + glyphs[i] + '</span>';
+  }
+  layer.innerHTML =
+    '<div class="hm-anchor" style="left:' + cx.toFixed(1) + 'px;top:' + cy.toFixed(1) + 'px">' +
+      '<div class="hm-aura"></div>' +
+      '<div class="hm-ring"></div>' +
+      '<svg class="hm-rainbow" viewBox="0 0 152 88" aria-hidden="true">' + rbPaths + '</svg>' +
+      '<div class="hm-fly-heart">' + heartSvgHtml(true) + '</div>' +
+      sparks +
+      '<span class="hm-minus">−1</span>' +
+    '</div>';
+}
+function playHeartConsumeFx(before, after, secAfter, onDone) {
+  const tok = ++_heartUI.fxTok;
+  _heartUI.consuming = true;
+  if (typeof Sound !== 'undefined' && Sound.heartSpend) Sound.heartSpend();
+  haptic(14);
+  const homeBar = $('#homeHeartBar');
+  let useHome = false;
+  if (G.overlay === 'title' && homeBar) {
+    const r = homeBar.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && r.top >= -8 && r.bottom <= window.innerHeight + 8) useHome = true;
+  }
+  const slotIdx = Math.min(HEART_MAX - 1, Math.max(0, before - 1));
+  const secBefore = before >= HEART_MAX ? 0 : secAfter;
+  let slotsEl, pillEl, barEl, dotEl, fxBox = null;
+  if (useHome) {
+    slotsEl = $('#homeHeartSlots'); pillEl = $('#homeHeartPill'); barEl = homeBar; dotEl = $('#homeHeartDot');
+    renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, before, secBefore);
+  } else {
+    fxBox = $('#heartConsumeFx');
+    slotsEl = $('#fxHeartSlots'); pillEl = $('#fxHeartPill'); barEl = fxBox ? fxBox.querySelector('.heart-bar') : null; dotEl = null;
+    renderHeartBarDOM(slotsEl, pillEl, barEl, null, before, secBefore);
+    if (fxBox) fxBox.classList.add('show');
+  }
+  const startBurst = () => {
+    if (tok !== _heartUI.fxTok) return;
+    const targetSlot = slotsEl ? slotsEl.querySelector('.hb-slot[data-hi="' + slotIdx + '"]') : null;
+    let cx = innerWidth * 0.5, cy = Math.max(82, innerHeight * 0.14);
+    if (targetSlot) {
+      const tr = targetSlot.getBoundingClientRect();
+      if (tr.width > 0 && tr.height > 0) { cx = tr.left + tr.width * 0.5; cy = tr.top + tr.height * 0.5; }
+    }
+    spawnHeartRainbowMagic(cx, cy);
+    setTimeout(() => {
+      if (tok !== _heartUI.fxTok) return;
+      renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, after, secAfter);
+      const afterSlot = slotsEl ? slotsEl.querySelector('.hb-slot[data-hi="' + slotIdx + '"]') : null;
+      if (afterSlot) afterSlot.classList.add('pop');
+      if (pillEl) pillEl.classList.add('bump');
+    }, 160);
+    setTimeout(() => {
+      if (tok !== _heartUI.fxTok) return;
+      if (fxBox) fxBox.classList.remove('show');
+      _heartUI.consuming = false;
+      updateHeartUI();
+      if (typeof onDone === 'function') onDone();
+    }, 860);
+    setTimeout(() => {
+      if (tok !== _heartUI.fxTok) return;
+      const layer = $('#heartMagicLayer');
+      if (layer) layer.innerHTML = '';
+    }, 1060);
+  };
+  if (useHome) startBurst();
+  else requestAnimationFrame(() => requestAnimationFrame(startBurst));
+}
 function openHeartModal(opts) {
   opts = opts || {};
   _heartUI.retOv = opts.retOv != null ? opts.retOv : (G.overlay || 'title');
@@ -1709,6 +1948,7 @@ function closeHeartModal(fromRefill) {
   const act = _heartUI.pendingAction, cancel = _heartUI.pendingCancel, ret = _heartUI.retOv;
   _heartUI.pendingAction = null; _heartUI.pendingCancel = null;
   if (fromRefill && act && syncHearts(false) >= 1) {
+    if (ret) showOv(ret); else hideOv();
     spendHeartForPlay({ free: false }, act);
     return;
   }
@@ -1717,16 +1957,18 @@ function closeHeartModal(fromRefill) {
 }
 function spendHeartForPlay(opts, onOk) {
   opts = opts || {};
+  if (_heartUI.consuming) return false;
   const isFirstSt1 = !!(save && save.cleared && !save.cleared[idAt(1)] && (!opts.id || posOf(opts.id) === 1));
   const exempt = !!(opts.free || G.firstSim || G.auto || isFirstSt1 || (typeof isDevMode === 'function' && isDevMode()));
   if (exempt) { onOk(); return true; }
   syncHearts(true);
   if (save.hearts >= 1) {
+    const before = save.hearts;
     save.hearts--;
     if (save.hearts < HEART_MAX && !save.heartAt) save.heartAt = Date.now();
     persist();
-    updateHeartUI();
-    onOk();
+    const after = save.hearts, secAfter = heartNextSec();
+    playHeartConsumeFx(before, after, secAfter, onOk);
     return true;
   }
   Sound.tap();
@@ -1734,6 +1976,12 @@ function spendHeartForPlay(opts, onOk) {
   return false;
 }
 (function bindHeartEvents() {
+  const homeBar = $('#homeHeartBar');
+  if (homeBar) {
+    const openH = () => { if (_heartUI.consuming) return; Sound.tap(); openHeartModal({ retOv: 'title' }); };
+    homeBar.addEventListener('click', openH);
+    homeBar.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openH(); } });
+  }
   const bClose = $('#bHeartClose');
   if (bClose) bClose.addEventListener('click', () => { Sound.tap(); closeHeartModal(false); });
   const bFree = $('#bHeartFree');
@@ -1761,7 +2009,7 @@ function spendHeartForPlay(opts, onOk) {
   const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
   if (b1) b1.addEventListener('click', () => buyH(1, HEART_COIN_1));
   if (b5) b5.addEventListener('click', () => buyH(5, HEART_COIN_5));
-  setInterval(() => { if (save && save.hearts < HEART_MAX) updateHeartUI(); }, 1000);
+  setInterval(() => { if (save && save.hearts < HEART_MAX && !_heartUI.consuming) updateHeartUI(); }, 1000);
 })();
 function metaInit(force) {
   for (const k in META_DEF) {
@@ -2268,6 +2516,7 @@ function loadLevel(id, opts) {
   if (!(opts && opts.rival)) G.rivalChallenge = null;
   if (!(opts && opts.exp)) G.expedition = null;
   G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.pendingJam = false;
+  G.heartPaid = !(opts && opts.boot);
   const tok = ++G.loadTok;
   const tm = setTimeout(() => { if (tok === G.loadTok && G.loading && !G.overlay) showOv('load'); }, 150);
   ensureLevel(id, L => {
@@ -3772,14 +4021,13 @@ function renderTitle() {
   const need = qNeed(lv), qPct = maxQ ? 100 : clamp(100 * save.qexp / need, 0, 100);
   const plv = save.plv || 1, maxP = plv >= P_MAX, pNeedV = pNeed(plv);
   const curPerks = perks(lv, plv);
-  const hNow = syncHearts(true), hSec = heartNextSec();
   el.innerHTML =
-    '<button type="button" class="tinfo-btn heart' + (hNow <= 1 ? ' low' : '') + '" id="bHomeHeart" data-hub="heart">❤️ ' + hNow + (hNow < HEART_MAX ? '/' + HEART_MAX + '<small>' + fmtHeartTime(hSec) + '</small>' : (hNow > HEART_MAX ? '' : '/' + HEART_MAX)) + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="shop">🪙 ' + save.coins.toLocaleString() + ' ＋</button>' +
     '<button type="button" class="tinfo-btn" data-hub="mis">⭐ ' + ts + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊Lv.' + plv + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button>' +
     (save.tickets > 0 ? '<button type="button" class="tinfo-btn" data-hub="skin">🎟️ ' + save.tickets + '</button>' : '');
+  updateHeartUI();
   $('#misDot').classList.toggle('on', save.mis.list.some(m => !m.done));
   $('#queenDot').classList.toggle('on', qs.canUnlock || unseenQueenStories().length > 0);
   const bDot = $('#bingoDot');
@@ -5261,6 +5509,14 @@ function startPlay() {
     });
     return;
   }
+  if (!G.heartPaid && !(G.level && G.level.custom)) {
+    spendHeartForPlay({ id: G.levelId }, () => {
+      G.heartPaid = true;
+      G.lastTapT = G.rt;
+      hideOv(); updateTip();
+    });
+    return;
+  }
   G.lastTapT = G.rt;
   hideOv(); updateTip();
 }
@@ -6459,7 +6715,7 @@ function toggleDevMode(nextDev, force) {
   updateBadge();
   updateCoins();
   refreshPrices();
-  loadLevel(save.level);
+  loadLevel(save.level, { boot: true });
   if (G.overlay === 'title') renderTitle();
   if (G.overlay === 'dev' && !nextDev) hideOv();
   return true;
@@ -7427,7 +7683,7 @@ function frame(now) {
   el.appendChild(sub);
 })();
 updateBadge(); updateCoins(); applyDev(); refreshPrices();
-loadLevel(save.level);
+loadLevel(save.level, { boot: true });
 if (!isDevMode() && gotCount() === 0 && !save.daily.day) startPlay(); else if (dailyCheck()) showDaily(); else showOv('title');
 layout();
 /* ================= ホーム画面追加（アプリ化）ガイド ================= */
