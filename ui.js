@@ -8378,7 +8378,10 @@ function openInfoModal(forceMode) {
       ? '<button type="button" class="big pulse" id="bInfoUpdate">🔄 今すぐ更新する！</button><button type="button" class="big sec" id="bInfoClose">あとで（とじる）</button>'
       : '<button type="button" class="big" id="bInfoClose">OK（とじる）</button>';
   }
+  const prevOv = G.overlay;
   showOv('info');
+  // 背面に直前の画面（ホーム）を残し、裏のステージが透けないようにする
+  if (prevOv && prevOv !== 'info') { const po = document.getElementById('ov-' + prevOv); if (po) po.classList.add('show'); }
 }
 function closeInfoModal() {
   Sound.tap();
