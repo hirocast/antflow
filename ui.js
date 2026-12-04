@@ -7112,7 +7112,9 @@ const LESSONS = {
     { delay: 1.0, scroll: '#resPills', at: () => elRect('#resPills', 4), t: '<b>🪙 ごほうび＆記録！</b><br>気になる項目をタップすると詳しく見られるよ' }
   ] },
   home: { ov: 'title', steps: () => [
-    { delay: 0.35, at: () => elRect('.mrow', 6), t: '<b>🏠 ホームへようこそ！</b><br>女王さま育成・ミッション・きせかえが遊べるよ' }
+    { delay: 0.35, onEnter: () => { if (window.AF_switchHomeTab) window.AF_switchHomeTab('home'); }, at: () => elRect('#homeTabBar', 4), t: '<b>🏠 ホームへようこそ！</b><br>下のタブから<b>育成・あそび・ずかん</b>を切り替えられるよ' },
+    { at: () => elRect('#bQQueen', 6), queen: true, t: '<b>👑 女王さま＆ごほうび！</b><br>食べ物で<b>女王さま育成</b>や<b>ミッション</b>も楽しめるわ♪' },
+    { at: () => elRect('#bPlay', 6), t: '<b>🎮 さあつぎのパズルへ！</b><br>準備ができたら<b>「あそぶ」</b>から出発しよう！' }
   ] },
   queen: { ov: 'colony', steps: () => [
     { delay: 0.3, at: '#bFeed', queen: true, t: '<b>🍬ごはんをあげよう！</b><br>Lvアップで便利な特技がふえるわ' }
@@ -7149,6 +7151,7 @@ const Tut = {
   enter() {
     const c = this.cur, s = this.step();
     c.t0 = G.rt; c.m0 = G.moves.length; this.shownAt = -1; this.key = '';
+    if (s && s.onEnter) s.onEnter();
     if (s && s.scroll) {
       const e = $(s.scroll), card = e && e.closest ? e.closest('.card') : null;
       if (card) {
@@ -7911,11 +7914,12 @@ on('#bTitleTsum2', () => { Sound.init(); Sound.tap(); if (typeof window.openMini
 on('#bTitleSnipe', () => { Sound.init(); Sound.tap(); if (typeof window.openMiniSnipe === 'function') window.openMiniSnipe(); });
 on('#bTitleBounce', () => { Sound.init(); Sound.tap(); if (typeof window.openMiniBounce === 'function') window.openMiniBounce(); });
 on('#bSetClose', back);
-on('#bSetHome', () => { Sound.init(); showOv('title'); });
-on('#bHome', () => { Sound.init(); showOv('title'); });
-on('#bClearHome', () => { Sound.init(); showOv('title'); });
-on('#bJamHome', () => { Sound.init(); showOv('title'); });
-on('#bAlbumHome', () => { Sound.init(); showOv('title'); });
+const goHomeMain = () => { Sound.init(); if (window.AF_switchHomeTab) window.AF_switchHomeTab('home'); showOv('title'); };
+on('#bSetHome', goHomeMain);
+on('#bHome', goHomeMain);
+on('#bClearHome', goHomeMain);
+on('#bJamHome', goHomeMain);
+on('#bAlbumHome', goHomeMain);
 on('#coinPill', () => { if (!G.overlay) { Sound.init(); openShop(null); } });
 on('#bMQueen', () => { Sound.init(); openColony('title'); });
 on('#bMMis', () => { Sound.init(); openMissions('title'); });
