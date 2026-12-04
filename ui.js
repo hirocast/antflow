@@ -942,6 +942,29 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .lvup-dual-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
  .lvup-dual-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,214,102,.65);font-size:11px;font-weight:900;color:#fff}
  .lvup-dual-badge.party{border-color:#7ef7be;color:#d6f5e6}
+
+ /* === ツムツム風ハート（スタミナ）UI＆回復モーダル === */
+ .tinfo-btn.heart{background:linear-gradient(180deg,#fff3f7,#ffdbe8);border-color:#ff8fb3;color:#b82858}
+ .tinfo-btn.heart.low{background:linear-gradient(180deg,#ffe4ea,#ffc2d4);border-color:#ff4d7d;color:#a0143c;animation:bump 1.1s ease-in-out infinite alternate}
+ .tinfo-btn.heart small{font-size:9.5px;font-weight:800;opacity:.85;margin-left:3px;font-variant-numeric:tabular-nums}
+ #ov-heart{z-index:48;background:rgba(40,18,48,.66)!important;padding:14px!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+ #ov-heart .card{width:min(92vw,360px)!important;max-width:360px!important;height:auto!important;max-height:min(86dvh,620px)!important;border:3.5px solid #ff8fb3!important;border-radius:22px!important;box-shadow:0 0 0 3px #fff,0 14px 32px rgba(50,20,60,.4)!important;padding:16px 14px 14px!important;background:linear-gradient(180deg,#fffdf8,#fff1f6)!important}
+ .heart-row{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 4px;font-size:26px;line-height:1}
+ .heart-row span.off{opacity:.25;filter:grayscale(1)}
+ .heart-row .h-extra{font-size:13px;font-weight:900;color:#d82860;background:#ffe4ee;border:1.5px solid #ff9bbb;border-radius:999px;padding:2px 8px}
+ .heart-stat{font-size:12px;font-weight:900;color:#7a3e58;margin:4px 0 10px;line-height:1.45}
+ .heart-stat em{font-style:normal;color:#d82860;font-variant-numeric:tabular-nums}
+ .heart-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+ .heart-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid #ffd0df;background:#fff;color:var(--ink);font:800 12.5px var(--rf);cursor:pointer;text-align:left;box-shadow:0 3px 0 #f2c2d4}
+ .heart-opt:active{transform:translateY(2px);box-shadow:none}
+ .heart-opt:disabled{opacity:.48;cursor:default;transform:none}
+ .heart-opt.free{background:linear-gradient(180deg,#f0fff7,#d8fae8);border-color:#78d9a8;box-shadow:0 3px 0 #5ec290}
+ .heart-opt.best{background:linear-gradient(180deg,#fff9e6,#ffefc2);border-color:#ffbe44;box-shadow:0 3px 0 #d99520}
+ .heart-opt b{display:block;font-size:13px;color:#5a2844}
+ .heart-opt small{display:block;font-size:10px;font-weight:700;color:#8a5d74;margin-top:1px}
+ .heart-opt .hp-cost{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#fff1d6;border:1.5px solid #e6b873;color:#7a4400;font-size:11.5px;font-weight:900;white-space:nowrap}
+ .heart-opt.free .hp-cost{background:#22a06b;border-color:#15803d;color:#fff}
+ .heart-tip{font-size:10.5px;font-weight:800;color:#9a5876;background:#fff7fa;border:1.5px dashed #ffc4d8;border-radius:10px;padding:6px 8px;margin-bottom:10px;line-height:1.45}
 `;
   document.head.appendChild(st);
 })();
@@ -1092,6 +1115,7 @@ function handleTalkLikeClick(e) {
     else if (t.dataset.hub === 'bingo') openBingo('title');
     else if (t.dataset.hub === 'shop') openShop('title');
     else if (t.dataset.hub === 'skin') openSkins('title');
+    else if (t.dataset.hub === 'heart') openHeartModal({ retOv: 'title' });
   });
   $('#homeHub').addEventListener('click', e => {
     const t = e.target.closest('button[data-hub]');
@@ -1486,6 +1510,20 @@ function handleTalkLikeClick(e) {
         '</div>' +
         '<button type="button" class="lvup-ok" id="bLvUpOk"><span id="lvUpOkTxt">すべて表示</span><span class="tri">▼</span></button>' +
       '</div>' +
+    '</div>' +
+    '<div class="ov" id="ov-heart" role="dialog" aria-modal="true" aria-label="ハート回復">' +
+      '<div class="card">' +
+        '<h2 id="heartTitle">❤️ ハート（スタミナ）</h2>' +
+        '<div class="heart-row" id="heartIcons"></div>' +
+        '<div class="heart-stat" id="heartStat"></div>' +
+        '<div class="heart-opts">' +
+          '<button type="button" class="heart-opt free" id="bHeartFree"><div><b>🎁 1日1回 おうえん補給（❤️+3）</b><small id="heartFreeSub">ありんこ隊からの差し入れ！毎日1回無料</small></div><span class="hp-cost" id="heartFreeCost">無料</span></button>' +
+          '<button type="button" class="heart-opt" id="bHeartBuy1"><div><b>❤️ ハート +1 回復</b><small>すぐ1プレイ遊べるよ</small></div><span class="hp-cost">🪙 ' + HEART_COIN_1 + '</span></button>' +
+          '<button type="button" class="heart-opt best" id="bHeartBuy5"><div><b>💖 ハート +5 まとめ回復</b><small>たっぷり5回分！1回あたり100🪙でおとく</small></div><span class="hp-cost">🪙 ' + HEART_COIN_5 + '</span></button>' +
+        '</div>' +
+        '<div class="heart-tip">💡 ハートは <b>15分ごとに1こ自動回復</b>（最大5こ）！<br>さらに <b>レベルアップでまんたん全回復</b> ＆ 毎日ログインでも回復するよ✨</div>' +
+        '<button type="button" class="big sec" id="bHeartClose">とじる</button>' +
+      '</div>' +
     '</div>');
 })();
 
@@ -1569,8 +1607,162 @@ function appBaseUrl() {
 }
 /* ================= 育成・経済（セーブに項目を足す。古いセーブもそのまま使える） ================= */
 // tut：見おわったチュートリアルの記録
-const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
+const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, hearts: HEART_MAX, heartAt: 0, heartFreeDay: '', feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
 let seenTalkSet = new Set();
+/* ================= ハート（スタミナ）システム ================= */
+const _heartUI = { retOv: 'title', pendingAction: null, pendingCancel: null };
+function syncHearts(doPersist) {
+  if (!save) return 0;
+  let h = typeof save.hearts === 'number' && !isNaN(save.hearts) ? Math.floor(save.hearts) : HEART_MAX;
+  h = clamp(h, 0, HEART_CAP);
+  let at = Math.max(0, Math.floor(Number(save.heartAt) || 0));
+  const now = Date.now();
+  let changed = (h !== save.hearts || at !== save.heartAt);
+  if (h >= HEART_MAX) {
+    if (at !== 0) { at = 0; changed = true; }
+  } else {
+    if (!at || at > now) { at = now; changed = true; }
+    else {
+      const gained = Math.floor((now - at) / HEART_MS);
+      if (gained > 0) {
+        h = Math.min(HEART_MAX, h + gained);
+        at = h >= HEART_MAX ? 0 : (at + gained * HEART_MS);
+        changed = true;
+      }
+    }
+  }
+  save.hearts = h;
+  save.heartAt = at;
+  if (changed && doPersist) persist();
+  return h;
+}
+function heartNextSec() {
+  syncHearts(false);
+  if (save.hearts >= HEART_MAX || !save.heartAt) return 0;
+  return Math.max(1, Math.ceil((save.heartAt + HEART_MS - Date.now()) / 1000));
+}
+function fmtHeartTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+function grantHearts(addN, fillToMax) {
+  syncHearts(false);
+  const before = save.hearts;
+  if (fillToMax) {
+    save.hearts = before < HEART_MAX ? HEART_MAX : Math.min(HEART_CAP, before + 2);
+  }
+  if (addN > 0) save.hearts = Math.min(HEART_CAP, save.hearts + Math.floor(addN));
+  if (save.hearts >= HEART_MAX) save.heartAt = 0;
+  persist();
+  updateHeartUI();
+  return { before, after: save.hearts, delta: save.hearts - before, refilledToMax: !!(fillToMax && before < HEART_MAX) };
+}
+function updateHeartUI() {
+  if (!save) return;
+  syncHearts(true);
+  const h = save.hearts, sec = heartNextSec();
+  const pill = $('#bHomeHeart');
+  if (pill) {
+    pill.classList.toggle('low', h <= 1);
+    pill.innerHTML = '❤️ ' + h + (h < HEART_MAX ? '/' + HEART_MAX + '<small>' + fmtHeartTime(sec) + '</small>' : (h > HEART_MAX ? '' : '/' + HEART_MAX));
+  }
+  if (G.overlay === 'heart') renderHeartModal();
+}
+function renderHeartModal() {
+  syncHearts(true);
+  const h = save.hearts, sec = heartNextSec();
+  const iconsEl = $('#heartIcons');
+  if (iconsEl) {
+    let html = '';
+    for (let i = 0; i < HEART_MAX; i++) html += '<span class="' + (i < h ? '' : 'off') + '">❤️</span>';
+    if (h > HEART_MAX) html += '<span class="h-extra">+' + (h - HEART_MAX) + '</span>';
+    iconsEl.innerHTML = html;
+  }
+  const titleEl = $('#heartTitle');
+  if (titleEl) titleEl.textContent = _heartUI.pendingAction && h <= 0 ? '💔 ハートがたりないよ！' : '❤️ ハート（スタミナ）';
+  const statEl = $('#heartStat');
+  if (statEl) {
+    statEl.innerHTML = h >= HEART_MAX
+      ? 'いま <em>' + h + ' こ</em> まんたん！ いつでも遊べるよ✨'
+      : 'いま <em>' + h + ' / ' + HEART_MAX + ' こ</em>　｜　つぎの回復まで <em>' + fmtHeartTime(sec) + '</em>';
+  }
+  const today = typeof dayKey === 'function' ? dayKey() : '';
+  const freeUsed = !!(today && save.heartFreeDay === today);
+  const bFree = $('#bHeartFree'), fSub = $('#heartFreeSub'), fCost = $('#heartFreeCost');
+  if (bFree) bFree.disabled = freeUsed;
+  if (fSub) fSub.textContent = freeUsed ? 'きょうのおうえん補給は受け取り済み（またあした！）' : 'ありんこ隊からの差し入れ！毎日1回無料';
+  if (fCost) fCost.textContent = freeUsed ? '受取済' : '無料';
+  const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
+  if (b1) b1.disabled = save.coins < HEART_COIN_1;
+  if (b5) b5.disabled = save.coins < HEART_COIN_5;
+}
+function openHeartModal(opts) {
+  opts = opts || {};
+  _heartUI.retOv = opts.retOv != null ? opts.retOv : (G.overlay || 'title');
+  _heartUI.pendingAction = typeof opts.pendingAction === 'function' ? opts.pendingAction : null;
+  _heartUI.pendingCancel = typeof opts.pendingCancel === 'function' ? opts.pendingCancel : null;
+  renderHeartModal();
+  showOv('heart');
+}
+function closeHeartModal(fromRefill) {
+  const act = _heartUI.pendingAction, cancel = _heartUI.pendingCancel, ret = _heartUI.retOv;
+  _heartUI.pendingAction = null; _heartUI.pendingCancel = null;
+  if (fromRefill && act && syncHearts(false) >= 1) {
+    spendHeartForPlay({ free: false }, act);
+    return;
+  }
+  if (!fromRefill && cancel) cancel();
+  if (ret) showOv(ret); else hideOv();
+}
+function spendHeartForPlay(opts, onOk) {
+  opts = opts || {};
+  const isFirstSt1 = !!(save && save.cleared && !save.cleared[idAt(1)] && (!opts.id || posOf(opts.id) === 1));
+  const exempt = !!(opts.free || G.firstSim || G.auto || isFirstSt1 || (typeof isDevMode === 'function' && isDevMode()));
+  if (exempt) { onOk(); return true; }
+  syncHearts(true);
+  if (save.hearts >= 1) {
+    save.hearts--;
+    if (save.hearts < HEART_MAX && !save.heartAt) save.heartAt = Date.now();
+    persist();
+    updateHeartUI();
+    onOk();
+    return true;
+  }
+  Sound.tap();
+  openHeartModal({ retOv: G.overlay || 'title', pendingAction: onOk, pendingCancel: opts.onCancel });
+  return false;
+}
+(function bindHeartEvents() {
+  const bClose = $('#bHeartClose');
+  if (bClose) bClose.addEventListener('click', () => { Sound.tap(); closeHeartModal(false); });
+  const bFree = $('#bHeartFree');
+  if (bFree) bFree.addEventListener('click', () => {
+    const today = dayKey();
+    if (save.heartFreeDay === today) return;
+    save.heartFreeDay = today;
+    grantHearts(3, false);
+    Sound.nice(); haptic(16);
+    Fx.burst(innerWidth / 2, innerHeight * 0.35, 36, 260, ['star', 'dot']);
+    toast('❤️ おうえん補給でハート +3 ゲット！', 2600);
+    if (_heartUI.pendingAction) closeHeartModal(true);
+    else renderHeartModal();
+  });
+  const buyH = (n, cost) => {
+    if (save.coins < cost) { toast('🪙 コインがたりないよ！', 2200); return; }
+    save.coins -= cost;
+    grantHearts(n, false);
+    updateCoins(false);
+    Sound.coin(); haptic(16);
+    toast('❤️ ハート +' + n + ' 回復したよ！', 2400);
+    if (_heartUI.pendingAction) closeHeartModal(true);
+    else renderHeartModal();
+  };
+  const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
+  if (b1) b1.addEventListener('click', () => buyH(1, HEART_COIN_1));
+  if (b5) b5.addEventListener('click', () => buyH(5, HEART_COIN_5));
+  setInterval(() => { if (save && save.hearts < HEART_MAX) updateHeartUI(); }, 1000);
+})();
 function metaInit(force) {
   for (const k in META_DEF) {
     const d = META_DEF[k], v = save[k];
@@ -1606,6 +1798,8 @@ function metaInit(force) {
   save.pexp = Math.max(0, Math.floor(save.pexp) || 0);
   while (save.plv < P_MAX && save.pexp >= pNeed(save.plv)) { save.pexp -= pNeed(save.plv); save.plv++; }
   if (save.plv >= P_MAX) save.pexp = 0;
+  if (typeof save.heartFreeDay !== 'string') save.heartFreeDay = '';
+  syncHearts(false);
   save.feverG = clamp(Number(save.feverG) || 0, 0, 0.85);
   save.coins = Math.max(0, Math.floor(save.coins) || 0);
   save.food = Math.max(0, Math.floor(save.food) || 0);
@@ -2085,12 +2279,14 @@ function loadLevel(id, opts) {
 }
 function startExpedition() {
   const stages = typeof pickExpeditionStages === 'function' ? pickExpeditionStages() : [idAt(5), idAt(25), idAt(60)];
-  G.expedition = { active: true, stages, round: 0, buffs: {}, buffList: [] };
-  G.dailyChallenge = null; G.rivalChallenge = null;
-  G.reveal = null; G.clearTok++;
-  hideOv();
-  loadLevel(stages[0], { exp: true });
-  toast('🏕️ ひだまり遠征 スタート！全3戦を制覇して豪華報酬をゲットしよう！', 3400);
+  spendHeartForPlay({ id: stages[0] }, () => {
+    G.expedition = { active: true, stages, round: 0, buffs: {}, buffList: [] };
+    G.dailyChallenge = null; G.rivalChallenge = null;
+    G.reveal = null; G.clearTok++;
+    hideOv();
+    loadLevel(stages[0], { exp: true });
+    toast('🏕️ ひだまり遠征 スタート！全3戦を制覇して豪華報酬をゲットしよう！', 3400);
+  });
 }
 function openExpBuffModal() {
   const exp = G.expedition;
@@ -2133,13 +2329,15 @@ window.AF_startDailyChallenge = function (stagePos, dayId) {
   const id = idAt(pos);
   const dId = String(dayId || dayKey(0));
   const rule = typeof getDailyRule === 'function' ? getDailyRule(dId) : null;
-  G.dailyChallenge = { dayId: dId, stagePos: pos, levelId: id, rule };
-  G.rivalChallenge = null;
-  G.expedition = null;
-  G.reveal = null; G.clearTok++;
-  hideOv();
-  loadLevel(id, { daily: true });
-  toast(rule ? ('⚡ きょうのチャレンジ（Lv.' + pos + '）｜' + rule.ico + ' ' + rule.name + '！') : ('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！'), 3200);
+  spendHeartForPlay({ id }, () => {
+    G.dailyChallenge = { dayId: dId, stagePos: pos, levelId: id, rule };
+    G.rivalChallenge = null;
+    G.expedition = null;
+    G.reveal = null; G.clearTok++;
+    hideOv();
+    loadLevel(id, { daily: true });
+    toast(rule ? ('⚡ きょうのチャレンジ（Lv.' + pos + '）｜' + rule.ico + ' ' + rule.name + '！') : ('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！'), 3200);
+  });
 };
 function pickGold(L) {
   const set = new Set(), cells = [];
@@ -2462,12 +2660,12 @@ function syncQuickFbVis() {
   const b = $('#bQuickFb');
   const ov = G.overlay;
   if (b) {
-    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup';
+    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup' || ov === 'heart';
     b.classList.toggle('on', !hideFb);
   }
   const bk = $('#bQuickBack');
   if (bk) {
-    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup';
+    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup' || ov === 'heart';
     bk.classList.toggle('on', !hideBk);
   }
 }
@@ -3191,11 +3389,15 @@ function showClear() {
       const pbar = $('#resPBar'); if (pbar) pbar.style.width = pAfterPct.toFixed(1) + '%';
     }, 360);
     if (anyLeveled && !G.auto && typeof openPartyLvUpModal === 'function') {
+      const heartGain = grantHearts(0, true);
+      if (G.lastClearLvUp) G.lastClearLvUp.heartRefill = heartGain;
       const qStoryLvs = qNewStories.map(ev => ev.lv);
       setTimeout(() => {
         if (tok !== G.clearTok || G.overlay !== 'clear' || Tut.blocking()) return;
-        openPartyLvUpModal({ pBefore: pBeforeLv, pAfter: save.plv, qBefore: qBeforeLv, qAfter: save.qlv, retOv: 'clear', storyLvs: qStoryLvs });
+        openPartyLvUpModal({ pBefore: pBeforeLv, pAfter: save.plv, qBefore: qBeforeLv, qAfter: save.qlv, retOv: 'clear', storyLvs: qStoryLvs, heartRefill: heartGain });
       }, 1050);
+    } else if (anyLeveled) {
+      grantHearts(0, true);
     }
   }
   updateClearQueenBtn();
@@ -3570,7 +3772,9 @@ function renderTitle() {
   const need = qNeed(lv), qPct = maxQ ? 100 : clamp(100 * save.qexp / need, 0, 100);
   const plv = save.plv || 1, maxP = plv >= P_MAX, pNeedV = pNeed(plv);
   const curPerks = perks(lv, plv);
+  const hNow = syncHearts(true), hSec = heartNextSec();
   el.innerHTML =
+    '<button type="button" class="tinfo-btn heart' + (hNow <= 1 ? ' low' : '') + '" id="bHomeHeart" data-hub="heart">❤️ ' + hNow + (hNow < HEART_MAX ? '/' + HEART_MAX + '<small>' + fmtHeartTime(hSec) + '</small>' : (hNow > HEART_MAX ? '' : '/' + HEART_MAX)) + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="shop">🪙 ' + save.coins.toLocaleString() + ' ＋</button>' +
     '<button type="button" class="tinfo-btn" data-hub="mis">⭐ ' + ts + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊Lv.' + plv + '</button>' +
@@ -4146,8 +4350,17 @@ function openPartyLvUpModal(opts) {
     $('#lvUpTitleSub').textContent = qTitle(qAfter);
   }
 
+  const allLogLines = diff.logLines.slice();
+  if (opts.heartRefill && opts.heartRefill.delta > 0) {
+    const hr = opts.heartRefill;
+    allLogLines.push({
+      kind: 'evolve',
+      html: hr.refilledToMax ? ('▶ ❤️ ハートが<b>まんたん（' + hr.after + 'こ）</b>に回復した！') : ('▶ ❤️ ボーナスハート <b>+' + hr.delta + 'こ</b> ゲット！'),
+      pill: '❤️ ' + hr.before + '→' + hr.after
+    });
+  }
   const logEl = $('#lvUpLog');
-  logEl.innerHTML = diff.logLines.map(ln =>
+  logEl.innerHTML = allLogLines.map(ln =>
     '<div class="lvup-line ' + ln.kind + '"><span class="ll-txt">' + ln.html + '</span><span class="lvup-pill">' + ln.pill + '</span></div>'
   ).join('');
 
@@ -4320,7 +4533,8 @@ function doFeed(all) {
   renderColony(); updateCoins();
   updateClearQueenBtn();
   if (save.qlv > before) {
-    openQueenLvUpModal(before, save.qlv, { retOv: 'colony', storyLvs: newStoryLvs });
+    const heartGain = grantHearts(0, true);
+    openQueenLvUpModal(before, save.qlv, { retOv: 'colony', storyLvs: newStoryLvs, heartRefill: heartGain });
   }
 }
 function openQueenStory(lv, retOv) {
@@ -5039,9 +5253,12 @@ function startPlay() {
   if (typeof Sound !== 'undefined' && Sound.unlock) Sound.unlock();
   if (G.loading) { showOv('load'); return; }
   if (G.clearShown || !G.level || (G.run && G.run.done)) {
-    G.reveal = null; G.clearTok++;
-    hideOv();
-    loadLevel(G.firstSim ? idAt(1) : save.level);
+    const targetId = G.firstSim ? idAt(1) : save.level;
+    spendHeartForPlay({ id: targetId }, () => {
+      G.reveal = null; G.clearTok++;
+      hideOv();
+      loadLevel(targetId);
+    });
     return;
   }
   G.lastTapT = G.rt;
@@ -5082,16 +5299,20 @@ function doUndo() {
 }
 function doRetry() {
   if (G.loading || (G.overlay && G.overlay !== 'jam')) return;
+  const isCustom = !!(G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel);
   const retryOpts = {
     daily: !!(G.dailyChallenge && G.dailyChallenge.levelId === G.levelId),
     rival: !!(G.rivalChallenge && G.rivalChallenge.levelId === G.levelId),
     exp: !!(G.expedition && G.expedition.active)
   };
+  const freeRetry = isCustom || !G.moves || G.moves.length <= 1;
   const runRetry = () => {
-    hideOv();
-    if (G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel) window.AF_loadCustomLevel(G.customArt);
-    else loadLevel(G.levelId, retryOpts);
-    Sound.undo();
+    spendHeartForPlay({ id: G.levelId, free: freeRetry }, () => {
+      hideOv();
+      if (isCustom) window.AF_loadCustomLevel(G.customArt);
+      else loadLevel(G.levelId, retryOpts);
+      Sound.undo();
+    });
   };
   if (G.overlay === 'jam' || !G.moves || G.moves.length <= 2) {
     runRetry();
@@ -5100,7 +5321,7 @@ function doRetry() {
   confirmSpend({
     title: '⟳ やりなおし',
     desc: 'このステージを最初からやり直します。いままでの手数はリセットされます。',
-    costText: '消費：なし（むりょう）',
+    costText: freeRetry ? '消費：なし（むりょう）' : '消費：❤️ ハート1こ',
     okLabel: 'やりなおす！'
   }, () => {
     if (G.loading || (G.overlay && G.overlay !== 'jam')) return;
@@ -5471,7 +5692,7 @@ function openAlbum(fromTitle) {
         btn.appendChild(bs);
       }
       if (fresh.has(id)) { const n = document.createElement('i'); n.className = 'new'; n.textContent = 'NEW'; btn.appendChild(n); }
-      btn.addEventListener('click', () => cleared ? openView(id) : (hideOv(), loadLevel(id)));
+      btn.addEventListener('click', () => cleared ? openView(id) : spendHeartForPlay({ id }, () => { hideOv(); loadLevel(id); }));
     } else btn.innerHTML = '<div class="q">🔒</div><span>' + pos + '</span>';
     frag.appendChild(btn);
   }
@@ -5929,7 +6150,7 @@ function tutReplay() {
 const HELP_PAGES = [
   { k: 'tap', h: '👆 箱をタップ', t: '下の箱をタップすると同じ色のアリが出動！キャンディをぜんぶ運べばクリア！' },
   { k: 'outer', h: '🧱 外側からほどこう', t: '運べるのは外から通れるキャンディだけ。外があくと内側にも道ができるよ。' },
-  { k: 'hold', h: '✋ 長押しで確認（隊Lv.8解放）', t: 'ありんこ隊Lv.8で解放！箱を長押しすると運べるキャンディが光ってわかるよ。隊Lv.15で「✓全部運べる」表示も追加！' },
+  { k: 'hold', h: '✋ 長押しで確認（隊Lv.' + P_HOLD_LV + '解放）', t: 'ありんこ隊Lv.' + P_HOLD_LV + 'で解放！箱を長押しすると運べるキャンディが光ってわかるよ。隊Lv.' + P_HOLD_PLUS_LV + 'で「✓全部運べる」表示も追加！' },
   { k: 'slots', h: '💤 スロットは5つ', t: '届かない箱は「z」で待機。スロットが5つ全部うまると渋滞ストップ！' },
   { k: 'partial', h: '📦 のこりは待機', t: '届く分だけ先に運んで、残りは道があくまでスロットで待つよ。' },
   { k: 'read', h: '🧠 先読みボーナス', t: '奥の色の箱を先に置いて、あとで全部運べたら「ナイス先読み」で🪙ボーナス！' },
@@ -6373,6 +6594,11 @@ window.addEventListener('keydown', e => {
       closeQueenLvUpModal();
       return;
     }
+    if (G.overlay === 'heart' && k === 'escape') {
+      e.preventDefault();
+      closeHeartModal(false);
+      return;
+    }
     if (k === 'escape') {
       if (['settings', 'album', 'dev', 'view'].includes(G.overlay)) back();
       else if (['colony', 'missions', 'skins', 'bingo'].includes(G.overlay)) closeMeta();
@@ -6444,7 +6670,7 @@ on('#bViewDecor', () => {
     toast(swapped ? ('🖼️ いちばん古い絵と入れ替えて「' + (art ? art.n : '') + '」を飾ったよ✨') : ('🖼️ 女王さまのお部屋に「' + (art ? art.n : '') + '」を飾ったよ！（食べ物+' + (save.roomArts.length * 2) + '%）'), 3200);
   }
 });
-on('#bViewPlay', () => { hideOv(); loadLevel(G.viewId); });
+on('#bViewPlay', () => { spendHeartForPlay({ id: G.viewId }, () => { hideOv(); loadLevel(G.viewId); }); });
 on('#bUndo', doUndo);
 on('#bRetry', doRetry);
 on('#bHint', () => { Sound.init(); doHint(); });
@@ -6597,6 +6823,7 @@ function claimDailyReward() {
     save.hintT++;
     save.scanT++;
     if (P.ticket) save.tickets++;
+    grantHearts(0, true);
     persist(); G.dailyP = null;
     Sound.coin(); updateCoins(true);
     Fx.burst(innerWidth / 2, innerHeight * 0.4, 40, 320, ['star', 'dot']);
@@ -6607,6 +6834,7 @@ on('#bDayHome', () => { claimDailyReward(); showOv('title'); });
 on('#bNext', () => {
   if (G.nextBusy) return;
   G.nextBusy = true; $('#bNext').disabled = true;
+  const resetNext = () => { G.nextBusy = false; $('#bNext').disabled = false; };
   if (G.level && G.level.custom) {
     G.reveal = null; G.clearTok++;
     if (window.AF_openMaker) window.AF_openMaker(); else showOv('title');
@@ -6620,7 +6848,7 @@ on('#bNext', () => {
   if (G.expedition && G.expedition.active) {
     G.reveal = null; G.clearTok++;
     if (G.expedition.round < G.expedition.stages.length - 1) openExpBuffModal();
-    else startExpedition();
+    else { resetNext(); startExpedition(); }
     return;
   }
   if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) {
@@ -6629,25 +6857,34 @@ on('#bNext', () => {
     return;
   }
   const id = G.levelId, nx = nextOf(id);
-  if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
-  G.reveal = null; G.clearTok++;
-  const goNext = () => {
+  if (!nx) {
+    if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
+    G.reveal = null; G.clearTok++;
     hideOv();
-    if (!nx) openAlbum(false); else loadLevel(nx);
-  };
-  if (nx && window.AF_FX && window.AF_FX.playTransition) {
-    window.AF_FX.playTransition(goNext, { icon: '✦' });
-  } else {
-    goNext();
+    openAlbum(false);
+    return;
   }
+  spendHeartForPlay({ id: nx, onCancel: resetNext }, () => {
+    if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
+    G.reveal = null; G.clearTok++;
+    const goNext = () => { hideOv(); loadLevel(nx); };
+    if (window.AF_FX && window.AF_FX.playTransition) {
+      window.AF_FX.playTransition(goNext, { icon: '✦' });
+    } else {
+      goNext();
+    }
+  });
 });
 on('#bReplay', () => {
-  G.reveal = null; G.clearTok++; updateBadge(); hideOv();
-  if (G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel) window.AF_loadCustomLevel(G.customArt);
-  else if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) loadLevel(G.levelId, { daily: true });
-  else if (G.expedition && G.expedition.active) loadLevel(G.levelId, { exp: true });
-  else if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) loadLevel(G.levelId, { rival: true });
-  else loadLevel(G.levelId);
+  const isCustom = !!(G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel);
+  spendHeartForPlay({ id: G.levelId, free: isCustom }, () => {
+    G.reveal = null; G.clearTok++; updateBadge(); hideOv();
+    if (isCustom) window.AF_loadCustomLevel(G.customArt);
+    else if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) loadLevel(G.levelId, { daily: true });
+    else if (G.expedition && G.expedition.active) loadLevel(G.levelId, { exp: true });
+    else if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) loadLevel(G.levelId, { rival: true });
+    else loadLevel(G.levelId);
+  });
 });
 function getMyChallengeNick() {
   try {
@@ -7439,7 +7676,7 @@ layout();
     'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
-    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk',
+    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk', heart: '#bHeartClose',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {
