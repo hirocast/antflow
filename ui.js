@@ -908,6 +908,19 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  @media (max-width:600px){
   #ov-clear .clear-foot{position:sticky;bottom:0;z-index:8;background:#fffdf8;box-shadow:0 -6px 12px #fffdf8;padding:6px 0 2px;margin-top:8px}
  }
+ /* 序盤1〜3面クリア時は情報量を最小限に抑え、パズル体験に集中する */
+ #ov-clear.early-focus .res-reward-card,
+ #ov-clear.early-focus #resQueenBox,
+ #ov-clear.early-focus .chip,
+ #ov-clear.early-focus #resTalkBox,
+ #ov-clear.early-focus #resCustomVote,
+ #ov-clear.early-focus #clearNextGoal,
+ #ov-clear.early-focus .clear-sub-actions,
+ #ov-clear.early-focus #clearPromoSlot,
+ #ov-clear.early-focus #clearShopTip,
+ #ov-clear.early-focus #bClearHome{display:none!important}
+ #ov-clear.early-focus .clear-foot{margin-top:12px}
+ #ov-clear.early-focus .clear-foot #bNext{height:52px!important;font-size:17px!important}
 
  /* === 設定画面整理 === */
  #ov-settings .card{text-align:left}
@@ -3246,7 +3259,7 @@ function applyLevel(id, L) {
   if (typeof hideMicroGuide === 'function') hideMicroGuide(true);
   if (typeof tipState !== 'undefined') tipState.lockUntil = 0;
   G.recCol = -1; G.maskAlpha = 0; G.pickFlashes = []; G.newReachFlashes = []; G.assignFlashes = []; G.prevVisReach = null; G.tapFlash = null;
-  if (G.fever.g > 0 && !G.overlay) {
+  if (G.fever.g > 0 && !G.overlay && posOf(id) >= 4) {
     const pctStr = Math.round(G.fever.g * 100) + '%';
     const msg = (dRule && dRule.id === 'fever50')
       ? '🔥 特別ルール！FEVER ' + pctStr + ' スタート！'
@@ -3439,16 +3452,17 @@ function onTapCol(j) {
   } else if (isJam(s)) {
     G.pendingJam = true;
   }
-  // はじめて起きたことを、操作を止めずに1回だけ伝える（インタラクティブチュートリアル中は重複させない）
-  if (newId >= 0 && !G.pendingWin && !Tut.gameBusy()) {
+  // はじめて起きたことを、操作を止めずに1回だけ伝える（序盤1〜3面・チュートリアル中は情報量を抑える）
+  const curPos = posOf(G.levelId);
+  if (newId >= 0 && !G.pendingWin && !Tut.gameBusy() && curPos >= 4) {
     if (got === 0) showMicroGuide('sleep', '💤', 'いま届かない箱', '外があくと自動で動くよ（置きすぎ注意）', 3.4);
     else if (got < newN) showMicroGuide('partial', '📦', '届く分だけ運んだよ', '残りは道があくまでスロットで待機', 3.4);
-    if (hasHoldPreview() && !save.flags.lp && !G.lpNotified && posOf(G.levelId) >= 3 && (got === 0 || got < newN)) {
+    if (hasHoldPreview() && !save.flags.lp && !G.lpNotified && (got === 0 || got < newN)) {
       G.lpNotified = true;
       toast('💡 迷ったら箱を「長押し」！届く数がわかるよ', 3000);
     }
   }
-  if (!G.pendingWin && !G.pendingJam && s.boxes.length === SLOT_COUNT - 1) {
+  if (!G.pendingWin && !G.pendingJam && curPos >= 4 && s.boxes.length === SLOT_COUNT - 1) {
     showMicroGuide('slot4', '⚠️', 'スロットあと1つ！', '届く色の箱を置いて空けよう', 3.4);
   }
   G.hudDirty = true;
@@ -3992,6 +4006,9 @@ function showClear() {
   persist();
   if (nx) setTimeout(() => { if (tok === G.clearTok && G.overlay === 'clear') ensureLevel(nx, () => {}); }, 180);
 
+  const earlyFocus = !isCustom && !isDaily && !isRival && !isExp && pos <= 3 && (gotCount() <= 3 || !!G.firstSim);
+  const ovClearEl = $('#ov-clear');
+  if (ovClearEl) ovClearEl.classList.toggle('early-focus', earlyFocus);
   Sound.fanfare(); haptic(30); Sound.duck(1.25);
   popText($('#clearTitle'), expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (st === 3 ? 'パーフェクト！' : 'クリア！')));
   $('#clearLv').textContent = isCustom
@@ -4133,7 +4150,9 @@ function showClear() {
     se.appendChild(sp);
     if (i < st) setTimeout(() => { if (tok === G.clearTok) Sound.starPing(i); }, 220 + i * 200);
   }
-  $('#clearTime').textContent = '⏱ ' + t + '秒（★★★ ' + par[0] + '秒・★★ ' + par[1] + '秒）' + (newBest ? '　🏅自己ベスト！' : '');
+  $('#clearTime').textContent = earlyFocus
+    ? '⏱ ' + t + '秒'
+    : '⏱ ' + t + '秒（★★★ ' + par[0] + '秒・★★ ' + par[1] + '秒）' + (newBest ? '　🏅自己ベスト！' : '');
   $('#resList').innerHTML = shown.map((l, i) => '<div style="animation-delay:' + (0.04 + i * 0.03).toFixed(2) + 's"><span>' + l[0] + '</span><b>🪙+' + l[1] + '</b></div>').join('');
   const bkWrap = $('#resBreakdownWrap'), bkLbl = $('#resBkLabel'), bkArr = $('#resBkArr');
   if (bkWrap) bkWrap.classList.remove('open');
@@ -4215,7 +4234,7 @@ function showClear() {
       const bar = $('#resQBar'); if (bar) bar.style.width = afterPct.toFixed(1) + '%';
       const pbar = $('#resPBar'); if (pbar) pbar.style.width = pAfterPct.toFixed(1) + '%';
     }, 360);
-    if (anyLeveled && !G.auto && typeof openPartyLvUpModal === 'function') {
+    if (anyLeveled && !G.auto && !earlyFocus && typeof openPartyLvUpModal === 'function') {
       const heartGain = grantHearts(0, true);
       if (G.lastClearLvUp) G.lastClearLvUp.heartRefill = heartGain;
       const qStoryLvs = qNewStories.map(ev => ev.lv);
@@ -4284,13 +4303,19 @@ function showClear() {
   } else if (nx) {
     const na = getArt(nx);
     drawThumb(nc, na, 52, !save.cleared[nx]); nc.style.display = '';
-    $('#nextLabel').textContent = nxtCarry > 0
-      ? '🔥 もちこし' + nxtCarry + '%＋' + G.streak + 'れんぞく！つぎはFEVER ' + nxtFev + '%スタート！'
-      : '🔥 ' + G.streak + 'れんぞく！つぎはFEVER +' + nxtFev + '%でスタート！';
-    $('#nextName').textContent = 'つぎは「' + na.theme + '」の絵！（' + na.W + '×' + na.H + '）';
     const hLeft = syncHearts(false);
     const nxCost = (typeof isDevMode === 'function' && isDevMode()) ? '' : (hLeft >= 1 ? ' <span class="play-hcost">❤️1</span>' : ' <span class="play-hcost zero">💔回復</span>');
-    bn.innerHTML = 'つぎへ ▶' + nxCost + '<small>🔥 FEVER ' + nxtFev + '%スタート</small>';
+    if (earlyFocus) {
+      $('#nextLabel').textContent = 'つぎのステージ（Lv.' + posOf(nx) + '）';
+      $('#nextName').textContent = 'つぎは「' + na.theme + '」の絵だよ！';
+      bn.innerHTML = 'つぎのステージへ ▶' + nxCost;
+    } else {
+      $('#nextLabel').textContent = nxtCarry > 0
+        ? '🔥 もちこし' + nxtCarry + '%＋' + G.streak + 'れんぞく！つぎはFEVER ' + nxtFev + '%スタート！'
+        : '🔥 ' + G.streak + 'れんぞく！つぎはFEVER +' + nxtFev + '%でスタート！';
+      $('#nextName').textContent = 'つぎは「' + na.theme + '」の絵！（' + na.W + '×' + na.H + '）';
+      bn.innerHTML = 'つぎへ ▶' + nxCost + '<small>🔥 FEVER ' + nxtFev + '%スタート</small>';
+    }
   } else {
     nc.style.display = 'none';
     $('#nextLabel').textContent = 'おめでとう！';
@@ -4599,7 +4624,7 @@ function pickNextGoal() {
 function renderNextGoal(sel, from) {
   const el = $(sel);
   if (!el) return;
-  const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
+  const isFirst = (gotCount() === 0 && !save.settings.dev) || !!G.firstSim;
   if (from === 'title' && isFirst) { el.classList.remove('on'); el.innerHTML = ''; return; }
   const g = pickNextGoal();
   if (!g) { el.classList.remove('on'); return; }
@@ -4624,7 +4649,7 @@ function setNumBadge(sel, n, labelOverride) {
 function renderHomePlayBtn() {
   const playBtn = $('#bPlay');
   if (!playBtn || !save) return;
-  const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
+  const isFirst = (gotCount() === 0 && !save.settings.dev) || !!G.firstSim;
   if (isFirst) { playBtn.textContent = '▶ さっそくあそぶ'; return; }
   const willLoadNext = G.clearShown || !G.level || (G.run && G.run.done);
   const resuming = !willLoadNext && !!(G.heartPaid || (G.level && G.level.custom));
@@ -4653,7 +4678,7 @@ function showHeroBubble(text, ms) {
   heroBubbleTimer = setTimeout(() => bbl.classList.remove('on'), ms || 2600);
 }
 function renderTitle() {
-  const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
+  const isFirst = (gotCount() === 0 && !save.settings.dev) || !!G.firstSim;
   const ovT = $('#ov-title');
   if (ovT) ovT.classList.toggle('first-run', isFirst);
   if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
@@ -6127,12 +6152,12 @@ function drawSkinPrev(cv, t) {
 /* ================= UI ================= */
 // 上に出るひとことヒント：[何手目から, 何手目まで, 文]。チュートリアル中は出さない
 const TIPS = {
-  1: [[3, 9, '🍓 外側から順番に運んで、中のきいろのタネもぜんぶ運ぼう！']],
-  2: [[3, 9, '🐱 外側をあけると、スロットで待つ「z」箱が自動で動き出すよ！']],
-  3: [[1, 9, '⭐ 3列から届く箱を選ぼう！続けて運ぶとコンボで速くなるよ！']],
-  4: [[0, 4, '🐶 奥の箱は先置きOK！道があくと自動で連鎖ボーナスになるよ']],
-  5: [[0, 4, '💤 のおやすみ箱が5つたまると渋滞ストップ！気をつけてね']],
-  6: [[0, 3, '⏪ 渋滞しても「もどす」で解ける所まで一気に戻れるよ']]
+  1: [[3, 9, '🌸 外側から運んで、まんなかのきいろも運ぼう！']],
+  2: [[3, 9, '🐥 外側をあけると、スロットの「z」箱が自動で動くよ！']],
+  3: [[1, 9, '🐟 3列から外側の箱を選んで運ぼう！']],
+  4: [[0, 4, '🍓 ここから本格パズル！奥の箱の先置きも使えるよ']],
+  5: [[0, 4, '💤 のおやすみ箱が5つたまると渋滞ストップ！']],
+  6: [[0, 3, '⏪ 渋滞しても「もどす」で一気に戻れるよ']]
 };
 const hudCache = { lv: '', st: '', name: '', left: '', w: '', dis: null, coin: -1 };
 function updateHUD() {
@@ -6908,33 +6933,32 @@ function showMicroGuide(key, ico, title, sub, sec) {
   if (!_mgState.active) _mgPresentNext();
 }
 const LESSONS = {
-  // ---- Lv.1 いちご（10×10）：ゲームのゴール・箱の色と数・巣穴への運搬・外から中への基本操作をステップバイステップで体験 ----
+  // ---- Lv.1 おはな（10×10）：ゴール・色と数・巣穴・外から中への基本操作を短文ステップで体験 ----
   basic: { lv: 1, steps: () => [
-    { at: TR.board, queen: true, t: '<b>🍓 ありんこ王国へようこそ！</b><br>このキャンディを<b>ぜんぶ運べばクリア</b>よ。<br>アリたちに指示を出してあげてね♪' },
-    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① 「' + tutColName() + '」の箱をタップ！</b><br>おなじ色のアリが出動して、<br><b>' + tutColNum() + 'こ</b>キャンディを運ぶよ！' },
-    { delay: 1.25, at: TR.nest, t: '<b>🏠 女王さまの巣穴へお届け！</b><br>運んだキャンディは巣穴にたまるよ。<br>ぜんぶ運びきるとステージクリア！' },
-    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>② つぎの箱もタップしよう！</b><br>アリがとどくのは<b>外から道が通る場所だけ</b>。<br>外側からどんどん運んでいこう！' },
-    { mode: 'tap', col: tutCol, at: tcol, delay: 0.85, t: () => '<b>③ 外側をあけて中へ進もう！</b><br>外側の<b>' + tutColName() + '</b>を運ぶと、<br>中にある<b>きいろのタネ</b>にも道が開くよ！' },
-    { delay: 1.0, at: TR.board, t: '<b>🎉 やり方はバッチリ！</b><br>残りの箱も自由にタップして、<br>いちごのキャンディをぜんぶ運ぼう！' }
+    { at: TR.board, queen: true, t: '<b>🌸 キャンディをぜんぶ運ぼう！</b><br>ぜんぶ運びきればクリアよ♪' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① 「' + tutColName() + '」の箱をタップ！</b><br>同じ色のアリが<b>' + tutColNum() + 'こ</b>運ぶよ' },
+    { delay: 1.2, at: TR.nest, t: '<b>🏠 巣穴へお届け！</b><br>ぜんぶ巣穴に運べばクリアだよ' },
+    { mode: 'tap', col: tutCol, at: tcol, t: '<b>② 外側から順番に運ぼう！</b><br>外から通れる場所だけ運べるよ' },
+    { mode: 'tap', col: tutCol, at: tcol, delay: 0.85, t: '<b>③ まんなかへ道を開こう！</b><br>外側を運ぶと中の<b>きいろ</b>にも届くよ' },
+    { delay: 0.95, at: TR.board, t: '<b>🎉 あとは自由に運ぼう！</b><br>残りをぜんぶ運んでクリアしてね' }
   ] },
-  // ---- Lv.2 ねこ（12×12）：5つのスロット・届かない箱の「z」待機・外側をあけて自動で目覚める先読み連鎖を実体験 ----
+  // ---- Lv.2 あひる（12×12）：5つのスロット・届かない箱の「z」待機・道が開くと自動で目覚める連鎖を体験 ----
   slots: { lv: 1, steps: () => [
-    { at: TR.slots, t: '<b>📦 ステージ2：スロットを覚えよう！</b><br>タップした箱は<b>5つのスロット</b>に入るよ。<br>ぜんぶ運びきるとスロットはすぐ空になるんだ！' },
-    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① まずは外側の箱をタップ！</b><br><b>' + tutColName() + '</b>は外から届くから、<br>運びおわるとスロットが空くよ！' },
-    { mode: 'tap', col: tutCol, at: tcol, delay: 0.9, t: () => '<b>② つぎは奥の「' + tutColName() + '」をタップ！</b><br>まだ外側がふさがっている箱を押すと、<br>どうなるか見てみよう！' },
-    { delay: 0.75, at: TR.waitSlot, t: '<b>💤 届かない箱は「z」で待機！</b><br>道があくまでスロットで待つよ。<br><b>5つ全部うまると渋滞ストップ</b>だから注意！' },
-    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>③ 道を開けて起こしてあげよう！</b><br>外側の<b>' + tutColName() + '</b>を運ぶと、<br>待っていたアリさんが<b>自動で飛び出す</b>よ！' },
-    { delay: 1.3, at: TR.board, t: '<b>⚡ ナイス連携！</b><br>待つ箱をこうして起こすと<b>連鎖ボーナス</b>もGET！<br>あとは自由にクリアしよう！' }
+    { at: TR.slots, t: '<b>📦 スロットは5つまで！</b><br>タップした箱はここに入って出動するよ' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① 外側の「' + tutColName() + '」をタップ！</b><br>ぜんぶ運ぶとスロットが空くよ' },
+    { mode: 'tap', col: tutCol, at: tcol, delay: 0.85, t: () => '<b>② 奥の「' + tutColName() + '」をタップ！</b><br>届かない箱はどうなるかな？' },
+    { delay: 0.75, at: TR.waitSlot, t: '<b>💤 届かないと「z」で待機！</b><br><b>5つ全部うまると渋滞</b>だから注意' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>③ 「' + tutColName() + '」で道を開こう！</b><br>道が開くと待機箱が自動で飛び出すよ' },
+    { delay: 1.25, at: TR.board, t: '<b>⚡ ナイス連携！</b><br>あとは自由にクリアしてみよう！' }
   ] },
-  // ---- Lv.3 ヒトデ（12×12）：3列パズル・コンボ＆タイム★★★・もどすボタンの安心ガイド ----
+  // ---- Lv.3 さかな（12×12）：3列パズル＆もどすの安心ガイド（超コンパクト） ----
   star: { lv: 1, steps: () => [
-    { at: TR.tray, t: '<b>⭐ ステージ3：3列にパワーアップ！</b><br>箱が<b>3列</b>になったよ！<br>外から届く箱を見極めて選んでみよう♪' },
-    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① 外から届く箱をタップ！</b><br>まずは<b>' + tutColName() + '</b>からスタート！<br>続けて運ぶと<b>コンボ</b>で足が速くなるよ！' },
-    { delay: 0.95, at: () => elRect('#timeTxt', 4), t: '<b>⏱️ タイムで★★★を目指そう！</b><br>もし渋滞しても<b>↶もどす</b>でやり直せるよ。<br>さっそくクリアしてみよう！' }
+    { at: TR.tray, t: '<b>🐟 箱が3列になったよ！</b><br>外から届く箱を選んで運ぼう' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① まずは「' + tutColName() + '」をタップ！</b><br>迷ったら<b>↶もどす</b>も使えるよ' }
   ] },
-  // ---- Lv.4 いぬ（20×20）：チュートリアル卒業＆本格ステージ突入 ----
+  // ---- Lv.4 いちご（18×18）：チュートリアル卒業＆本格ステージ突入 ----
   read: { lv: 1, steps: () => [
-    { at: TR.board, queen: true, t: '<b>👑 チュートリアル完了ですわ！</b><br>ここからは本格的な大きな絵に挑戦よ。<br>外側から道を開いて、先読み連鎖もねらってみてね♪' }
+    { at: TR.board, queen: true, t: '<b>👑 チュートリアル完了ですわ！</b><br>ここからは本格的な絵に挑戦よ♪' }
   ] },
   hold: { lv: 1, steps: () => [
     { mode: 'hold', col: tutCol, at: tcol, t: '<b>✋ 長押しプレビュー解放！</b><br>箱を<b>長押し</b>すると、運べるキャンディが光るよ' },
@@ -7032,10 +7056,11 @@ const Tut = {
     Sound.deny(); haptic(15);
   },
   hide() { this.st = 'off'; if (this.el) this.el.root.classList.remove('on', 'act'); },
-  // はじめての場面を見つけたら、説明を予約する（プレイ中の爽快イベントは止めないマイクロガイドで案内）
+  // はじめての場面を見つけたら、説明を予約する（序盤1〜3面はパズル集中を優先し、Lv.4以降で解放案内）
   poll() {
     const ov = G.overlay || null;
-    if (!ov && G.s && !G.loading) {
+    const pos = G.levelId ? posOf(G.levelId) : 0;
+    if (!ov && G.s && !G.loading && pos >= 4) {
       if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！', 5.5);
       if (G.gold.size && TR.gold()) showMicroGuide('gold', '✨', '金のキャンディ発見！', '運ぶとクリア時に🪙+15ボーナス', 5.5);
       const mgBusy = _mgState.active || _mgState.queue.length > 0;
@@ -7046,8 +7071,8 @@ const Tut = {
       }
     }
     if (ov === 'jam') this.add('jam');
-    else if (ov === 'clear') this.add('coins');
-    else if (ov === 'title' && gotCount() >= 1) this.add('home');
+    else if (ov === 'clear' && pos >= 4) this.add('coins');
+    else if (ov === 'title' && gotCount() >= 3) this.add('home');
     else if (ov === 'colony') this.add('queen');
     else if (ov === 'missions') this.add('missions');
     else if (ov === 'skins') this.add('skins');

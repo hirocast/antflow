@@ -410,7 +410,7 @@ function ensureLevel(id, cb) {
 /* ================= セーブ ================= */
 function defaultSave(devFlag) {
   return {
-    level: 1,
+    level: idAt(1),
     maxLevel: 1,
     cleared: {},
     newArts: [],
@@ -419,10 +419,11 @@ function defaultSave(devFlag) {
   };
 }
 function normalizeSave(s, devFlag) {
-  s.level = clamp(s.level || 1, 1, TOTAL);
+  s.level = clamp(s.level || idAt(1), 1, TOTAL);
   s.maxLevel = clamp(s.maxLevel || 1, 1, TOTAL);
   if (!s.cleared || typeof s.cleared !== 'object') s.cleared = {};
   for (const k in s.cleared) if (+k > TOTAL) delete s.cleared[k];
+  if (Object.keys(s.cleared).length === 0 && s.maxLevel <= 1) s.level = idAt(1);
   s.newArts = (Array.isArray(s.newArts) ? s.newArts : []).filter(i => i >= 1 && i <= TOTAL);
   if (!s.settings || typeof s.settings !== 'object') s.settings = {};
   s.settings.dev = !!devFlag;
