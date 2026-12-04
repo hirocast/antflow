@@ -1093,6 +1093,41 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .heart-opt .hp-cost{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#fff1d6;border:1.5px solid #e6b873;color:#7a4400;font-size:11.5px;font-weight:900;white-space:nowrap}
  .heart-opt.free .hp-cost{background:#22a06b;border-color:#15803d;color:#fff}
  .heart-tip{font-size:10.5px;font-weight:800;color:#9a5876;background:#fff7fa;border:1.5px dashed #ffc4d8;border-radius:10px;padding:6px 8px;margin-bottom:10px;line-height:1.45}
+
+ /* === Phase 3: サブ画面共通HUD・報酬フライ演出・出撃じゅんびシート === */
+ #subResHud{position:fixed;left:46%;top:max(1px,calc(env(safe-area-inset-top,0px) - 34px));transform:translateX(-50%);z-index:25;display:none;align-items:center;gap:4px;pointer-events:auto}
+ #subResHud.on{display:inline-flex}
+ .subres-btn{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:2px solid #fff;background:linear-gradient(180deg,#fffef8,#fff1d4);box-shadow:0 2px 0 rgba(160,110,70,.24),0 3px 8px rgba(70,40,65,.14);color:#6e3f00;font:900 11px/1.1 var(--rf);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;transition:transform .12s}
+ .subres-btn:active{transform:translateY(1px)}
+ .subres-btn.heart{background:linear-gradient(180deg,#fff5f9,#ffd9e9);color:#b82058}
+ .subres-btn.heart.low{border-color:#ff4d7d;color:#a0143c}
+ @media (max-width:365px){
+  .subres-btn{padding:3px 6px;font-size:10px}
+ }
+ /* 報酬フライ粒子＆HUDバウンス */
+ .fly-tok{position:fixed;left:0;top:0;z-index:98;pointer-events:none;font-size:22px;line-height:1;filter:drop-shadow(0 3px 6px rgba(60,20,50,.35));will-change:transform,opacity}
+ .fly-tok svg{width:24px;height:22px;display:block;overflow:visible}
+ .hud-bump{animation:hudBumpPop .36s cubic-bezier(.34,1.56,.64,1)!important}
+ @keyframes hudBumpPop{0%{transform:scale(1)}45%{transform:scale(1.18);filter:brightness(1.15)}100%{transform:scale(1);filter:brightness(1)}}
+ /* 出撃じゅんびシート（高難度・遠征・きょうのチャレンジ） */
+ #ov-prep{z-index:47;background:rgba(40,18,48,.66)!important;padding:14px!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+ #ov-prep .card{width:min(92vw,356px)!important;max-width:356px!important;height:auto!important;max-height:min(86dvh,560px)!important;border:3.5px solid #ff9ec4!important;border-radius:22px!important;box-shadow:0 0 0 3px #fff,0 14px 32px rgba(50,20,60,.4)!important;padding:16px 14px 14px!important;background:linear-gradient(180deg,#fffdf8,#fff2f7)!important;text-align:center}
+ #ov-prep .cfrow .big{height:50px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:15px}
+ .prep-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(180deg,#ff6da5,#e23878);color:#fff;font:900 11px var(--rf);margin-bottom:5px;box-shadow:0 2px 0 #b8245a}
+ .prep-badge.exp{background:linear-gradient(180deg,#ffb830,#e08600);box-shadow:0 2px 0 #a86000}
+ .prep-badge.daily{background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 2px 0 #0369a1}
+ .prep-title{font:900 17px/1.25 var(--rf);color:#5c2444;margin:2px 0 3px}
+ .prep-sub{font:800 11.5px/1.35 var(--rf);color:#8d5a74;margin:0 0 10px}
+ .prep-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+ .prep-stat{background:#fff;border:2px solid #f5d2e2;border-radius:13px;padding:7px 4px;box-shadow:0 2px 0 #efd0df}
+ .prep-stat small{display:block;font-size:9.5px;font-weight:800;color:#96647d;margin-bottom:2px}
+ .prep-stat b{display:block;font-size:13px;font-weight:900;color:#5a2442;white-space:nowrap}
+ .prep-hearts{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-radius:14px;background:#fff5f9;border:1.5px solid #ffd0e2;margin-bottom:11px}
+ .prep-hearts .hb-slot,.prep-hearts .hb-slot svg{width:24px;height:22px}
+ .prep-hearts .ph-cost{margin-left:4px;padding:2px 8px;border-radius:999px;background:#7a2650;color:#fff;font:900 11px var(--rf);white-space:nowrap}
+ .prep-hearts .ph-cost.zero{background:#dc2626}
+ .prep-skip{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;font:800 11px var(--rf);color:#8a5d74;cursor:pointer;user-select:none}
+ .prep-skip input{width:15px;height:15px;accent-color:#ff5c93;margin:0}
 `;
   document.head.appendChild(st);
 })();
@@ -1760,7 +1795,22 @@ function handleTalkLikeClick(e) {
         '<div class="hb-meta"><span class="hb-pill max" id="fxHeartPill">✨ MAX</span></div>' +
       '</div>' +
     '</div>' +
-    '<div id="heartMagicLayer" aria-hidden="true"></div>');
+    '<div id="heartMagicLayer" aria-hidden="true"></div>' +
+    '<div id="subResHud" aria-label="所持コイン・ハート">' +
+      '<button type="button" class="subres-btn" id="subResCoinBtn">🪙 <b id="subResCoins">0</b> ＋</button>' +
+      '<button type="button" class="subres-btn heart" id="subResHeartBtn">❤️ <b id="subResHearts">5/5</b></button>' +
+    '</div>' +
+    '<div class="ov" id="ov-prep" role="dialog" aria-modal="true" aria-label="出撃じゅんび">' +
+      '<div class="card">' +
+        '<div class="prep-badge" id="prepBadge">⚡ ステージ確認</div>' +
+        '<div class="prep-title" id="prepTitle">Lv.15 ステージ</div>' +
+        '<div class="prep-sub" id="prepSub"></div>' +
+        '<div class="prep-stats" id="prepStats"></div>' +
+        '<div class="prep-hearts" id="prepHearts"></div>' +
+        '<div class="cfrow"><button type="button" class="big sec" id="bPrepCancel">もどる</button><button type="button" class="big pulse" id="bPrepGo">▶ スタート！</button></div>' +
+        '<label class="prep-skip"><input type="checkbox" id="chkPrepSkip"><span>次回から確認せずすぐ遊ぶ</span></label>' +
+      '</div>' +
+    '</div>');
 })();
 
 /* ================= 効果音の追加（sound.js は変更不要） ================= */
@@ -1972,6 +2022,7 @@ function updateHeartUI() {
   syncHearts(true);
   const h = save.hearts, sec = heartNextSec();
   renderHeartBarDOM($('#homeHeartSlots'), $('#homeHeartPill'), $('#homeHeartBar'), $('#homeHeartDot'), h, sec);
+  if (typeof updateSubResHud === 'function') updateSubResHud();
   if (G.overlay === 'title' && typeof renderHomePlayBtn === 'function') renderHomePlayBtn();
   if (G.overlay === 'heart') renderHeartModal();
 }
@@ -2148,25 +2199,154 @@ function spendHeartForPlay(opts, onOk) {
     save.heartFreeDay = today;
     grantHearts(3, false);
     Sound.nice(); haptic(16);
+    flyRewardToHud('heart', 3, bFree);
     Fx.burst(innerWidth / 2, innerHeight * 0.35, 36, 260, ['star', 'dot']);
     toast('❤️ おうえん補給でハート +3 ゲット！', 2600);
     if (_heartUI.pendingAction) closeHeartModal(true);
     else renderHeartModal();
   });
-  const buyH = (n, cost) => {
+  const buyH = (n, cost, btnEl) => {
     if (save.coins < cost) { toast('🪙 コインがたりないよ！', 2200); return; }
     save.coins -= cost;
     grantHearts(n, false);
     updateCoins(false);
     Sound.coin(); haptic(16);
+    flyRewardToHud('heart', n, btnEl);
     toast('❤️ ハート +' + n + ' 回復したよ！', 2400);
     if (_heartUI.pendingAction) closeHeartModal(true);
     else renderHeartModal();
   };
   const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
-  if (b1) b1.addEventListener('click', () => buyH(1, HEART_COIN_1));
-  if (b5) b5.addEventListener('click', () => buyH(5, HEART_COIN_5));
+  if (b1) b1.addEventListener('click', () => buyH(1, HEART_COIN_1, b1));
+  if (b5) b5.addEventListener('click', () => buyH(5, HEART_COIN_5, b5));
   setInterval(() => { if (save && save.hearts < HEART_MAX && !_heartUI.consuming) updateHeartUI(); }, 1000);
+})();
+
+/* ================= Phase 3: サブ画面共通HUD・報酬フライ演出・出撃じゅんび ================= */
+function updateSubResHud() {
+  if (!save) return;
+  const cEl = $('#subResCoins'), hEl = $('#subResHearts'), hb = $('#subResHeartBtn');
+  if (cEl) cEl.textContent = (save.coins || 0).toLocaleString();
+  const h = syncHearts(false);
+  if (hEl) hEl.textContent = h > HEART_MAX ? (HEART_MAX + '+' + (h - HEART_MAX)) : (h + '/' + HEART_MAX);
+  if (hb) hb.classList.toggle('low', h <= 1);
+}
+function flyRewardToHud(type, count, originEl) {
+  try {
+    const n = clamp(Math.round(count || 5), 3, 7);
+    let sx = innerWidth * 0.5, sy = innerHeight * 0.46;
+    if (originEl && typeof originEl.getBoundingClientRect === 'function') {
+      const or = originEl.getBoundingClientRect();
+      if (or.width > 0 && or.height > 0) { sx = or.left + or.width * 0.5; sy = or.top + or.height * 0.5; }
+    }
+    let targetEl = null;
+    if (type === 'heart') {
+      const cands = G.overlay === 'heart'
+        ? ['#heartIcons', '#homeHeartBar']
+        : (G.overlay === 'title' ? ['#homeHeartBar'] : ['#subResHeartBtn', '#homeHeartBar']);
+      for (const s of cands) { const e = $(s); if (e && e.getBoundingClientRect().width > 0) { targetEl = e; break; } }
+    } else {
+      const cands = G.overlay === 'title'
+        ? ['#titleInfo [data-hub="shop"]', '#coinPill']
+        : ['#subResCoinBtn', '#coinPill', '#titleInfo [data-hub="shop"]'];
+      for (const s of cands) { const e = $(s); if (e && e.getBoundingClientRect().width > 0) { targetEl = e; break; } }
+    }
+    let tx = innerWidth * 0.5, ty = 26;
+    if (targetEl) {
+      const tr = targetEl.getBoundingClientRect();
+      if (tr.width > 0 && tr.height > 0) { tx = tr.left + tr.width * 0.5; ty = tr.top + tr.height * 0.5; }
+    }
+    const bumpTarget = () => {
+      if (!targetEl) return;
+      targetEl.classList.remove('hud-bump');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('hud-bump');
+      setTimeout(() => targetEl.classList.remove('hud-bump'), 400);
+    };
+    for (let i = 0; i < n; i++) {
+      const tok = document.createElement('div');
+      tok.className = 'fly-tok';
+      tok.innerHTML = type === 'heart' ? heartSvgHtml(true) : (type === 'ticket' ? '🎟️' : '🪙');
+      document.body.appendChild(tok);
+      const spreadX = (Math.random() - 0.5) * 68;
+      const spreadY = (Math.random() - 0.5) * 34;
+      const mx = (sx + tx) * 0.5 + spreadX * 1.15;
+      const my = Math.min(sy, ty) - 24 + spreadY;
+      const delay = i * 48;
+      if (typeof tok.animate === 'function') {
+        const anim = tok.animate([
+          { transform: 'translate(' + (sx - 12).toFixed(1) + 'px,' + (sy - 12).toFixed(1) + 'px) scale(.4)', opacity: 0 },
+          { transform: 'translate(' + (sx + spreadX * 0.6 - 12).toFixed(1) + 'px,' + (sy + spreadY * 0.6 - 16).toFixed(1) + 'px) scale(1.18)', opacity: 1, offset: 0.22 },
+          { transform: 'translate(' + (mx - 12).toFixed(1) + 'px,' + (my - 12).toFixed(1) + 'px) scale(1.02)', opacity: 1, offset: 0.62 },
+          { transform: 'translate(' + (tx - 12).toFixed(1) + 'px,' + (ty - 12).toFixed(1) + 'px) scale(.55)', opacity: 0.2 }
+        ], { duration: 540, delay, easing: 'cubic-bezier(.22,.85,.35,1)', fill: 'both' });
+        anim.onfinish = () => {
+          tok.remove();
+          if (i === 0 || i === n - 1) bumpTarget();
+        };
+      } else {
+        setTimeout(() => { tok.remove(); if (i === n - 1) bumpTarget(); }, 300 + delay);
+      }
+    }
+  } catch (e) {}
+}
+const _prepUI = { retOv: 'title', onStart: null };
+function openPrepSheet(cfg, onStart) {
+  cfg = cfg || {};
+  const skip = !!(save && save.settings && save.settings.skipPrep);
+  if (skip || G.auto || G.firstSim || (typeof isDevMode === 'function' && isDevMode())) {
+    onStart();
+    return;
+  }
+  _prepUI.retOv = cfg.retOv != null ? cfg.retOv : (G.overlay || 'title');
+  _prepUI.onStart = onStart;
+  const badgeEl = $('#prepBadge'), titleEl = $('#prepTitle'), subEl = $('#prepSub'), statsEl = $('#prepStats'), hEl = $('#prepHearts'), goEl = $('#bPrepGo'), chk = $('#chkPrepSkip');
+  if (badgeEl) {
+    badgeEl.className = 'prep-badge' + (cfg.kind ? ' ' + cfg.kind : '');
+    badgeEl.textContent = cfg.badge || '⚡ 出撃じゅんび';
+  }
+  if (titleEl) titleEl.textContent = cfg.title || 'ステージ挑戦';
+  if (subEl) subEl.textContent = cfg.sub || '';
+  if (statsEl) {
+    const items = cfg.stats || [];
+    statsEl.innerHTML = items.map(it => '<div class="prep-stat"><small>' + it[0] + '</small><b>' + it[1] + '</b></div>').join('');
+  }
+  const h = syncHearts(true);
+  if (hEl) {
+    let html = '';
+    for (let i = 0; i < HEART_MAX; i++) {
+      const on = i < h;
+      html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '">' + heartSvgHtml(on) + '</span>';
+    }
+    html += h >= 1 ? '<span class="ph-cost">消費 ❤️1</span>' : '<span class="ph-cost zero">💔 不足</span>';
+    hEl.innerHTML = html;
+  }
+  if (goEl) goEl.innerHTML = h >= 1 ? '▶ スタート！ <span class="play-hcost">❤️1</span>' : '❤️ 回復してスタート';
+  if (chk) chk.checked = !!(save && save.settings && save.settings.skipPrep);
+  showOv('prep');
+}
+(function bindPhase3Events() {
+  const cBtn = $('#subResCoinBtn'), hBtn = $('#subResHeartBtn');
+  if (cBtn) cBtn.addEventListener('click', () => { Sound.tap(); if (G.overlay !== 'shop') openShop(G.overlay || 'title'); });
+  if (hBtn) hBtn.addEventListener('click', () => { Sound.tap(); openHeartModal({ retOv: G.overlay || 'title' }); });
+  const bCancel = $('#bPrepCancel'), bGo = $('#bPrepGo'), chk = $('#chkPrepSkip');
+  if (chk) chk.addEventListener('change', () => {
+    if (!save.settings) save.settings = {};
+    save.settings.skipPrep = !!chk.checked;
+    persist();
+  });
+  if (bCancel) bCancel.addEventListener('click', () => {
+    Sound.tap();
+    const ret = _prepUI.retOv;
+    _prepUI.onStart = null;
+    if (ret) showOv(ret); else hideOv();
+  });
+  if (bGo) bGo.addEventListener('click', () => {
+    const fn = _prepUI.onStart, ret = _prepUI.retOv;
+    _prepUI.onStart = null;
+    if (ret) showOv(ret); else hideOv();
+    if (typeof fn === 'function') fn();
+  });
 })();
 function metaInit(force) {
   for (const k in META_DEF) {
@@ -2500,6 +2680,8 @@ function claimBingo() {
   Sound.fanfare();
   haptic(20);
   Fx.burst(innerWidth / 2, innerHeight * 0.35, 70, 420, ['star', 'conf', 'dot']);
+  if (tot.c > 0) flyRewardToHud('coin', Math.min(7, Math.max(4, Math.ceil(tot.c / 150))), $('#bBingoClaim'));
+  if (tot.t > 0) flyRewardToHud('ticket', Math.min(5, tot.t + 2), $('#bBingoClaim'));
   toast('🎯 ビンゴ報酬ゲット！ ' + fmtReward(tot), 3200);
   updateCoins(true);
   renderBingo();
@@ -2549,6 +2731,7 @@ function updateCoins(bump) {
   $('#coinTxt').textContent = showRunCoins() ? runEarnedCoins(G.run) : save.coins;
   if (bump) { const p = $('#coinPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
   refreshPrices();
+  if (typeof updateSubResHud === 'function') updateSubResHud();
   if (G.overlay === 'title') renderTitle();
 }
 // 支払い：使い放題パス・むりょう回数・無料チケット → コインの順に使う（もどすはコイン購入不可）
@@ -2685,13 +2868,24 @@ function loadLevel(id, opts) {
 }
 function startExpedition() {
   const stages = typeof pickExpeditionStages === 'function' ? pickExpeditionStages() : [idAt(5), idAt(25), idAt(60)];
-  spendHeartForPlay({ id: stages[0] }, () => {
-    G.expedition = { active: true, stages, round: 0, buffs: {}, buffList: [] };
-    G.dailyChallenge = null; G.rivalChallenge = null;
-    G.reveal = null; G.clearTok++;
-    hideOv();
-    loadLevel(stages[0], { exp: true });
-    toast('🏕️ ひだまり遠征 スタート！全3戦を制覇して豪華報酬をゲットしよう！', 3400);
+  const a1 = getArt(stages[0]);
+  const pk = perks();
+  const freeU = hasUndoSub() ? '♾️パス' : ((pk.freeUndo || 1) + '回');
+  openPrepSheet({
+    kind: 'exp',
+    badge: '🏕️ ひだまり遠征',
+    title: '全3戦バフ連戦チャレンジ',
+    sub: '第1戦：Lv.' + posOf(stages[0]) + (a1 ? '「' + a1.theme + '」' : '') + '（第2・3戦はハート消費なし！）',
+    stats: [['⚔️ ラウンド', '全3戦'], ['↶ 無料もどす', freeU], ['✨ 遠征特典', '毎回バフ3択']]
+  }, () => {
+    spendHeartForPlay({ id: stages[0] }, () => {
+      G.expedition = { active: true, stages, round: 0, buffs: {}, buffList: [] };
+      G.dailyChallenge = null; G.rivalChallenge = null;
+      G.reveal = null; G.clearTok++;
+      hideOv();
+      loadLevel(stages[0], { exp: true });
+      toast('🏕️ ひだまり遠征 スタート！全3戦を制覇して豪華報酬をゲットしよう！', 3400);
+    });
   });
 }
 function openExpBuffModal() {
@@ -2735,14 +2929,25 @@ window.AF_startDailyChallenge = function (stagePos, dayId) {
   const id = idAt(pos);
   const dId = String(dayId || dayKey(0));
   const rule = typeof getDailyRule === 'function' ? getDailyRule(dId) : null;
-  spendHeartForPlay({ id }, () => {
-    G.dailyChallenge = { dayId: dId, stagePos: pos, levelId: id, rule };
-    G.rivalChallenge = null;
-    G.expedition = null;
-    G.reveal = null; G.clearTok++;
-    hideOv();
-    loadLevel(id, { daily: true });
-    toast(rule ? ('⚡ きょうのチャレンジ（Lv.' + pos + '）｜' + rule.ico + ' ' + rule.name + '！') : ('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！'), 3200);
+  const art = getArt(id);
+  const pk = perks();
+  const freeU = hasUndoSub() ? '♾️パス' : ((pk.freeUndo || 1) + '回');
+  openPrepSheet({
+    kind: 'daily',
+    badge: '⚡ きょうのチャレンジ',
+    title: 'Lv.' + pos + (art ? '「' + art.theme + '」の絵' : ''),
+    sub: rule ? (rule.ico + ' 特別ルール：' + rule.name) : '本日の特別ステージに挑戦しよう！',
+    stats: [['📐 盤面', art ? (art.W + '×' + art.H) : '特別'], ['↶ 無料もどす', freeU], ['🏆 記録', '日間順位']]
+  }, () => {
+    spendHeartForPlay({ id }, () => {
+      G.dailyChallenge = { dayId: dId, stagePos: pos, levelId: id, rule };
+      G.rivalChallenge = null;
+      G.expedition = null;
+      G.reveal = null; G.clearTok++;
+      hideOv();
+      loadLevel(id, { daily: true });
+      toast(rule ? ('⚡ きょうのチャレンジ（Lv.' + pos + '）｜' + rule.ico + ' ' + rule.name + '！') : ('⚡ きょうのチャレンジ（Lv.' + pos + '）スタート！'), 3200);
+    });
   });
 };
 function pickGold(L) {
@@ -3060,13 +3265,19 @@ function syncQuickFbVis() {
   const b = $('#bQuickFb');
   const ov = G.overlay;
   if (b) {
-    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup' || ov === 'heart';
+    const hideFb = !ov || ov === 'title' || ov === 'feedback' || ov === 'confirm' || ov === 'load' || ov === 'daily' || ov === 'lvup' || ov === 'heart' || ov === 'prep';
     b.classList.toggle('on', !hideFb);
   }
   const bk = $('#bQuickBack');
   if (bk) {
-    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup' || ov === 'heart';
+    const hideBk = !ov || ov === 'title' || ov === 'load' || ov === 'confirm' || ov === 'daily' || ov === 'award' || ov === 'jam' || ov === 'lvup' || ov === 'heart' || ov === 'prep';
     bk.classList.toggle('on', !hideBk);
+  }
+  const sr = $('#subResHud');
+  if (sr) {
+    const showSubRes = ov === 'colony' || ov === 'missions' || ov === 'mis' || ov === 'bingo' || ov === 'skins' || ov === 'shop' || ov === 'album' || ov === 'arcade' || ov === 'ranking' || ov === 'rank';
+    sr.classList.toggle('on', showSubRes);
+    if (showSubRes && typeof updateSubResHud === 'function') updateSubResHud();
   }
 }
 function resetRootScroll() {
@@ -5702,20 +5913,42 @@ function toast(msg, ms) {
 function startPlay() {
   if (typeof Sound !== 'undefined' && Sound.unlock) Sound.unlock();
   if (G.loading) { showOv('load'); return; }
+  const runWithPrep = (targetId, launch) => {
+    const pos = posOf(targetId);
+    if (pos >= 15 && !G.firstSim) {
+      const art = getArt(targetId);
+      const pk = perks();
+      const freeU = hasUndoSub() ? '♾️パス' : ((pk.freeUndo || 1) + '回');
+      const fevPct = Math.min(85, Math.round((save.feverG || 0) * 100) + Math.min(25, (G.streak || 0) * 5));
+      const starLbl = pos >= 24 ? '★5 むずかしい' : '★4 ちょいむず';
+      openPrepSheet({
+        badge: '🔥 ' + starLbl,
+        title: 'Lv.' + pos + (art ? (save.cleared[targetId] ? '「' + art.n + '」' : '「' + art.theme + '」の絵') : ''),
+        sub: art ? ('盤面 ' + art.W + '×' + art.H + ' ｜ じっくり先読みして挑もう！') : 'じっくり先読みして挑もう！',
+        stats: [['📐 盤面', art ? (art.W + '×' + art.H) : '特大'], ['↶ 無料もどす', freeU], ['🔥 開始FEVER', fevPct + '%']]
+      }, launch);
+      return;
+    }
+    launch();
+  };
   if (G.clearShown || !G.level || (G.run && G.run.done)) {
     const targetId = G.firstSim ? idAt(1) : save.level;
-    spendHeartForPlay({ id: targetId }, () => {
-      G.reveal = null; G.clearTok++;
-      hideOv();
-      loadLevel(targetId);
+    runWithPrep(targetId, () => {
+      spendHeartForPlay({ id: targetId }, () => {
+        G.reveal = null; G.clearTok++;
+        hideOv();
+        loadLevel(targetId);
+      });
     });
     return;
   }
   if (!G.heartPaid && !(G.level && G.level.custom)) {
-    spendHeartForPlay({ id: G.levelId }, () => {
-      G.heartPaid = true;
-      G.lastTapT = G.rt;
-      hideOv(); updateTip();
+    runWithPrep(G.levelId, () => {
+      spendHeartForPlay({ id: G.levelId }, () => {
+        G.heartPaid = true;
+        G.lastTapT = G.rt;
+        hideOv(); updateTip();
+      });
     });
     return;
   }
@@ -7058,6 +7291,11 @@ window.addEventListener('keydown', e => {
       closeHeartModal(false);
       return;
     }
+    if (G.overlay === 'prep' && k === 'escape') {
+      e.preventDefault();
+      if ($('#bPrepCancel')) $('#bPrepCancel').click();
+      return;
+    }
     if (k === 'escape') {
       if (['settings', 'album', 'dev', 'view'].includes(G.overlay)) back();
       else if (['colony', 'missions', 'skins', 'bingo'].includes(G.overlay)) closeMeta();
@@ -7289,7 +7527,7 @@ function claimDailyReward() {
   }
 }
 on('#bDayOk', () => { claimDailyReward(); startPlay(); });
-on('#bDayHome', () => { claimDailyReward(); showOv('title'); });
+on('#bDayHome', () => { claimDailyReward(); showOv('title'); setTimeout(() => { flyRewardToHud('coin', 6); flyRewardToHud('heart', 4); }, 80); });
 on('#bNext', () => {
   if (G.nextBusy) return;
   G.nextBusy = true; $('#bNext').disabled = true;
@@ -8135,7 +8373,7 @@ layout();
     'bgm-builtin': '#bBgmBuiltinBack', jukebox: '#bJukeboxClose', inbox: '#bInboxClose', clear: '#bClearHome',
     help: '#bHelpClose', dev: '#bDevClose', feedback: '#bFbClose',
     contest: '#bCtClose', 'contest-judge': '#bDjClose', ranking: '#bRankClose', a2hs: '#bA2hsClose', transfer: '#bTrClose',
-    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk', heart: '#bHeartClose',
+    arcade: '#bArcadeClose', challenge: '#bChalCancel', 'exp-buff': '#bExpQuit', lvup: '#bLvUpOk', heart: '#bHeartClose', prep: '#bPrepCancel',
     posthelp: '#bPostBack', 'bgm-posthelp': '#bBgmPostBack', stageerr: '#bStImpClose'
   };
   qbk.addEventListener('click', () => {
