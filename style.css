@@ -43,7 +43,7 @@ footer{flex:0 0 64px;display:flex;gap:8px;justify-content:center;align-items:fle
 .ov.show .card{animation:cardPop .18s ease-out}
 .ov:not(#ov-title):not(#ov-load).show .card{transform-origin:50% 58%;animation:cardSpringPop .46s cubic-bezier(.22,1,.36,1)}
 @keyframes cardPop{from{opacity:.65}to{opacity:1}}
-@keyframes cardSpringPop{0%{opacity:0;transform:translateY(34px) scale(.56,.46)}38%{opacity:1;transform:translateY(-10px) scale(1.09,.91)}62%{transform:translateY(4px) scale(.94,1.06)}82%{transform:translateY(-2px) scale(1.03,.98)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
+@keyframes cardSpringPop{0%{opacity:0;transform:scale(.7)}40%{opacity:1;transform:scale(1.05)}65%{transform:scale(.98)}85%{transform:scale(1.01)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ov:not(#ov-title):not(#ov-load).show .card{animation:cardPop .18s ease-out}}
 .card h2{margin:0 0 8px;font-size:21px;font-weight:900;color:var(--pinkd)}
 .card p{margin:6px 0;font-size:14px;line-height:1.6}
