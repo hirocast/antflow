@@ -873,22 +873,52 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
   .htab{min-height:46px}
  }
 
- /* === リザルト画面整理 === */
+ /* === リザルト画面整理（最小表示＋タップで詳細展開） === */
  #ov-clear .card{padding:12px 13px 10px}
- #ov-clear .res-reward-card,#ov-clear .clear-sub-actions,#ov-clear .clear-foot,#ov-clear .resrank,#ov-clear .res-chal,#ov-clear .ngoal,#ov-clear .clear-shop-tip{position:relative;z-index:1}
- .res-reward-card{background:#fff;border:2px solid #ffe09a;border-radius:16px;padding:7px 10px;margin:6px 0 5px;box-shadow:0 2px 0 #f0d28c}
- .res-reward-card .restot{border-top:none;margin:0;padding:0}
- .res-bk-btn{width:100%;margin-top:5px;padding:4px 8px;border:1.5px dashed #f0d28c;border-radius:10px;background:#fffaf0;color:#8a5600;font:800 10.5px var(--rf);cursor:pointer;display:flex;align-items:center;justify-content:space-between}
- .res-bk-btn:active{background:#fff2d6}
- .res-bk-wrap{display:none;margin-top:5px}
- .res-bk-wrap.open{display:block}
- .res-bk-wrap .res{margin:0;border:none;padding:2px 2px 0;background:transparent}
- .restalk-more-btn{width:100%;margin-top:4px;padding:4px 8px;border:1.5px dashed #f2bed2;border-radius:10px;background:#fff;color:#b83868;font:800 10.5px var(--rf);cursor:pointer;display:flex;align-items:center;justify-content:space-between}
- .restalk-more-body{display:none;margin-top:5px}
- .restalk-more-body.open{display:block}
+ #ov-clear .res-reward-card,#ov-clear .clear-sub-actions,#ov-clear .clear-foot,#ov-clear .resrank,#ov-clear .res-chal,#ov-clear .ngoal,#ov-clear .clear-shop-tip,#ov-clear #resPills,#ov-clear #resDrawer{position:relative;z-index:1}
+ #ov-clear #clearSceneTag,#ov-clear #clearSay{display:none!important}
+ #ov-clear #clearTime{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:2px auto 0;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;color:#7a5468;background:rgba(255,255,255,.72);border:1.5px solid #f2d8e4}
+ #ov-clear #clearTime.tap-info{cursor:pointer}
+ #ov-clear #clearTime.tap-info:active{transform:scale(.97)}
+ #ov-clear #clearTime .ct-arr{font-size:9px;opacity:.65;margin-left:2px}
+ #clearTimeDetail{display:none;margin:3px auto 0;font-size:10.5px;font-weight:800;color:#946b80}
+ #clearTimeDetail.open{display:block}
+ #clearEarlyNext{display:none;margin:8px 0 2px;padding:7px 10px;border-radius:14px;background:#fff8eb;border:2px solid #f6d79c;font-size:12px;font-weight:900;color:#8a5210}
+ #ov-clear.early-focus #clearEarlyNext.on{display:block}
+ #resPills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0;position:relative;z-index:1}
+ .res-pill{position:relative;min-width:0;text-align:left;padding:7px 9px;border-radius:15px;border:2px solid #f0d7e3;background:#fff;box-shadow:0 2px 0 rgba(210,165,185,.28);cursor:pointer;font-family:var(--rf);transition:transform .08s,border-color .15s,background .15s;display:flex;flex-direction:column;gap:2px}
+ .res-pill:active{transform:translateY(1px)}
+ .res-pill.reward{border-color:#f5d58b;background:linear-gradient(180deg,#fffef7,#fff7e1);box-shadow:0 2px 0 #e6c67c}
+ .res-pill.on{border-color:#ff7aa8;background:#fff4f8;box-shadow:0 0 0 2px rgba(255,122,168,.22)}
+ .res-pill.hot{border-color:#ff7aa8;background:linear-gradient(180deg,#fff6fa,#ffe8f1)}
+ .res-pill-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.2;white-space:nowrap}
+ .res-pill-top .rp-main{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .res-pill-top b{color:#d96200;font-size:13.5px}
+ .res-pill-arr{flex:0 0 auto;font-size:9.5px;color:#b08098;font-style:normal}
+ .res-pill.on .res-pill-arr{color:#e0487a}
+ .res-pill-sub{font-size:10px;font-weight:800;color:#8f6d80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+ .res-pill-badge{display:inline-block;padding:0 5px;border-radius:999px;background:#ff5c93;color:#fff;font-size:9px;font-weight:900;line-height:1.5;margin-left:3px;vertical-align:1px}
+ .res-pill-badge:empty{display:none}
+ #resDrawer{margin-top:6px;display:none}
+ #resDrawer.open{display:block;animation:resPop .2s ease}
+ @keyframes resPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+ .res-panel{display:none;background:#fff;border:2px solid #f5d4e2;border-radius:16px;padding:8px 10px;text-align:left;box-shadow:0 3px 0 rgba(210,165,185,.22)}
+ .res-panel.open{display:block}
+ .res-panel-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;padding-bottom:4px;border-bottom:1.5px dashed #f5d4e2;font-size:11.5px;font-weight:900;color:#c04878}
+ .res-panel-x{border:none;background:#fff0f6;color:#c04878;font:900 10.5px var(--rf);border-radius:999px;padding:2px 8px;cursor:pointer}
+ .res-reward-card{background:transparent;border:none;border-radius:0;padding:0;margin:0;box-shadow:none}
+ .res-reward-card .res-food-line{margin:0 0 6px;font-size:11.5px;font-weight:800;color:#8a5600;background:#fff8e6;border-radius:10px;padding:5px 8px}
+ .res-reward-card .res{margin:0;border:none;padding:0;background:transparent}
+ #resPanelGrowth .resqueen{margin:0;border:none;padding:0;box-shadow:none;background:transparent}
+ #resPanelGrowth .resrank{margin:8px 0 0}
+ #resPanelTalk .restalk{margin:0;border:none;padding:0;box-shadow:none;background:transparent}
+ #resPanelMore .teaser,#resPanelMore .chip,#resPanelMore .resvote,#resPanelMore .ngoal{margin:0 0 7px}
+ #resPanelMore .clear-sub-actions{margin-top:4px}
+ .restalk-more-btn{display:none!important}
+ .restalk-more-body{display:block!important;margin-top:5px}
  .clear-sub-actions{margin-top:6px;display:flex;flex-direction:column;gap:6px}
  .clear-util-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .clear-util-btn{min-width:0;height:40px;margin:0!important;padding:0 4px!important;border:2px solid #fff!important;border-radius:13px!important;font:900 11px/1.15 var(--rf)!important;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+ .clear-util-btn{min-width:0;height:38px;margin:0!important;padding:0 4px!important;border:2px solid #fff!important;border-radius:13px!important;font:900 11px/1.15 var(--rf)!important;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
  .clear-util-btn.queen{background:linear-gradient(180deg,#86e3bb,#5fcf9f)!important;color:#fff!important;box-shadow:0 3px 0 var(--mintd)!important}
  .clear-util-btn.queen.hot{background:linear-gradient(180deg,#ff9fbf,#ff6f9e)!important;box-shadow:0 3px 0 var(--pinkd)!important}
  .clear-util-btn.chal{background:linear-gradient(180deg,#fff3c4,#ffd978)!important;color:#6e3f00!important;box-shadow:0 3px 0 #d9a520!important}
@@ -896,8 +926,8 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .clear-util-btn:active{transform:translateY(2px);box-shadow:none!important}
  #clearPromoSlot{display:flex;flex-direction:column;gap:6px}
  #clearPromoSlot:empty{display:none}
- #clearPromoSlot .big{margin-top:0!important;height:40px!important;padding:0 10px!important;font-size:12px!important;line-height:1.15!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #ov-clear .clear-foot{display:flex;gap:6px;margin-top:8px;padding:7px 0 2px;background:linear-gradient(180deg,rgba(255,248,236,0),#fff5e4 24%,#fff5e4 100%)}
+ #clearPromoSlot .big{margin-top:0!important;height:38px!important;padding:0 10px!important;font-size:12px!important;line-height:1.15!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #ov-clear .clear-foot{display:flex;gap:6px;margin-top:10px;padding:7px 0 2px;background:linear-gradient(180deg,rgba(255,248,236,0),#fff5e4 24%,#fff5e4 100%)}
  #ov-clear .clear-foot .big{margin-top:0!important;height:48px!important;padding:0 8px!important;border-radius:16px!important;font-size:14px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
  #ov-clear .clear-foot #bClearHome{flex:0 0 62px;font-size:10px!important;gap:1px;padding:0 4px!important}
  #ov-clear .clear-foot #bClearHome i{font-style:normal;font-size:17px;line-height:1}
@@ -906,18 +936,12 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  #ov-clear .clear-foot #bNext{flex:1 1 auto;font-size:15.5px!important}
  #ov-clear .clear-foot #bNext small{display:block;font-size:10px;font-weight:900;opacity:.95}
  @media (max-width:600px){
-  #ov-clear .clear-foot{position:sticky;bottom:0;z-index:8;background:#fffdf8;box-shadow:0 -6px 12px #fffdf8;padding:6px 0 2px;margin-top:8px}
+  #ov-clear .clear-foot{position:sticky;bottom:0;z-index:8;background:#fffdf8;box-shadow:0 -6px 12px #fffdf8;padding:6px 0 2px;margin-top:10px}
  }
- /* 序盤1〜3面クリア時は情報量を最小限に抑え、パズル体験に集中する */
- #ov-clear.early-focus .res-reward-card,
- #ov-clear.early-focus #resQueenBox,
- #ov-clear.early-focus .chip,
- #ov-clear.early-focus #resTalkBox,
- #ov-clear.early-focus #resCustomVote,
- #ov-clear.early-focus #clearNextGoal,
- #ov-clear.early-focus .clear-sub-actions,
- #ov-clear.early-focus #clearPromoSlot,
- #ov-clear.early-focus #clearShopTip,
+ /* 序盤1〜3面クリア時は詳細チップも隠してパズル体験に集中する */
+ #ov-clear.early-focus #resPills,
+ #ov-clear.early-focus #resDrawer,
+ #ov-clear.early-focus #clearTimeDetail,
  #ov-clear.early-focus #bClearHome{display:none!important}
  #ov-clear.early-focus .clear-foot{margin-top:12px}
  #ov-clear.early-focus .clear-foot #bNext{height:52px!important;font-size:17px!important}
@@ -1479,20 +1503,108 @@ function handleTalkLikeClick(e) {
   $('#clearName').insertAdjacentHTML('afterend', '<p class="csay" id="clearSay"></p>');
   $('#clearStars').insertAdjacentHTML('afterend',
     '<p class="ctime" id="clearTime"></p>' +
+    '<div id="clearTimeDetail"></div>' +
     '<div class="res-chal" id="resChallengeBox"></div>' +
-    '<div class="res-reward-card">' +
-      '<div class="restot">🪙 +<b id="resTotal">0</b><small id="resFood"></small></div>' +
-      '<button type="button" class="res-bk-btn" id="bResBreakdown"><span id="resBkLabel">📋 コイン内訳を見る</span><i id="resBkArr" style="font-style:normal">▼</i></button>' +
-      '<div class="res-bk-wrap" id="resBreakdownWrap"><div class="res" id="resList"></div></div>' +
+    '<div id="clearEarlyNext"></div>' +
+    '<div id="resPills">' +
+      '<button type="button" class="res-pill reward restot" id="resPillReward" data-rp="reward">' +
+        '<div class="res-pill-top"><span class="rp-main">🪙 +<b id="resTotal">0</b></span><i class="res-pill-arr">▾</i></div>' +
+        '<div class="res-pill-sub" id="resPillRewardSub">🍬 +0 · 内訳</div>' +
+      '</button>' +
+      '<button type="button" class="res-pill" id="resPillGrowth" data-rp="growth">' +
+        '<div class="res-pill-top"><span class="rp-main">👑 <span id="resPillGrowthTxt">成長</span><em class="res-pill-badge" id="resPillGrowthBadge"></em></span><i class="res-pill-arr">▾</i></div>' +
+        '<div class="res-pill-sub" id="resPillGrowthSub">タップで詳細</div>' +
+      '</button>' +
+      '<button type="button" class="res-pill" id="resPillTalk" data-rp="talk">' +
+        '<div class="res-pill-top"><span class="rp-main">💬 セリフ<em class="res-pill-badge" id="resPillTalkBadge"></em></span><i class="res-pill-arr">▾</i></div>' +
+        '<div class="res-pill-sub" id="resPillTalkSub">ビンゴ・セリフ</div>' +
+      '</button>' +
+      '<button type="button" class="res-pill" id="resPillMore" data-rp="more">' +
+        '<div class="res-pill-top"><span class="rp-main">📒 <span id="resPillMoreTxt">記録・シェア</span><em class="res-pill-badge" id="resPillMoreBadge"></em></span><i class="res-pill-arr">▾</i></div>' +
+        '<div class="res-pill-sub" id="resPillMoreSub">アルバム・評価</div>' +
+      '</button>' +
     '</div>' +
-    '<div class="resqueen" id="resQueenBox"></div>'
+    '<div id="resDrawer">' +
+      '<div class="res-panel" id="resPanelReward" data-rpanel="reward">' +
+        '<div class="res-panel-h"><span>🪙 コイン・食べ物の内訳</span><button type="button" class="res-panel-x" data-rp-close="1">とじる ✕</button></div>' +
+        '<div class="res-reward-card">' +
+          '<div class="res-food-line" id="resFood"></div>' +
+          '<div class="res" id="resList"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="res-panel" id="resPanelGrowth" data-rpanel="growth">' +
+        '<div class="res-panel-h"><span>👑 ありんこ隊・女王さまの成長</span><button type="button" class="res-panel-x" data-rp-close="1">とじる ✕</button></div>' +
+        '<div class="resqueen" id="resQueenBox"></div>' +
+      '</div>' +
+      '<div class="res-panel" id="resPanelTalk" data-rpanel="talk">' +
+        '<div class="res-panel-h"><span>💬 セリフ・ビンゴ進捗</span><button type="button" class="res-panel-x" data-rp-close="1">とじる ✕</button></div>' +
+        '<div class="restalk" id="resTalkBox"></div>' +
+      '</div>' +
+      '<div class="res-panel" id="resPanelMore" data-rpanel="more">' +
+        '<div class="res-panel-h"><span>📒 アルバム・評価・シェア</span><button type="button" class="res-panel-x" data-rp-close="1">とじる ✕</button></div>' +
+        '<div id="resMoreBody"></div>' +
+      '</div>' +
+    '</div>'
   );
-  $('#bResBreakdown').addEventListener('click', () => {
+  window._resOpenPanel = '';
+  window._closeClearPanels = function() {
+    window._resOpenPanel = '';
+    const dr = $('#resDrawer');
+    if (dr) dr.classList.remove('open');
+    document.querySelectorAll('#resPills .res-pill').forEach(p => {
+      p.classList.remove('on');
+      const a = p.querySelector('.res-pill-arr');
+      if (a) a.textContent = '▾';
+    });
+    document.querySelectorAll('#resDrawer .res-panel').forEach(p => p.classList.remove('open'));
+  };
+  window._toggleClearPanel = function(key) {
+    const next = window._resOpenPanel === key ? '' : key;
+    window._closeClearPanels();
+    if (!next) return;
+    window._resOpenPanel = next;
+    const dr = $('#resDrawer');
+    const pill = document.querySelector('#resPills .res-pill[data-rp="' + next + '"]');
+    const panel = document.querySelector('#resDrawer .res-panel[data-rpanel="' + next + '"]');
+    if (dr) dr.classList.add('open');
+    if (pill) {
+      pill.classList.add('on');
+      const a = pill.querySelector('.res-pill-arr');
+      if (a) a.textContent = '▴';
+    }
+    if (panel) {
+      panel.classList.add('open');
+      if (next === 'growth') {
+        setTimeout(() => {
+          const bq = $('#resQBar'), bp = $('#resPBar');
+          if (bq && bq.dataset.to) bq.style.width = bq.dataset.to;
+          if (bp && bp.dataset.to) bp.style.width = bp.dataset.to;
+        }, 40);
+      }
+      setTimeout(() => {
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }, 40);
+    }
+  };
+  $('#resPills').addEventListener('click', e => {
+    const p = e.target.closest('.res-pill[data-rp]');
+    if (!p) return;
     Sound.tap();
-    const w = $('#resBreakdownWrap');
-    const open = w.classList.toggle('open');
-    const arr = $('#resBkArr');
-    if (arr) arr.textContent = open ? '▲' : '▼';
+    window._toggleClearPanel(p.dataset.rp);
+  });
+  $('#resDrawer').addEventListener('click', e => {
+    if (e.target.closest('[data-rp-close]')) {
+      Sound.tap();
+      window._closeClearPanels();
+    }
+  });
+  $('#clearTime').addEventListener('click', () => {
+    const dt = $('#clearTimeDetail');
+    if (!dt || !dt.textContent) return;
+    Sound.tap();
+    const op = dt.classList.toggle('open');
+    const arr = $('#clearTime .ct-arr');
+    if (arr) arr.textContent = op ? '▴' : '▾';
   });
   $('#resQueenBox').addEventListener('click', e => {
     const lb = e.target.closest('[data-qlvup]');
@@ -1511,18 +1623,16 @@ function handleTalkLikeClick(e) {
     }
     Sound.tap(); openColony('clear');
   });
-  // つぎの絵予告・アルバム進捗・セリフ＆ビンゴ・評価・次の目標・サブアクション・最下部固定バーの順で整列
+  // アルバム・つぎの絵詳細・評価・目標・サブアクションは「記録・シェア」展開パネルへ格納
   const clearTeaser = $('#ov-clear .teaser');
   const clearChip = $('#ov-clear .chip');
   const bNextEl = $('#bNext');
   const bReplayEl = $('#bReplay');
-  if (clearTeaser) $('#resQueenBox').insertAdjacentElement('afterend', clearTeaser);
-  const afterTeaserAnchor = clearTeaser || $('#resQueenBox');
-  if (clearChip && afterTeaserAnchor) afterTeaserAnchor.insertAdjacentElement('afterend', clearChip);
-  const afterChipAnchor = clearChip || afterTeaserAnchor;
-  if (afterChipAnchor) {
-    afterChipAnchor.insertAdjacentHTML('afterend',
-      '<div class="restalk" id="resTalkBox"></div>' +
+  const moreBody = $('#resMoreBody');
+  if (moreBody) {
+    if (clearChip) moreBody.appendChild(clearChip);
+    if (clearTeaser) moreBody.appendChild(clearTeaser);
+    moreBody.insertAdjacentHTML('beforeend',
       '<div class="resvote" id="resCustomVote"></div>' +
       '<div id="clearNextGoal" class="ngoal"></div>' +
       '<div class="clear-sub-actions">' +
@@ -4009,6 +4119,7 @@ function showClear() {
   const earlyFocus = !isCustom && !isDaily && !isRival && !isExp && pos <= 3 && (gotCount() <= 3 || !!G.firstSim);
   const ovClearEl = $('#ov-clear');
   if (ovClearEl) ovClearEl.classList.toggle('early-focus', earlyFocus);
+  if (typeof window._closeClearPanels === 'function') window._closeClearPanels();
   Sound.fanfare(); haptic(30); Sound.duck(1.25);
   popText($('#clearTitle'), expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (st === 3 ? 'パーフェクト！' : 'クリア！')));
   $('#clearLv').textContent = isCustom
@@ -4077,6 +4188,7 @@ function showClear() {
     }
   }
   const talkBox = $('#resTalkBox');
+  let _talkPillBadge = '', _talkPillSub = 'ビンゴ・セリフ', _talkPillHot = false;
   if (talkBox) {
     const newTalks = Array.isArray(R.newTalks) ? R.newTalks : [];
     const imp = calcBingoImpact(R.bingoSnap);
@@ -4125,11 +4237,21 @@ function showClear() {
       }
       talkBox.innerHTML = html;
       talkBox.classList.add('on');
+      if (imp.newLines > 0) { _talkPillBadge = 'ビンゴ!'; _talkPillSub = '🎉 ' + imp.newLines + 'ライン達成'; _talkPillHot = true; }
+      else if (imp.readyCards > 0) { _talkPillBadge = '報酬!'; _talkPillSub = '🎁 報酬うけとり可'; _talkPillHot = true; }
+      else if (newTotal > 0) { _talkPillBadge = '+' + newTotal; _talkPillSub = imp.newCells > 0 ? ('ビンゴ +' + imp.newCells + 'マス') : ('NEWセリフ +' + newTotal + 'こ'); }
+      else { _talkPillSub = 'カード' + (imp.curIdx + 1) + ' ' + imp.curFilled + '/25'; }
     } else {
-      talkBox.classList.remove('on');
-      talkBox.innerHTML = '';
+      talkBox.classList.add('on');
+      talkBox.innerHTML = '<div class="restalk-h" style="margin-bottom:0"><span>💬 セリフ進捗</span><span>累計 ' + seenTalkSet.size + '/' + BINGO_IDX.totalTalk + '</span></div>';
+      _talkPillSub = '累計 ' + seenTalkSet.size + '/' + BINGO_IDX.totalTalk;
     }
   }
+  const tpPill = $('#resPillTalk'), tpB = $('#resPillTalkBadge'), tpS = $('#resPillTalkSub');
+  if (tpPill) tpPill.classList.toggle('hot', _talkPillHot);
+  if (tpB) tpB.textContent = _talkPillBadge;
+  if (tpS) tpS.textContent = _talkPillSub;
+
   const cv = $('#revealCv'), S = Math.round(Math.min(innerWidth * 0.36, innerHeight * 0.21, 144)), pw = Math.round(S * dpr);
   cv.style.width = cv.style.height = S + 'px'; cv.width = cv.height = pw;
   const rArt = isCustom ? G.level.art : getArt(id), rW = rArt.W, rc = (S - 20) / rW, rx0 = 10, rcx = (rW - 1) / 2, rmd = Math.hypot(rcx, rcx) || 1;
@@ -4150,14 +4272,19 @@ function showClear() {
     se.appendChild(sp);
     if (i < st) setTimeout(() => { if (tok === G.clearTok) Sound.starPing(i); }, 220 + i * 200);
   }
-  $('#clearTime').textContent = earlyFocus
-    ? '⏱ ' + t + '秒'
-    : '⏱ ' + t + '秒（★★★ ' + par[0] + '秒・★★ ' + par[1] + '秒）' + (newBest ? '　🏅自己ベスト！' : '');
+  const ctEl = $('#clearTime'), ctDet = $('#clearTimeDetail');
+  if (earlyFocus) {
+    ctEl.textContent = '⏱ ' + t + '秒';
+    ctEl.classList.remove('tap-info');
+    if (ctDet) { ctDet.textContent = ''; ctDet.classList.remove('open'); }
+  } else {
+    ctEl.innerHTML = '⏱ ' + t + '秒' + (newBest ? ' 🏅ベスト!' : '') + '<span class="ct-arr">▾</span>';
+    ctEl.classList.add('tap-info');
+    if (ctDet) { ctDet.textContent = '★★★ ' + par[0] + '秒以内 ／ ★★ ' + par[1] + '秒以内'; ctDet.classList.remove('open'); }
+  }
   $('#resList').innerHTML = shown.map((l, i) => '<div style="animation-delay:' + (0.04 + i * 0.03).toFixed(2) + 's"><span>' + l[0] + '</span><b>🪙+' + l[1] + '</b></div>').join('');
-  const bkWrap = $('#resBreakdownWrap'), bkLbl = $('#resBkLabel'), bkArr = $('#resBkArr');
-  if (bkWrap) bkWrap.classList.remove('open');
-  if (bkLbl) bkLbl.textContent = '📋 コイン内訳を見る（' + shown.length + '項目）';
-  if (bkArr) bkArr.textContent = '▼';
+  const rpSub = $('#resPillRewardSub');
+  if (rpSub) rpSub.textContent = '🍬 +' + food + ' · 内訳(' + shown.length + ')';
   $('#resFood').textContent = fedFood > 0
     ? '🍬 食べ物 +' + food + ' → 女王さまにお届け！（+' + fedFood + '）'
     : '🍬 食べ物 +' + food + (save.qlv >= Q_MAX ? '（さいだいLv到達！）' : '');
@@ -4216,19 +4343,26 @@ function showClear() {
           '<span>🎖️ ' + (pLeveled ? 'ありんこ隊 Lv.' + pBeforeLv + ' → <b>Lv.' + save.plv + '</b>' : 'ありんこ隊 Lv.' + save.plv) + ' · ' + qEsc(pTitle(save.plv)) + '</span>' +
           (pLeveled ? '<em class="resparty-up">🎉 Lv UP!</em>' : '<span>+' + pExpGain + ' EXP' + (pExpTags.length ? '（' + pExpTags.slice(0, 2).join('・') + '）' : '') + '</span>') +
         '</div>' +
-        '<div class="resparty-bar"><i id="resPBar" style="width:' + (pLeveled ? 0 : pBeforePct).toFixed(1) + '%"></i></div>' +
+        '<div class="resparty-bar"><i id="resPBar" data-to="' + pAfterPct.toFixed(1) + '%" style="width:' + (pLeveled ? 0 : pBeforePct).toFixed(1) + '%"></i></div>' +
         '<div class="resqueen-sub"><span>' + (pMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + pToNext + ' EXP') + (!hasHoldPreview() ? '（Lv.' + P_HOLD_LV + 'で✋長押し解放）' : '') + '</span><span>' + (pMax ? 'MAX' : save.pexp + ' / ' + pAfterNeed) + '</span></div>' +
       '</div>' +
       '<div class="resqueen-top">' +
         '<span>👑 ' + (qLeveled ? '女王さま Lv.' + qBeforeLv + ' → <b>Lv.' + save.qlv + '</b>' : '女王さま Lv.' + save.qlv) + ' · ' + qEsc(qTitle(save.qlv)) + '</span>' +
         (qLeveled ? '<em class="resqueen-up">🎉 Lv UP!</em>' : '<span>おへや ›</span>') +
       '</div>' +
-      '<div class="resqueen-bar"><i id="resQBar" style="width:' + (qLeveled ? 0 : beforePct).toFixed(1) + '%"></i></div>' +
+      '<div class="resqueen-bar"><i id="resQBar" data-to="' + afterPct.toFixed(1) + '%" style="width:' + (qLeveled ? 0 : beforePct).toFixed(1) + '%"></i></div>' +
       '<div class="resqueen-sub"><span>' + (qMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + toNext + 'こ') + '</span><span>' + (qMax ? 'MAX' : save.qexp + ' / ' + qAfterNeed) + '</span></div>' +
       statChipsHtml +
       (allGains.length ? '<div class="resqueen-gain">✨ 新解放：' + qEsc(allGains.join('・')) + '</div>' : '') +
       (storyEv ? '<button type="button" class="resqueen-story" data-qstory="' + storyEv.lv + '">🎀 特別イベント「' + qEsc(storyEv.title) + '」を見る ▶</button>' : '') +
       (qLeveled ? '<div class="resqueen-say">👑「' + qEsc(talkLine('queen')) + '」</div>' : '');
+    const gpPill = $('#resPillGrowth'), gpTxt = $('#resPillGrowthTxt'), gpB = $('#resPillGrowthBadge'), gpS = $('#resPillGrowthSub');
+    if (gpPill) gpPill.classList.toggle('hot', anyLeveled || !!storyEv);
+    if (gpTxt) gpTxt.textContent = '成長';
+    if (gpB) gpB.textContent = anyLeveled ? 'Lv UP!' : (storyEv ? 'イベント' : '');
+    if (gpS) gpS.textContent = anyLeveled
+      ? ('🎉 隊Lv.' + save.plv + ' · 女王Lv.' + save.qlv)
+      : ('隊Lv.' + save.plv + ' · 女王Lv.' + save.qlv);
     setTimeout(() => {
       if (tok !== G.clearTok) return;
       const bar = $('#resQBar'); if (bar) bar.style.width = afterPct.toFixed(1) + '%';
@@ -4271,7 +4405,12 @@ function showClear() {
     $('#albumBar').style.width = (100 * got / TOTAL) + '%';
     if (first) { $('#albumNew').classList.add('on'); Sound.albumIn(); }
   }, 850);
-  const nc = $('#nextCv'), bn = $('#bNext');
+  const mpTxt = $('#resPillMoreTxt'), mpB = $('#resPillMoreBadge'), mpS = $('#resPillMoreSub');
+  if (mpTxt) mpTxt.textContent = isCustom ? '評価・シェア' : '記録・シェア';
+  if (mpB) mpB.textContent = first && !isCustom ? 'NEW!' : '';
+  if (mpS) mpS.textContent = isCustom ? 'いいね・評価・シェア' : ('アルバム ' + got + '/' + TOTAL + ' · 評価');
+  const nc = $('#nextCv'), bn = $('#bNext'), earlyNext = $('#clearEarlyNext');
+  if (earlyNext) { earlyNext.classList.remove('on'); earlyNext.textContent = ''; }
   const nxtCarry = Math.round((save.feverG || 0) * 100), nxtStreak = Math.min(25, G.streak * 5), nxtFev = Math.min(85, nxtCarry + nxtStreak);
   if (isCustom) {
     nc.style.display = 'none';
@@ -4308,13 +4447,14 @@ function showClear() {
     if (earlyFocus) {
       $('#nextLabel').textContent = 'つぎのステージ（Lv.' + posOf(nx) + '）';
       $('#nextName').textContent = 'つぎは「' + na.theme + '」の絵だよ！';
+      if (earlyNext) { earlyNext.textContent = 'つぎは Lv.' + posOf(nx) + '「' + na.theme + '」の絵だよ！'; earlyNext.classList.add('on'); }
       bn.innerHTML = 'つぎのステージへ ▶' + nxCost;
     } else {
       $('#nextLabel').textContent = nxtCarry > 0
         ? '🔥 もちこし' + nxtCarry + '%＋' + G.streak + 'れんぞく！つぎはFEVER ' + nxtFev + '%スタート！'
         : '🔥 ' + G.streak + 'れんぞく！つぎはFEVER +' + nxtFev + '%でスタート！';
       $('#nextName').textContent = 'つぎは「' + na.theme + '」の絵！（' + na.W + '×' + na.H + '）';
-      bn.innerHTML = 'つぎへ ▶' + nxCost + '<small>🔥 FEVER ' + nxtFev + '%スタート</small>';
+      bn.innerHTML = 'つぎへ ▶' + nxCost;
     }
   } else {
     nc.style.display = 'none';
@@ -6969,7 +7109,7 @@ const LESSONS = {
     { delay: 0.35, at: () => elRect('#ov-jam .card', 2), t: '<b>だいじょうぶ！</b><br><b>⏪ボタン</b>で解ける所まで一気に戻れるよ' }
   ] },
   coins: { ov: 'clear', steps: () => [
-    { delay: 1.0, scroll: '#ov-clear .restot', at: () => elRect('#ov-clear .restot', 4), t: '<b>🪙コイン＆🍬食べ物GET！</b><br>女王さま育成やヒントに使えるよ' }
+    { delay: 1.0, scroll: '#resPills', at: () => elRect('#resPills', 4), t: '<b>🪙 ごほうび＆記録！</b><br>気になる項目をタップすると詳しく見られるよ' }
   ] },
   home: { ov: 'title', steps: () => [
     { delay: 0.35, at: () => elRect('.mrow', 6), t: '<b>🏠 ホームへようこそ！</b><br>女王さま育成・ミッション・きせかえが遊べるよ' }
