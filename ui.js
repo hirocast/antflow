@@ -566,6 +566,7 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 @keyframes thand{50%{transform:translateY(10px)}}
 @keyframes thold{0%{transform:translateY(12px)}20%,80%{transform:translateY(0) scale(.9)}100%{transform:translateY(12px)}}
 #mguide{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 60px));transform:translate(-50%,-12px) scale(.96);opacity:0;pointer-events:none;z-index:26;max-width:min(92vw,340px);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:18px;background:linear-gradient(135deg,#fffef8,#fff1dc);border:2.5px solid #ffd260;box-shadow:0 6px 18px rgba(45,20,65,.24);transition:opacity .22s ease,transform .22s cubic-bezier(.3,1.5,.5,1)}
+#mguide.below-req{top:max(106px,calc(env(safe-area-inset-top) + 100px))}
 #mguide.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;cursor:pointer}
 #mguide .mg-ico{font-size:22px;line-height:1;flex:0 0 auto}
 #mguide .mg-body{text-align:left;min-width:0;flex:1}
@@ -716,57 +717,131 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .qart-slot canvas{display:block;width:48px;height:48px;border-radius:8px;background:#fffaf0}
  .qart-slot span{font-size:9.5px;font-weight:900;color:#6e4020;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
- /* === UI整理：ホーム・リザルト・設定・女王さまのへや === */
- #ov-title .card{padding:12px 13px 16px}
+ /* === ネイティブゲーム型 1画面ホーム＋固定トップHUD＋下部5タブナビ === */
+ #ov-title:not(.first-run) .card{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important;height:min(92dvh,800px);max-height:min(92dvh,800px);background:linear-gradient(180deg,#fffaf5 0%,#fff2f8 100%)}
  #ov-title:not(.first-run) .home-catch,#ov-title:not(.first-run) .home-fine{display:none!important}
- #ov-title.first-run .card{padding:20px 16px 22px!important}
- #ov-title.first-run .card > :not(#afHero):not(.home-catch):not(.home-main-cta):not(#homeSecUtil){display:none!important}
- #ov-title.first-run .af-hero{padding:16px 12px 10px;margin-bottom:10px}
+ /* 初回チュートリアル（first-run）は従来のシンプル画面を維持 */
+ #ov-title.first-run .card{padding:20px 16px 22px!important;display:block;overflow-y:auto}
+ #ov-title.first-run .home-hud,#ov-title.first-run #homeTabBar,#ov-title.first-run .home-side,#ov-title.first-run .home-cta-side,#ov-title.first-run #homeNextGoal,#ov-title.first-run #homeDailyChip,#ov-title.first-run #homeTopAlerts{display:none!important}
+ #ov-title.first-run .home-body{display:block;overflow:visible;height:auto}
+ #ov-title.first-run .home-pane{display:none!important;padding:0;height:auto;overflow:visible}
+ #ov-title.first-run .home-pane[data-tab="home"]{display:block!important}
+ #ov-title.first-run .home-pane[data-tab="more"]{display:block!important;margin-top:14px}
+ #ov-title.first-run .home-pane[data-tab="more"] > :not(#homeSecUtil){display:none!important}
+ #ov-title.first-run .home-stage{display:block;min-height:0}
+ #ov-title.first-run .af-hero{padding:16px 12px 10px!important;margin:0 0 10px!important;min-height:0}
  #ov-title.first-run .af-hero-ant{width:146px}
  #ov-title.first-run .home-main-cta{margin:12px 0 8px;padding:0;background:none;border:none;box-shadow:none}
- #ov-title.first-run .home-main-cta > :not(#bPlay){display:none!important}
- #ov-title.first-run #bPlay{width:88%;max-width:300px;height:58px;font-size:19px;margin:6px auto 4px;animation:afBreathe 1.4s ease-in-out infinite}
- #ov-title.first-run #homeSecUtil{margin-top:14px;padding:0;background:none;border:none;box-shadow:none}
+ #ov-title.first-run .home-cta-row{display:block;margin:0}
+ #ov-title.first-run .home-main-cta #bPlay{width:88%!important;max-width:300px;height:58px;font-size:19px;margin:6px auto 4px!important;animation:afBreathe 1.4s ease-in-out infinite}
+ #ov-title.first-run #homeSecUtil{margin:0;padding:0;background:none;border:none;box-shadow:none}
  #ov-title.first-run #homeSecUtil > :not(#homeUtilRow){display:none!important}
- #homeTopAlerts:empty{display:none}
- #homeTopAlerts .upd-bar{margin:0 0 8px}
- .af-hero{margin:-2px -2px 6px;padding:8px 10px 6px}
- .af-hero-ant{width:118px;margin:0 auto -10px}
- .tinfo{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:center;gap:4px;margin:2px 0 6px;padding:1px 0}
+ /* 1) 固定トップHUD（全タブ共通） */
+ .home-hud{flex:0 0 auto;padding:max(8px,calc(env(safe-area-inset-top,0px) + 6px)) 11px 7px;background:linear-gradient(180deg,#fffdf9 0%,#fff3f8 100%);border-bottom:2px solid #f7d5e4;box-shadow:0 3px 10px rgba(120,55,95,.07);z-index:3}
+ .home-hud-top{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:5px}
+ .tinfo{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:4px;margin:0;padding:1px 0}
  .tinfo::-webkit-scrollbar{display:none}
- .tinfo span,.tinfo-btn{padding:3px 8px;font-size:12px;border-radius:11px;flex:0 0 auto}
- .home-main-cta{margin:0 0 8px}
- .home-main-cta #bPlay{margin-top:0;height:54px;font-size:17.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:1px}
- .home-main-cta #bPlay small{display:block;font-size:10.5px;font-weight:800;opacity:.92;letter-spacing:0}
- .ngoal{margin:7px 0 0;padding:7px 10px;border-radius:14px;background:linear-gradient(135deg,#fff9e6,#fff0f6);border:2px solid #ffd37a;box-shadow:0 2px 0 #f0cf88}
+ .tinfo span,.tinfo-btn{padding:3px 7px;font-size:11.5px;border-radius:11px;flex:0 0 auto}
+ .hud-set-btn{position:relative;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#fff,#f5e4ee);box-shadow:0 2px 0 #e0bdd0;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+ .hud-set-btn:active{transform:translateY(2px);box-shadow:none}
+ .home-hud .heart-bar{margin:0!important;padding:5px 9px 5px 10px}
+ /* 2) タブ切替ステージ本体 */
+ .home-body{flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
+ .home-pane{display:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:10px 12px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+ .home-pane.on{display:block}
+ .home-pane[data-tab="home"].on{display:flex;flex-direction:column;justify-content:space-between;gap:6px;overflow:hidden;padding:7px 11px 9px}
+ #homeTopAlerts:empty{display:none}
+ #homeTopAlerts .upd-bar{margin:0 0 4px}
+ /* ホーム（Tab1）：中央ヒーロー＋左右クイック丸アイコン */
+ .home-stage{position:relative;flex:1 1 auto;min-height:175px;display:flex;flex-direction:column}
+ .home-stage .af-hero{flex:1 1 auto;margin:0;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;min-height:170px}
+ .af-hero-ant{width:min(36vw,136px);max-height:148px;object-fit:contain;margin:0 auto -8px}
+ .home-side{position:absolute;top:10px;z-index:4;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+ .home-side.left{left:8px}
+ .home-side.right{right:8px}
+ .home-qbtn{position:relative;width:54px;padding:5px 2px 4px;border-radius:15px;border:2px solid #fff;background:rgba(255,255,255,.94);box-shadow:0 3px 0 rgba(175,115,148,.34),0 4px 10px rgba(55,25,65,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:var(--rf);color:var(--ink);transition:transform .1s}
+ .home-qbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(175,115,148,.3)}
+ .home-qbtn i{font-style:normal;font-size:20px;line-height:1.1}
+ .home-qbtn span{font-size:9px;font-weight:900;line-height:1.1;white-space:nowrap;color:#6e3a56}
+ .home-qbtn.shop{background:linear-gradient(180deg,#fffbe8,#ffe69a);color:#6e3f00}
+ .home-qbtn.shop span{color:#7a4400}
+ .home-qbtn.queen{background:linear-gradient(180deg,#fff7fb,#ffe0f0)}
+ .qbadge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#ff2d55;border:2px solid #fff;color:#fff;font:900 9.5px/14px var(--rf);display:none;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(255,45,85,.42)}
+ .qbadge.on{display:inline-flex}
+ .daily-chip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;margin:0;padding:2px 9px;font-size:10px;background:rgba(255,248,225,.94);border:1.5px solid #ffd06b;box-shadow:0 2px 6px rgba(90,50,20,.14);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+ /* 親指ゾーン主CTA（[きせかえ] [▶ あそぶ ❤️1] [ランキング]） */
+ .home-main-cta{flex:0 0 auto;margin:0}
+ .ngoal{margin:0 0 6px;padding:6px 10px;border-radius:13px;background:linear-gradient(135deg,#fff9e6,#fff0f6);border:2px solid #ffd37a;box-shadow:0 2px 0 #f0cf88}
  .ngoal-kicker{display:inline-block;margin-right:4px;padding:1px 6px;border-radius:999px;background:#ff7aa6;color:#fff;font-size:9.5px;font-weight:900;vertical-align:1px}
- .daily-chip{margin:6px auto 0;font-size:10.5px;padding:3px 10px}
- .home-sec{margin-top:11px;padding:9px 9px 10px;border-radius:18px;background:rgba(255,255,255,.78);border:2px solid #f6dce6;box-shadow:0 2px 0 rgba(210,165,185,.28);text-align:left}
+ .home-cta-row{display:flex;align-items:stretch;gap:7px}
+ .home-cta-side{position:relative;flex:0 0 60px;height:58px;border-radius:17px;border:2.5px solid #fff;background:linear-gradient(180deg,#fff8e2,#ffdf85);box-shadow:0 4px 0 #d99d24,0 5px 12px rgba(190,130,20,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:var(--rf);color:#6e3f00;padding:0 2px;transition:transform .1s}
+ .home-cta-side:active{transform:translateY(2px);box-shadow:0 1px 0 #d99d24}
+ .home-cta-side i{font-style:normal;font-size:21px;line-height:1.1}
+ .home-cta-side span{font-size:9.5px;font-weight:900;line-height:1.1;white-space:nowrap}
+ .home-cta-side.rank{background:linear-gradient(180deg,#eaf9ff,#9ee2ff);box-shadow:0 4px 0 #3ea4d4,0 5px 12px rgba(40,140,195,.22);color:#0f4f73}
+ .home-cta-side.rank:active{box-shadow:0 1px 0 #3ea4d4}
+ .home-main-cta #bPlay{flex:1 1 auto;width:auto!important;min-width:0;margin:0!important;height:58px;padding:0 8px;border-radius:19px;font-size:15.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:2px;box-shadow:0 5px 0 var(--pinkd),0 8px 16px rgba(235,60,130,.28)}
+ .home-main-cta #bPlay:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pinkd)}
+ .play-top-line{display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%;white-space:nowrap}
+ .play-hcost{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;background:rgba(120,16,58,.32);border:1.5px solid rgba(255,255,255,.78);font-size:10.5px;font-weight:900;color:#fff;white-space:nowrap;flex:0 0 auto}
+ .play-hcost.free{background:rgba(20,140,85,.65)}
+ .play-hcost.zero{background:rgba(180,20,55,.85)}
+ .home-main-cta #bPlay small{display:block;font-size:10.5px;font-weight:800;opacity:.94;letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ /* 3) 下部5タブ固定ナビバー */
+ #homeTabBar{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:5px 7px max(7px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#ffffff 0%,#fff4f9 100%);border-top:2px solid #f4cfe0;box-shadow:0 -4px 14px rgba(120,55,95,.09);z-index:5}
+ .htab{position:relative;border:none;background:transparent;border-radius:14px;padding:4px 2px 3px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:900 10px/1.15 var(--rf);color:#8f697c;cursor:pointer;transition:background .15s,color .15s}
+ .htab i{font-style:normal;font-size:21px;line-height:1.1;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+ .htab span{white-space:nowrap}
+ .htab.on{background:linear-gradient(180deg,#ffe8f3,#ffd5e8);color:#c81e5c;box-shadow:inset 0 0 0 1.5px #ff9ec4}
+ .htab.on i{transform:translateY(-2px) scale(1.12)}
+ .tbadge{position:absolute;top:1px;right:calc(50% - 21px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ff2d55;border:2px solid #fff;color:#fff;font:900 9.5px/13px var(--rf);display:none;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(255,45,85,.4)}
+ .tbadge.on{display:inline-flex}
+ /* タブ2〜5の専用ショーケースカード */
+ .tab-hero-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;margin-bottom:10px;border-radius:18px;border:2.5px solid #fff;font-family:var(--rf);text-align:left;cursor:pointer;transition:transform .1s}
+ .tab-hero-card:active{transform:translateY(2px);box-shadow:none!important}
+ .tab-hero-card.party{background:linear-gradient(135deg,#fff6fa,#e8f4ff);border-color:#ffbcd6;box-shadow:0 4px 0 #e5b8ce;display:block}
+ .tab-hero-card.album{background:linear-gradient(135deg,#fff5fb,#ffe0ee);box-shadow:0 4px 0 #e0a6be;color:#7a2e52}
+ .tab-hero-card.shop{background:linear-gradient(135deg,#fffbe3,#ffe085);box-shadow:0 4px 0 #d99d20;color:#6e3f00}
+ .thc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ .thc-head b{font-size:13.5px;color:#6a284c}
+ .thc-go{padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ff6da5,#e83c7e);color:#fff;font-size:11px;font-weight:900;white-space:nowrap}
+ .thc-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .thc-bar{background:rgba(255,255,255,.88);border:1.5px solid #f2d5e3;border-radius:12px;padding:6px 8px}
+ .thc-bar-t{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:#5a2844;margin-bottom:4px}
+ .thc-track{height:7px;border-radius:999px;background:#f2dce7;overflow:hidden}
+ .thc-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ff6da5,#ffb347)}
+ .thc-fill.party{background:linear-gradient(90deg,#38bdf8,#34d399)}
+ .thc-bar small{display:block;font-size:9.5px;font-weight:800;color:#8c6378;margin-top:3px}
+ .thc-title{font-size:14.5px;font-weight:900;line-height:1.25}
+ .thc-sub{font-size:11px;font-weight:800;opacity:.85;margin-top:2px}
+ /* 各タブ内のセクションカード */
+ .home-sec{margin-top:0;margin-bottom:10px;padding:10px;border-radius:18px;background:rgba(255,255,255,.86);border:2px solid #f6dce6;box-shadow:0 2px 0 rgba(210,165,185,.28);text-align:left}
+ .home-sec:last-child{margin-bottom:0}
  .home-sec-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 7px;padding:0 2px;font-size:12px;font-weight:900;color:#b8426f}
  .home-sec-h small{font-size:10px;font-weight:800;color:#8e6b7c}
  .home-sec .rank-home-btn{margin-top:0;margin-bottom:7px}
  .home-mode-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .home-mode-btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:52px;padding:7px 10px;border:2.5px solid #fff;border-radius:15px;font-family:var(--rf);cursor:pointer;text-align:left;transition:transform .08s}
+ .home-mode-btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:54px;padding:8px 10px;border:2.5px solid #fff;border-radius:15px;font-family:var(--rf);cursor:pointer;text-align:left;transition:transform .08s}
  .home-mode-btn:active{transform:translateY(2px);box-shadow:none}
  .home-mode-btn b{font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap}
  .home-mode-btn small{font-size:10px;font-weight:800;opacity:.82;line-height:1.25}
  #bTitleExp{background:linear-gradient(135deg,#fff6cf,#ffd978);color:#6e3f00;box-shadow:0 3px 0 #d9a520}
  #bTitleArcade{background:linear-gradient(135deg,#e4fff2,#8ae3ba);color:#145c3c;box-shadow:0 3px 0 #3fae7f}
  .mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:0}
- .mrow button{position:relative;min-width:0;border:2.5px solid #fff;border-radius:15px;padding:8px 3px 7px;background:linear-gradient(180deg,#f5fbff,#d6ecff);box-shadow:0 3px 0 #95c0e6;font:900 11px/1.2 var(--rf);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .mrow button{position:relative;min-width:0;border:2.5px solid #fff;border-radius:15px;padding:9px 3px 8px;background:linear-gradient(180deg,#f5fbff,#d6ecff);box-shadow:0 3px 0 #95c0e6;font:900 11px/1.2 var(--rf);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
  .mrow button i{display:block;font-style:normal;font-size:22px;line-height:1.1}
  .mrow button.tile-shop{background:linear-gradient(180deg,#fff9db,#ffe28e);box-shadow:0 3px 0 #d9a520;color:#6e3f00}
  .mrow button.tile-album{background:linear-gradient(180deg,#fff5fa,#ffdceb);box-shadow:0 3px 0 #e0a6be;color:#7a3052}
  .mrow button .tile-tag{position:absolute;top:-5px;left:50%;transform:translateX(-50%);padding:0 5px;border-radius:999px;background:#5fcf9f;color:#fff;font-size:8.5px;font-weight:900;white-space:nowrap;border:1.5px solid #fff}
  .mrow-sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .mrow-sub button{position:relative;min-width:0;margin:0!important;width:auto!important;height:auto!important;border:2.5px solid #fff;border-radius:15px;padding:8px 3px 7px;background:linear-gradient(180deg,#fff9f0,#ffe6c7);box-shadow:0 3px 0 #dfba8a;font:900 11px/1.2 var(--rf);color:#6b3e1e;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .mrow-sub button{position:relative;min-width:0;margin:0!important;width:auto!important;height:auto!important;border:2.5px solid #fff;border-radius:15px;padding:9px 3px 8px;background:linear-gradient(180deg,#fff9f0,#ffe6c7);box-shadow:0 3px 0 #dfba8a;font:900 11px/1.2 var(--rf);color:#6b3e1e;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
  .mrow-sub button:active{transform:translateY(2px);box-shadow:none}
  .mrow-sub button i{display:block;font-style:normal;font-size:21px;line-height:1.1}
  .mrow-sub #bTitleJukebox{background:linear-gradient(180deg,#f5f0ff,#e1d4ff);box-shadow:0 3px 0 #b29ce6;color:#4a337a}
  #homeNoticeSlot{display:flex;flex-direction:column;gap:6px;margin-top:7px}
  #homeNoticeSlot:empty{display:none}
  #homeNoticeSlot .contest-home,#homeNoticeSlot .inbox-btn-home{margin:0!important}
- #homePushSlot{margin-top:8px}
+ #homePushSlot{margin-bottom:10px}
  #homePushSlot:empty{display:none}
  #homePushSlot .push-card{margin:0}
  .hub{margin:0;padding:0;border:none;background:none;box-shadow:none}
@@ -774,12 +849,20 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .hub-toggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .hub-detail{margin-top:8px;padding-top:8px}
  .home-util-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .home-util-btn{position:relative;min-width:0;height:42px;margin:0!important;padding:0 4px!important;border:2px solid #fff!important;border-radius:13px!important;background:#fff4df!important;color:var(--ink)!important;font:900 11px/1.15 var(--rf)!important;box-shadow:0 3px 0 #e0c38e!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+ .home-util-btn{position:relative;min-width:0;height:44px;margin:0!important;padding:0 4px!important;border:2px solid #fff!important;border-radius:13px!important;background:#fff4df!important;color:var(--ink)!important;font:900 11px/1.15 var(--rf)!important;box-shadow:0 3px 0 #e0c38e!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
  .home-util-btn:active{transform:translateY(2px);box-shadow:none!important}
  .home-util-btn .fb-gift-tag{margin:0!important;font-size:8.5px!important;padding:0 5px!important;line-height:1.35}
- #homeFooterVer{margin-top:10px}
- #homeFooterVer .upd-bar{margin:0;background:rgba(255,255,255,.72);border-color:#eed4df;box-shadow:none;padding:5px 8px}
+ #homeFooterVer{margin-top:8px}
+ #homeFooterVer .upd-bar{margin:0;background:rgba(255,255,255,.78);border-color:#eed4df;box-shadow:none;padding:6px 8px}
  #ov-title #bTitleA2hs,#ov-title #bTitleDev{margin-top:7px;height:42px;font-size:12.5px}
+ @media (max-height:700px){
+  .home-hud{padding:max(6px,env(safe-area-inset-top,0px)) 10px 5px}
+  .af-hero-ant{width:104px}
+  .home-qbtn{width:48px;padding:4px 2px}
+  .home-qbtn i{font-size:18px}
+  .home-main-cta #bPlay,.home-cta-side{height:52px}
+  .htab{min-height:46px}
+ }
 
  /* === リザルト画面整理 === */
  #ov-clear .card{padding:12px 13px 10px}
@@ -1059,7 +1142,7 @@ function handleTalkLikeClick(e) {
   $('#bUndo').insertAdjacentHTML('beforeend', '<em class="price" id="pUndo"></em>');
   $('#bHint').insertAdjacentHTML('beforeend', '<em class="price" id="pHint"></em>');
   $('footer').insertAdjacentHTML('beforeend', '<button class="fb" id="bScan"><span>🔍</span><small>全はこび</small><em class="price" id="pScan"></em></button>');
-  // === ホーム画面の整理レイアウト構築 ===
+  // === ホーム画面の1画面完結＋下部5タブ固定レイアウト構築 ===
   const titleCard = $('#ov-title .card');
   const titlePs = [...titleCard.querySelectorAll(':scope > p')];
   if (titlePs[0]) titlePs[0].classList.add('home-catch');
@@ -1071,77 +1154,126 @@ function handleTalkLikeClick(e) {
   const bTitleHelpEl = $('#bTitleHelp');
   const bTitleAlbumEl = $('#bTitleAlbum');
   const bTitleDevEl = $('#bTitleDev');
-  titleCard.insertAdjacentHTML('afterbegin',
-    '<div id="homeTopAlerts"></div>' +
-    '<h2 class="home-h2">🏠 ホーム</h2>' +
-    '<div class="af-hero" id="afHero"><div class="af-hero-bg"></div><div class="af-hero-sparkles"><span>✦</span><span>✧</span><span>✦</span></div><img class="af-hero-ant" id="afHeroAnt" src="assets/ant-mascot.png?v=20261124b" alt="ありんこ隊"><div class="af-hero-bubble" id="afHeroBubble"></div></div>'
-  );
-  if ($('#ttl') && $('#afHero')) $('#afHero').appendChild($('#ttl'));
+  const ttlEl = $('#ttl');
   if ($('#loadCv')) $('#loadCv').insertAdjacentHTML('beforebegin', '<img class="af-load-ant" src="assets/ant-jelly.png?v=20261124b" alt="ありんこ隊が準備中">');
   const setBtn = $('#bSet');
   if (setBtn && !$('#setUpdDot')) setBtn.insertAdjacentHTML('beforeend', '<em class="dot" id="setUpdDot"></em>');
 
-  const titleInfoEl = document.createElement('div');
-  titleInfoEl.className = 'tinfo';
-  titleInfoEl.id = 'titleInfo';
-  titleCard.appendChild(titleInfoEl);
-
-  const heartBarEl = document.createElement('div');
-  heartBarEl.className = 'heart-bar';
-  heartBarEl.id = 'homeHeartBar';
-  heartBarEl.setAttribute('role', 'button');
-  heartBarEl.setAttribute('tabindex', '0');
-  heartBarEl.setAttribute('aria-label', 'ハート（スタミナ）を開く');
-  heartBarEl.innerHTML =
-    '<div class="hb-hearts" id="homeHeartSlots"></div>' +
-    '<div class="hb-meta">' +
-      '<span class="hb-pill max" id="homeHeartPill">✨ MAX</span>' +
-      '<span class="hb-plus" aria-hidden="true">＋<em class="hb-dot" id="homeHeartDot"></em></span>' +
+  // Zone 1: 固定トップHUD（全タブ共通）
+  const homeHud = document.createElement('div');
+  homeHud.className = 'home-hud';
+  homeHud.innerHTML =
+    '<div class="home-hud-top">' +
+      '<div class="tinfo" id="titleInfo"></div>' +
+      '<button type="button" class="hud-set-btn" id="bHudSet" aria-label="せってい">⚙️<em class="dot" id="hudSetDot"></em></button>' +
+    '</div>' +
+    '<div class="heart-bar" id="homeHeartBar" role="button" tabindex="0" aria-label="ハート（スタミナ）を開く">' +
+      '<div class="hb-hearts" id="homeHeartSlots"></div>' +
+      '<div class="hb-meta">' +
+        '<span class="hb-pill max" id="homeHeartPill">✨ MAX</span>' +
+        '<span class="hb-plus" aria-hidden="true">＋<em class="hb-dot" id="homeHeartDot"></em></span>' +
+      '</div>' +
     '</div>';
-  titleCard.appendChild(heartBarEl);
 
-  const mainCta = document.createElement('div');
-  mainCta.className = 'home-main-cta';
-  if (bPlayEl) mainCta.appendChild(bPlayEl);
-  mainCta.insertAdjacentHTML('beforeend', '<div id="homeNextGoal" class="ngoal"></div><div id="homeDailyChip" class="daily-chip"></div>');
-  titleCard.appendChild(mainCta);
-
-  titleCard.insertAdjacentHTML('beforeend',
-    '<div id="homePushSlot"></div>' +
-    '<div class="home-sec" id="homeSecPlay">' +
-      '<div class="home-sec-h"><span>🎮 いろんなあそびかた</span><small>遠征・ランキング・ミニゲーム</small></div>' +
-      '<div id="homePlaySlot">' +
-        '<div class="home-mode-row">' +
-          '<button type="button" class="home-mode-btn" id="bTitleExp"><b>🏕️ ひだまり遠征</b><small>バフを重ねて3連戦！</small></button>' +
-          '<button type="button" class="home-mode-btn" id="bTitleArcade"><b>🎮 ミニゲーム集</b><small>6種類の息抜きあそび</small></button>' +
+  // Zone 2: 5タブ切替ボディ
+  const homeBody = document.createElement('div');
+  homeBody.className = 'home-body';
+  homeBody.innerHTML =
+    '<div class="home-pane on" data-tab="home" id="homePaneHome">' +
+      '<div id="homeTopAlerts"></div>' +
+      '<div class="home-stage">' +
+        '<div class="af-hero" id="afHero"><div class="af-hero-bg"></div><div class="af-hero-sparkles"><span>✦</span><span>✧</span><span>✦</span></div><img class="af-hero-ant" id="afHeroAnt" src="assets/ant-mascot.png?v=20261124b" alt="ありんこ隊"><div class="af-hero-bubble" id="afHeroBubble"></div></div>' +
+        '<div class="home-side left">' +
+          '<button type="button" class="home-qbtn" id="bQMis"><i>📋</i><span>ミッション</span><em class="qbadge" id="qMisBadge"></em></button>' +
+          '<button type="button" class="home-qbtn" id="bQBingo"><i>🎯</i><span>ビンゴ</span><em class="qbadge" id="qBingoBadge"></em></button>' +
+        '</div>' +
+        '<div class="home-side right">' +
+          '<button type="button" class="home-qbtn queen" id="bQQueen"><i>👑</i><span>女王さま</span><em class="qbadge" id="qQueenBadge"></em></button>' +
+          '<button type="button" class="home-qbtn shop" id="bQShop"><i>🛒</i><span>おみせ</span></button>' +
+        '</div>' +
+        '<div id="homeDailyChip" class="daily-chip"></div>' +
+      '</div>' +
+      '<div class="home-main-cta" id="homeMainCta">' +
+        '<div id="homeNextGoal" class="ngoal"></div>' +
+        '<div class="home-cta-row" id="homeCtaRow">' +
+          '<button type="button" class="home-cta-side" id="bCtaSkin"><i>🎀</i><span>きせかえ</span><em class="qbadge" id="ctaSkinBadge"></em></button>' +
+          '<button type="button" class="home-cta-side rank" id="bCtaRank"><i>🏆</i><span>ランキング</span></button>' +
         '</div>' +
       '</div>' +
     '</div>' +
-    '<div class="home-sec" id="homeSecColony">' +
-      '<div class="home-sec-h"><span>👑 コロニー・育成・あつめる</span><small>強化・ごほうび</small></div>' +
-      '<div class="mrow">' +
-        '<button type="button" id="bMQueen"><i>👑</i>女王さま<em class="dot" id="queenDot"></em></button>' +
-        '<button type="button" id="bMMis"><i>📋</i>ミッション<em class="dot" id="misDot"></em></button>' +
-        '<button type="button" id="bMBingo"><i>🎯</i>ビンゴ<em class="dot" id="bingoDot"></em></button>' +
-        '<button type="button" id="bMSkin"><i>🎀</i>きせかえ</button>' +
+    '<div class="home-pane" data-tab="colony" id="homePaneColony">' +
+      '<button type="button" class="tab-hero-card party" id="bTabQueenOpen"></button>' +
+      '<div class="home-sec" id="homeSecColony">' +
+        '<div class="home-sec-h"><span>👑 育成・ごほうび</span><small>コロニー</small></div>' +
+        '<div class="mrow">' +
+          '<button type="button" id="bMQueen"><i>👑</i>女王さま<em class="dot" id="queenDot"></em></button>' +
+          '<button type="button" id="bMMis"><i>📋</i>ミッション<em class="dot" id="misDot"></em></button>' +
+          '<button type="button" id="bMBingo"><i>🎯</i>ビンゴ<em class="dot" id="bingoDot"></em></button>' +
+          '<button type="button" id="bMSkin"><i>🎀</i>きせかえ</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="home-sec" id="homeSecStatus">' +
+        '<div class="hub" id="homeHub"></div>' +
       '</div>' +
     '</div>' +
-    '<div class="home-sec" id="homeSecCreate">' +
-      '<div class="home-sec-h"><span>🎨 つくる・おしらせ・音楽</span><small>投稿・BGM</small></div>' +
-      '<div class="mrow-sub" id="homeCreateRow"></div>' +
-      '<div id="homeNoticeSlot"></div>' +
+    '<div class="home-pane" data-tab="play" id="homePanePlay">' +
+      '<div class="home-sec" id="homeSecPlay">' +
+        '<div class="home-sec-h"><span>🎮 いろんなあそび</span><small>ランキング・遠征・ミニゲーム</small></div>' +
+        '<div id="homePlaySlot">' +
+          '<div class="home-mode-row">' +
+            '<button type="button" class="home-mode-btn" id="bTitleExp"><b>🏕️ ひだまり遠征</b><small>バフを重ねて3連戦！</small></button>' +
+            '<button type="button" class="home-mode-btn" id="bTitleArcade"><b>🎮 ミニゲーム集</b><small>6種類の息抜きあそび</small></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
     '</div>' +
-    '<div class="home-sec" id="homeSecStatus">' +
-      '<div class="hub" id="homeHub"></div>' +
+    '<div class="home-pane" data-tab="create" id="homePaneCreate">' +
+      '<button type="button" class="tab-hero-card album" id="bTabAlbumOpen">' +
+        '<div><div class="thc-title">📒 完成アルバム</div><div class="thc-sub" id="tabAlbumSub">あつめた絵を見る</div></div>' +
+        '<span class="thc-go">ひらく ▶</span>' +
+      '</button>' +
+      '<div class="home-sec" id="homeSecCreate">' +
+        '<div class="home-sec-h"><span>🎨 つくる・おんがく</span><small>投稿・BGM</small></div>' +
+        '<div class="mrow-sub" id="homeCreateRow"></div>' +
+        '<div id="homeNoticeSlot"></div>' +
+      '</div>' +
     '</div>' +
-    '<div class="home-sec" id="homeSecUtil">' +
-      '<div class="home-sec-h"><span>⚙️ ガイド・せってい</span><small>ヘルプ・ご意見</small></div>' +
-      '<div class="home-util-row" id="homeUtilRow"></div>' +
-      '<button class="big mint" id="bTitleA2hs" style="display:none">📲 ホーム画面に追加して広く遊ぶ</button>' +
-    '</div>' +
-    '<div id="homeFooterVer"><div class="upd-bar" id="homeUpdateBox"></div></div>'
-  );
-  // アルバム・ショップを3×2のコロニーグリッドへ統合
+    '<div class="home-pane" data-tab="more" id="homePaneMore">' +
+      '<button type="button" class="tab-hero-card shop" id="bTabShopOpen">' +
+        '<div><div class="thc-title">🛒 コインショップ</div><div class="thc-sub" id="tabShopSub">お得なパック・アイテム</div></div>' +
+        '<span class="thc-go">ひらく ▶</span>' +
+      '</button>' +
+      '<div id="homePushSlot"></div>' +
+      '<div class="home-sec" id="homeSecUtil">' +
+        '<div class="home-sec-h"><span>⚙️ ガイド・せってい</span><small>ヘルプ・ご意見</small></div>' +
+        '<div class="home-util-row" id="homeUtilRow"></div>' +
+        '<button class="big mint" id="bTitleA2hs" style="display:none">📲 ホーム画面に追加して広く遊ぶ</button>' +
+      '</div>' +
+      '<div id="homeFooterVer"><div class="upd-bar" id="homeUpdateBox"></div></div>' +
+    '</div>';
+
+  // Zone 3: 下部5タブ固定ナビバー
+  const homeTabBar = document.createElement('nav');
+  homeTabBar.id = 'homeTabBar';
+  homeTabBar.setAttribute('aria-label', 'メインメニュー');
+  homeTabBar.innerHTML =
+    '<button type="button" class="htab on" data-tab="home"><i>🏠</i><span>ホーム</span></button>' +
+    '<button type="button" class="htab" data-tab="colony"><i>👑</i><span>育成</span><em class="tbadge" id="tabBadgeColony"></em></button>' +
+    '<button type="button" class="htab" data-tab="play"><i>🎮</i><span>あそび</span><em class="tbadge" id="tabBadgePlay"></em></button>' +
+    '<button type="button" class="htab" data-tab="create"><i>🎨</i><span>ずかん</span></button>' +
+    '<button type="button" class="htab" data-tab="more"><i>⚙️</i><span>その他</span><em class="tbadge" id="tabBadgeMore"></em></button>';
+
+  titleCard.innerHTML = '<h2 class="home-h2">🏠 ホーム</h2>';
+  titleCard.appendChild(homeHud);
+  titleCard.appendChild(homeBody);
+  titleCard.appendChild(homeTabBar);
+
+  if (ttlEl && $('#afHero')) $('#afHero').appendChild(ttlEl);
+  if (titlePs[0] && $('#homePaneHome')) $('#homePaneHome').insertBefore(titlePs[0], $('#homeMainCta'));
+  if (titlePs[1] && $('#homePaneHome')) $('#homePaneHome').appendChild(titlePs[1]);
+  if (bPlayEl && $('#homeCtaRow')) $('#homeCtaRow').insertBefore(bPlayEl, $('#bCtaRank'));
+
+  // アルバム・ショップを育成タブの3×2グリッドへ統合
   const mrowEl = $('.mrow');
   if (mrowEl) {
     if (bTitleAlbumEl) {
@@ -1164,6 +1296,30 @@ function handleTalkLikeClick(e) {
     );
   }
   if (bTitleDevEl && $('#homeSecUtil')) $('#homeSecUtil').appendChild(bTitleDevEl);
+
+  // 下部5タブ切替＆ホームクイック導線
+  window.AF_switchHomeTab = function (tab) {
+    const t = tab || 'home';
+    document.querySelectorAll('#homeTabBar .htab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    document.querySelectorAll('#ov-title .home-pane').forEach(p => p.classList.toggle('on', p.dataset.tab === t));
+  };
+  homeTabBar.addEventListener('click', e => {
+    const b = e.target.closest('.htab[data-tab]');
+    if (!b) return;
+    Sound.init(); Sound.tap();
+    window.AF_switchHomeTab(b.dataset.tab);
+  });
+  const wireClick = (sel, fn) => { const el = $(sel); if (el) el.addEventListener('click', fn); };
+  wireClick('#bHudSet', () => { Sound.init(); Sound.tap(); G.fromTitle = true; showOv('settings'); });
+  wireClick('#bQMis', () => { Sound.init(); Sound.tap(); openMissions('title'); });
+  wireClick('#bQBingo', () => { Sound.init(); Sound.tap(); openBingo('title'); });
+  wireClick('#bQQueen', () => { Sound.init(); Sound.tap(); openColony('title'); });
+  wireClick('#bQShop', () => { Sound.init(); Sound.tap(); openShop('title'); });
+  wireClick('#bCtaSkin', () => { Sound.init(); Sound.tap(); openSkins('title'); });
+  wireClick('#bCtaRank', () => { Sound.init(); Sound.tap(); if (typeof window.AF_openRanking === 'function') window.AF_openRanking('weekly', 'title'); else window.AF_switchHomeTab('play'); });
+  wireClick('#bTabQueenOpen', () => { Sound.init(); Sound.tap(); openColony('title'); });
+  wireClick('#bTabAlbumOpen', () => { Sound.init(); Sound.tap(); openAlbum(true); });
+  wireClick('#bTabShopOpen', () => { Sound.init(); Sound.tap(); openShop('title'); });
 
   $('#titleInfo').addEventListener('click', e => {
     const t = e.target.closest('button[data-hub]');
@@ -1816,6 +1972,7 @@ function updateHeartUI() {
   syncHearts(true);
   const h = save.hearts, sec = heartNextSec();
   renderHeartBarDOM($('#homeHeartSlots'), $('#homeHeartPill'), $('#homeHeartBar'), $('#homeHeartDot'), h, sec);
+  if (G.overlay === 'title' && typeof renderHomePlayBtn === 'function') renderHomePlayBtn();
   if (G.overlay === 'heart') renderHeartModal();
 }
 function renderHeartModal() {
@@ -2687,13 +2844,7 @@ function applyLevel(id, L) {
   if (!L.custom) Tut.levelStart(id);
   updateTip(); refreshPrices(); updateStageTalkHud();
   hudCache.coin = 0; updateCoins();
-  if (!L.custom) {
-    const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
-    const tArt = getArt(id);
-    const tTheme = tArt ? (save.cleared[id] ? '「' + tArt.n + '」' : '「' + tArt.theme + '」の絵') : '';
-    if (isFirst) $('#bPlay').textContent = '▶ さっそくあそぶ';
-    else $('#bPlay').innerHTML = '▶ あそぶ（Lv.' + posOf(id) + '）' + (tTheme ? '<small>' + tTheme + '</small>' : '');
-  }
+  if (!L.custom && typeof renderHomePlayBtn === 'function') renderHomePlayBtn();
 }
 function headCounts(s) {
   const out = new Array(s.cols.length).fill(0);
@@ -3710,7 +3861,9 @@ function showClear() {
       ? '🔥 もちこし' + nxtCarry + '%＋' + G.streak + 'れんぞく！つぎはFEVER ' + nxtFev + '%スタート！'
       : '🔥 ' + G.streak + 'れんぞく！つぎはFEVER +' + nxtFev + '%でスタート！';
     $('#nextName').textContent = 'つぎは「' + na.theme + '」の絵！（' + na.W + '×' + na.H + '）';
-    bn.innerHTML = 'つぎへ ▶<small>🔥 FEVER ' + nxtFev + '%スタート</small>';
+    const hLeft = syncHearts(false);
+    const nxCost = (typeof isDevMode === 'function' && isDevMode()) ? '' : (hLeft >= 1 ? ' <span class="play-hcost">❤️1</span>' : ' <span class="play-hcost zero">💔回復</span>');
+    bn.innerHTML = 'つぎへ ▶' + nxCost + '<small>🔥 FEVER ' + nxtFev + '%スタート</small>';
   } else {
     nc.style.display = 'none';
     $('#nextLabel').textContent = 'おめでとう！';
@@ -3986,6 +4139,32 @@ function renderNextGoal(sel, from) {
     else if (g.go === 'album') openAlbum(from === 'title' ? true : from);
   };
 }
+function setNumBadge(sel, n, labelOverride) {
+  const el = $(sel);
+  if (!el) return;
+  const show = n > 0 || !!labelOverride;
+  el.classList.toggle('on', show);
+  if (show) el.textContent = labelOverride || (n > 99 ? '99+' : String(n));
+}
+function renderHomePlayBtn() {
+  const playBtn = $('#bPlay');
+  if (!playBtn || !save) return;
+  const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
+  if (isFirst) { playBtn.textContent = '▶ さっそくあそぶ'; return; }
+  const willLoadNext = G.clearShown || !G.level || (G.run && G.run.done);
+  const resuming = !willLoadNext && !!(G.heartPaid || (G.level && G.level.custom));
+  const targetId = willLoadNext ? save.level : (G.level && !G.level.custom ? G.levelId : save.level);
+  const targetArt = getArt(targetId);
+  const targetTheme = targetArt ? (save.cleared[targetId] ? '「' + targetArt.n + '」' : '「' + targetArt.theme + '」の絵') : '';
+  const isFree = resuming || (typeof isDevMode === 'function' && isDevMode()) || (!save.cleared[idAt(1)] && posOf(targetId) === 1);
+  const hNow = syncHearts(false);
+  const costChip = resuming
+    ? '<span class="play-hcost free">つづき</span>'
+    : (isFree
+      ? '<span class="play-hcost free">無料</span>'
+      : (hNow >= 1 ? '<span class="play-hcost">❤️1</span>' : '<span class="play-hcost zero">💔回復</span>'));
+  playBtn.innerHTML = '<span class="play-top-line">▶ ' + (resuming ? 'つづき' : 'あそぶ') + ' Lv.' + posOf(targetId) + costChip + '</span>' + (targetTheme ? '<small>' + targetTheme + '</small>' : '');
+}
 function renderTitle() {
   const isFirst = (!save.cleared[1] && !save.settings.dev) || !!G.firstSim;
   const ovT = $('#ov-title');
@@ -3993,21 +4172,13 @@ function renderTitle() {
   if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
   const el = $('#titleInfo');
   if (!el) return;
-  const playBtn = $('#bPlay');
-  if (playBtn) {
-    const willLoadNext = G.clearShown || !G.level || (G.run && G.run.done);
-    const targetId = willLoadNext ? save.level : (G.level && !G.level.custom ? G.levelId : save.level);
-    const targetArt = getArt(targetId);
-    const targetTheme = targetArt ? (save.cleared[targetId] ? '「' + targetArt.n + '」' : '「' + targetArt.theme + '」の絵') : '';
-    if (isFirst) playBtn.textContent = '▶ さっそくあそぶ';
-    else playBtn.innerHTML = '▶ あそぶ（Lv.' + posOf(targetId) + '）' + (targetTheme ? '<small>' + targetTheme + '</small>' : '');
-  }
+  renderHomePlayBtn();
   renderNextGoal('#homeNextGoal', 'title');
   const dc = $('#homeDailyChip');
   if (dc) {
     if (!isFirst && save.daily && save.daily.streak > 0) {
       const nxt = save.daily.streak % 7;
-      dc.textContent = '🔥 ' + save.daily.streak + '日連続ログイン中｜あした: ' + (nxt === 6 ? '🎟️ガチャ券＋🪙' + LOGIN_REWARD[nxt] : '🪙' + LOGIN_REWARD[nxt]);
+      dc.textContent = '🔥 ' + save.daily.streak + '日連続｜あした ' + (nxt === 6 ? '🎟️＋🪙' + LOGIN_REWARD[nxt] : '🪙' + LOGIN_REWARD[nxt]);
       dc.classList.add('on');
     } else {
       dc.classList.remove('on');
@@ -4019,19 +4190,50 @@ function renderTitle() {
   const talkPct = talkTot ? clamp(100 * talkCur / talkTot, 0, 100) : 0;
   const talkPctStr = (Math.floor(talkPct * 10) / 10).toFixed(1);
   const need = qNeed(lv), qPct = maxQ ? 100 : clamp(100 * save.qexp / need, 0, 100);
-  const plv = save.plv || 1, maxP = plv >= P_MAX, pNeedV = pNeed(plv);
+  const plv = save.plv || 1, maxP = plv >= P_MAX, pNeedV = pNeed(plv), pPct = maxP ? 100 : clamp(100 * (save.pexp || 0) / pNeedV, 0, 100);
   const curPerks = perks(lv, plv);
   el.innerHTML =
     '<button type="button" class="tinfo-btn" data-hub="shop">🪙 ' + save.coins.toLocaleString() + ' ＋</button>' +
     '<button type="button" class="tinfo-btn" data-hub="mis">⭐ ' + ts + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊Lv.' + plv + '</button>' +
-    '<button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button>' +
-    (save.tickets > 0 ? '<button type="button" class="tinfo-btn" data-hub="skin">🎟️ ' + save.tickets + '</button>' : '');
+    '<button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button>';
   updateHeartUI();
-  $('#misDot').classList.toggle('on', save.mis.list.some(m => !m.done));
-  $('#queenDot').classList.toggle('on', qs.canUnlock || unseenQueenStories().length > 0);
+  const misLeft = save.mis.list.filter(m => !m.done).length;
+  const queenStoryN = unseenQueenStories().length;
+  const queenBadgeN = (qs.canLvUp || qs.canUnlock ? 1 : 0) + queenStoryN;
+  $('#misDot').classList.toggle('on', misLeft > 0);
+  $('#queenDot').classList.toggle('on', queenBadgeN > 0);
   const bDot = $('#bingoDot');
   if (bDot) bDot.classList.toggle('on', bg.ready > 0);
+
+  // ホーム左右アイコン＆下部5タブの件数バッジ更新
+  setNumBadge('#qMisBadge', misLeft);
+  setNumBadge('#qBingoBadge', bg.ready);
+  setNumBadge('#qQueenBadge', queenBadgeN, (qs.canLvUp || qs.canUnlock) && !queenStoryN ? 'UP' : '');
+  setNumBadge('#ctaSkinBadge', save.tickets || 0);
+  const colonyTotal = bg.ready + queenBadgeN + (save.tickets || 0);
+  setNumBadge('#tabBadgeColony', colonyTotal, !colonyTotal && misLeft > 0 ? String(misLeft) : '');
+  const updReady = typeof appUpd !== 'undefined' && (appUpd.hasUpdate || appUpd.justUpdated);
+  setNumBadge('#tabBadgeMore', updReady ? 1 : 0, updReady ? '!' : '');
+  const hudDot = $('#hudSetDot');
+  if (hudDot) hudDot.classList.toggle('on', !!updReady);
+
+  // Tab2（育成）パーティカード・Tab4（ずかん）・Tab5（その他）ショーケース更新
+  const partyCard = $('#bTabQueenOpen');
+  if (partyCard) {
+    const qNote = qs.canLvUp ? '✨ いま Lv.' + qs.afterLv + ' にできるよ！' : (maxQ ? 'さいだいLv達成！' : 'あと ' + qs.toNext + ' 🍬（手持ち ' + save.food + '）');
+    const pNote = maxP ? 'さいだいLv達成！' : 'あと ' + Math.max(1, pNeedV - (save.pexp || 0)) + ' EXP';
+    partyCard.innerHTML =
+      '<div class="thc-head"><b>👑 女王さまのへや・パーティ状況</b><span class="thc-go">おへやへ ▶</span></div>' +
+      '<div class="thc-bars">' +
+        '<div class="thc-bar"><div class="thc-bar-t"><span>🎖️ ありんこ隊</span><span>Lv.' + plv + '</span></div><div class="thc-track"><div class="thc-fill party" style="width:' + Math.round(pPct) + '%"></div></div><small>' + pNote + '</small></div>' +
+        '<div class="thc-bar"><div class="thc-bar-t"><span>👑 女王さま</span><span>Lv.' + lv + '</span></div><div class="thc-track"><div class="thc-fill" style="width:' + Math.round(qPct) + '%"></div></div><small>' + qNote + '</small></div>' +
+      '</div>';
+  }
+  const albSub = $('#tabAlbumSub');
+  if (albSub) albSub.textContent = 'あつめた絵 ' + got + ' / ' + TOTAL + ' まい（' + Math.round(100 * got / TOTAL) + '%）';
+  const shopSub = $('#tabShopSub');
+  if (shopSub) shopSub.textContent = 'いま ' + save.coins.toLocaleString() + ' 🪙・お得なパックやアイテム';
 
   const hub = $('#homeHub');
   if (!hub) return;
@@ -6117,6 +6319,7 @@ function _mgPresentNext() {
   const subEl = el.querySelector('.mg-s');
   subEl.textContent = item.sub || '';
   subEl.style.display = item.sub ? '' : 'none';
+  el.classList.toggle('below-req', !!(G.royalReq && !G.royalReq.done && !G.royalReq.failed));
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   _mgState.active = true;
   const textLen = (item.title || '').length + (item.sub || '').length;
