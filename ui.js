@@ -62,14 +62,17 @@ footer{padding:0 10px 6px}
 .big.sec{box-shadow:0 5px 0 #cfa365}
 .big.mint{box-shadow:0 5px 0 var(--mintd)}
 .fb em.price{position:absolute;top:-12px;right:2px;font-style:normal;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:10px;background:linear-gradient(180deg,#fff7c4,#ffd03b);color:#754200;border:2px solid #fff7e2;box-shadow:0 2px 0 #c48418;text-shadow:none;white-space:nowrap}
-#tip{background:rgba(255,252,242,.96);border:2px solid #e6b873;color:#5c3720;box-shadow:0 3px 10px rgba(84,48,20,.16)}
+#tip{position:fixed!important;left:50%;top:auto!important;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 66px));transform:translateX(-50%);z-index:25;max-width:min(92vw,350px);background:rgba(255,252,242,.95);border:2px solid #e6b873;color:#5c3720;font-size:11.5px;padding:5px 12px;box-shadow:0 3px 10px rgba(84,48,20,.16)}
+#tip.fold{left:auto!important;right:10px;transform:none;padding:4px 9px}
+#tip.suppressed{opacity:0!important;pointer-events:none!important}
 .ov{background:rgba(50,30,80,.56);-webkit-backdrop-filter:none;backdrop-filter:none}
 .card{border:4px solid #ffb6cd;background:linear-gradient(#fffdf6,#fff3df);box-shadow:0 0 0 3px #fff,0 10px 24px rgba(60,30,70,.28)}
 .card h2{display:inline-block;padding:6px 24px;border-radius:16px;background:linear-gradient(#ff9fc0,#ff6f9f);color:#fff;box-shadow:0 4px 0 #d4507c;text-shadow:0 2px 0 rgba(0,0,0,.15);margin:0 0 10px}
 .card h3{margin:14px 0 6px;font-size:14.5px;color:#c0507a;padding-bottom:3px;border-bottom:2px dashed #ffd3e2;text-align:left}
-#toast{position:fixed;bottom:110px;z-index:90;background:rgba(86,50,24,.94);border:2px solid #f0c987;color:#fffaf0}
+#toast{position:fixed;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 66px));z-index:90;background:rgba(86,50,24,.94);border:2px solid #f0c987;color:#fffaf0;font-size:13px;padding:7px 14px}
 #toast.ov-top{top:max(38px,calc(env(safe-area-inset-top,0px) + 28px));bottom:auto;transform:translate(-50%,-14px);box-shadow:0 6px 18px rgba(50,25,10,.32)}
 #toast.ov-top.show{transform:translate(-50%,0)}
+body.wide #tip:not(.fold),body.wide #toast:not(.ov-top),body.wide #mguide{left:calc(100vw - var(--pw,320px) / 2);max-width:calc(var(--pw,320px) - 16px)}
 body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;border-radius:22px;box-shadow:inset 0 0 42px rgba(255,178,92,.82);animation:fvg .45s ease-in-out infinite alternate}
 @keyframes fvg{from{opacity:.5}to{opacity:1}}
 .tinfo{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 6px;margin:4px 0}
@@ -567,13 +570,13 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 #tut .thand.hold{animation:thold 1.4s ease-in-out infinite}
 @keyframes thand{50%{transform:translateY(10px)}}
 @keyframes thold{0%{transform:translateY(12px)}20%,80%{transform:translateY(0) scale(.9)}100%{transform:translateY(12px)}}
-#mguide{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 60px));transform:translate(-50%,-12px) scale(.96);opacity:0;pointer-events:none;z-index:26;max-width:min(92vw,340px);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:18px;background:linear-gradient(135deg,#fffef8,#fff1dc);border:2.5px solid #ffd260;box-shadow:0 6px 18px rgba(45,20,65,.24);transition:opacity .22s ease,transform .22s cubic-bezier(.3,1.5,.5,1)}
-#mguide.below-req{top:max(106px,calc(env(safe-area-inset-top) + 100px))}
+#mguide{position:fixed;left:50%;top:auto;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 66px));transform:translate(-50%,10px) scale(.96);opacity:0;pointer-events:none;z-index:26;max-width:min(92vw,340px);display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:16px;background:linear-gradient(135deg,#fffef8,#fff1dc);border:2.5px solid #ffd260;box-shadow:0 5px 14px rgba(45,20,65,.22);transition:opacity .22s ease,transform .22s cubic-bezier(.3,1.5,.5,1)}
 #mguide.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;cursor:pointer}
-#mguide .mg-ico{font-size:22px;line-height:1;flex:0 0 auto}
+#mguide.suppressed{opacity:0!important;pointer-events:none!important}
+#mguide .mg-ico{font-size:20px;line-height:1;flex:0 0 auto}
 #mguide .mg-body{text-align:left;min-width:0;flex:1}
-#mguide .mg-t{font-size:13px;font-weight:900;color:#d63c72;line-height:1.25}
-#mguide .mg-s{font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.35;margin-top:1px}
+#mguide .mg-t{font-size:12.5px;font-weight:900;color:#d63c72;line-height:1.22}
+#mguide .mg-s{font-size:11px;font-weight:800;color:var(--ink);line-height:1.3;margin-top:1px}
 #mguide .mg-x{flex:0 0 auto;font-size:12px;font-weight:900;color:#b07c8e;padding:2px 4px;line-height:1;opacity:.75}
 .ngoal{display:none;margin:6px 0 4px;padding:7px 11px;border-radius:14px;background:linear-gradient(135deg,#fff8e2,#ffecf2);border:2px solid #ffd37a;text-align:left;cursor:pointer;transition:transform .08s}
 .ngoal.on{display:block}
@@ -3557,6 +3560,7 @@ function onTapCol(j) {
   if (s.left === 0) {
     G.pendingWin = true;
     if (G.run) G.run.done = true;
+    if (typeof hideMicroGuide === 'function') hideMicroGuide(true);
     if (typeof Sound.lastSpurt === 'function') Sound.lastSpurt();
     popup('🎉 CLEAR! ラストスパート！', bcx(), oy + G.s.H * cs * 0.45, '#ffd23f', true);
   } else if (isJam(s)) {
@@ -3704,6 +3708,7 @@ function showOv(name) {
     if (window.AF_FX && window.AF_FX.stopHeroAmbient) window.AF_FX.stopHeroAmbient();
   }
   syncQuickFbVis();
+  if (typeof syncToastSlot === 'function') syncToastSlot();
   updateCoins();
 }
 function hideOv() {
@@ -3719,6 +3724,7 @@ function hideOv() {
     o.classList.remove('show');
   });
   syncQuickFbVis();
+  if (typeof syncToastSlot === 'function') syncToastSlot();
   updateCoins();
 }
 function popText(el, text) {
@@ -6339,16 +6345,26 @@ function updateTimer() {
   }
 }
 const tipState = { msg: '', timer: 0, lockUntil: 0, deferTimer: 0, bound: false };
+// プレイ中のトースト・マイクロガイド・ヒントは同時に1つだけ表示（2重重なりを防止）
+function syncToastSlot() {
+  const tEl = $('#toast'), tipEl = $('#tip');
+  const mgEl = (typeof _mgState !== 'undefined' && _mgState) ? _mgState.el : null;
+  const mgActive = !!(typeof _mgState !== 'undefined' && _mgState && _mgState.active && mgEl && mgEl.classList.contains('on'));
+  const toastOn = !!(tEl && tEl.classList.contains('show') && !tEl.classList.contains('ov-top'));
+  if (mgEl) mgEl.classList.toggle('suppressed', toastOn || !!G.overlay || !!G.pendingWin);
+  if (tipEl) tipEl.classList.toggle('suppressed', toastOn || mgActive || !!G.overlay || !!G.pendingWin || !!G.pendingJam || (typeof Tut !== 'undefined' && Tut.blocking && Tut.blocking()));
+}
 function foldTip(fold) {
   const el = $('#tip');
   clearTimeout(tipState.timer); tipState.timer = 0;
-  if (!tipState.msg) { el.classList.remove('show', 'fold'); el.textContent = ''; return; }
+  if (!tipState.msg) { el.classList.remove('show', 'fold'); el.textContent = ''; syncToastSlot(); return; }
   el.classList.add('show');
   el.classList.toggle('fold', fold);
   el.textContent = fold ? '💡' : tipState.msg;
   if (!fold && !G.overlay) {
-    tipState.timer = setTimeout(() => foldTip(true), 8000);
+    tipState.timer = setTimeout(() => foldTip(true), 5000);
   }
+  syncToastSlot();
 }
 function updateTip() {
   const el = $('#tip'), pos = posOf(G.levelId), list = TIPS[pos] || [], m = G.moves.length;
@@ -6361,15 +6377,15 @@ function updateTip() {
     });
   }
   let msg = '';
-  if (!Tut.gameBusy()) {
+  if (!Tut.gameBusy() && !G.pendingWin && !G.pendingJam) {
     for (const [a, b, s] of list) if (m >= a && m < b) { msg = s; break; }
     if (!msg && hasHoldPreview() && !save.flags.lp && pos >= 3 && m >= 1 && m < 5) {
       msg = '💡 箱を「長押し」すると、届くキャンディが光って数がわかるよ！';
     }
   }
   const changed = msg !== tipState.msg;
-  // 読み終わる前に手数進行で即切り替わらないよう、最低4.5秒は現在のヒントを維持
-  if (changed && tipState.msg && !el.classList.contains('fold') && !Tut.gameBusy() && G.rt < tipState.lockUntil) {
+  // 読み終わる前に手数進行で即切り替わらないよう、最低4.0秒は現在のヒントを維持（クリア確定時は即消去）
+  if (changed && msg && tipState.msg && !el.classList.contains('fold') && !Tut.gameBusy() && G.rt < tipState.lockUntil) {
     clearTimeout(tipState.deferTimer);
     tipState.deferTimer = setTimeout(() => { tipState.deferTimer = 0; updateTip(); }, Math.max(200, Math.ceil((tipState.lockUntil - G.rt) * 1000) + 60));
     return;
@@ -6378,19 +6394,24 @@ function updateTip() {
   tipState.msg = msg;
   if (!msg) { tipState.lockUntil = 0; foldTip(false); return; }
   if (changed) {
-    tipState.lockUntil = G.rt + 4.5;
+    tipState.lockUntil = G.rt + 4.0;
     foldTip(false);
   } else if (!el.classList.contains('fold') && !tipState.timer && !G.overlay) {
-    tipState.timer = setTimeout(() => foldTip(true), 8000);
+    tipState.timer = setTimeout(() => foldTip(true), 5000);
   }
+  syncToastSlot();
 }
 let toastTimer = 0;
 function toast(msg, ms) {
   const t = $('#toast');
   t.classList.toggle('ov-top', !!G.overlay);
   t.textContent = msg; t.classList.add('show');
+  syncToastSlot();
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2200);
+  toastTimer = setTimeout(() => {
+    t.classList.remove('show');
+    syncToastSlot();
+  }, ms || 2200);
 }
 function startPlay() {
   if (typeof Sound !== 'undefined' && Sound.unlock) Sound.unlock();
@@ -7027,10 +7048,13 @@ const tcol = () => TR.col(tutCol());
 const _mgState = { el: null, timer: 0, queue: [], active: false };
 function _mgPresentNext() {
   clearTimeout(_mgState.timer); _mgState.timer = 0;
-  if (!_mgState.queue.length || G.overlay || Tut.blocking()) {
+  const tEl = $('#toast');
+  const toastBusy = !!(tEl && tEl.classList.contains('show') && !tEl.classList.contains('ov-top'));
+  if (!_mgState.queue.length || G.overlay || G.pendingWin || Tut.blocking() || toastBusy) {
     _mgState.active = false;
     if (_mgState.el) _mgState.el.classList.remove('on');
-    if (_mgState.queue.length && !G.overlay) {
+    if (typeof syncToastSlot === 'function') syncToastSlot();
+    if (_mgState.queue.length && !G.overlay && !G.pendingWin) {
       _mgState.timer = setTimeout(_mgPresentNext, 450);
     }
     return;
@@ -7050,11 +7074,11 @@ function _mgPresentNext() {
   const subEl = el.querySelector('.mg-s');
   subEl.textContent = item.sub || '';
   subEl.style.display = item.sub ? '' : 'none';
-  el.classList.toggle('below-req', !!(G.royalReq && !G.royalReq.done && !G.royalReq.failed));
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   _mgState.active = true;
+  if (typeof syncToastSlot === 'function') syncToastSlot();
   const textLen = (item.title || '').length + (item.sub || '').length;
-  const durSec = Math.min(7.8, Math.max(5.4, item.sec || 5.4, 3.6 + textLen * 0.085));
+  const durSec = Math.min(6.4, Math.max(4.4, item.sec || 4.4, 3.2 + textLen * 0.075));
   _mgState.timer = setTimeout(() => hideMicroGuide(false), Math.round(durSec * 1000));
 }
 function hideMicroGuide(clearAll) {
@@ -7062,12 +7086,14 @@ function hideMicroGuide(clearAll) {
   if (clearAll) _mgState.queue.length = 0;
   _mgState.active = false;
   if (_mgState.el) _mgState.el.classList.remove('on');
+  if (typeof syncToastSlot === 'function') syncToastSlot();
   if (!clearAll && _mgState.queue.length) {
     _mgState.timer = setTimeout(_mgPresentNext, 260);
   }
 }
 function showMicroGuide(key, ico, title, sub, sec) {
-  if (G.auto || !key || save.tut[key]) return;
+  if (G.auto || !key || save.tut[key] || G.pendingWin) return;
+  if (G.level && !G.level.custom && posOf(G.levelId) <= 3) return;
   save.tut[key] = 1; persist();
   _mgState.queue.push({ key, ico, title, sub, sec });
   if (!_mgState.active) _mgPresentNext();
