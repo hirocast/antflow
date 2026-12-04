@@ -3104,6 +3104,11 @@ function confirmSpend(opts, onOk) {
   G.cf = { prev, onOk };
   Sound.tap();
   showOv('confirm');
+  // 直前のオーバーレイを背面に残す（裏のステージが透けて見えるのを防ぐ）
+  if (prev && prev !== 'confirm') {
+    const po = document.getElementById('ov-' + prev);
+    if (po) po.classList.add('show');
+  }
 }
 function pay(k) {
   const R = G.run;
