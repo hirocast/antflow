@@ -155,15 +155,23 @@ function layerDepth(grid, W, H) {
 }
 function params(id, total) {
   const pos = posOf(id) || id;
-  const T = pos <= 1 ? 0 : pos <= 2 ? 1 : pos <= 5 ? 2 : pos <= 15 ? 3 : 4;
-  // 合格条件：「外側」「適当」の勝率の上限（Lv.1〜2は判定しない。4の倍数面は少し軽めの息抜き）
+  if (pos === 1) {
+    return { tier: 0, B: 6, K: 2, maxBusy: 1, pWait: 0, pPartial: 0, pChain: 0, outerMax: 1, randMax: 1, R: 12 };
+  }
+  if (pos === 2) {
+    return { tier: 1, B: 8, K: 2, maxBusy: 2, pWait: 0.35, pPartial: 0.15, pChain: 0.5, outerMax: 1, randMax: 1, R: 12 };
+  }
+  if (pos === 3) {
+    return { tier: 1, B: 11, K: 3, maxBusy: 3, pWait: 0.34, pPartial: 0.22, pChain: 0.72, outerMax: 1, randMax: 1, R: 12 };
+  }
+  const T = pos <= 5 ? 2 : pos <= 15 ? 3 : 4;
+  // 合格条件：「外側」「適当」の勝率の上限（Lv.1〜3はチュートリアル用の小盤面のため判定しない。4の倍数面は少し軽めの息抜き）
   const wave = pos >= 8 && pos % 4 === 0 ? 0.1 : 0;
-  const rule = pos <= 2 ? { outer: 1, random: 1 }
-    : pos <= 5 ? { outer: 0.5, random: 0.35 }
+  const rule = pos <= 5 ? { outer: 0.5, random: 0.35 }
     : pos <= 15 ? { outer: 0.28 + wave, random: 0.2 + wave * 0.5 }
     : pos <= 30 ? { outer: 0.25 + wave, random: 0.2 + wave * 0.5 }
     : { outer: 0.2 + wave * 0.5, random: 0.2 };
-  const K = T < 4 ? [2, 3, 3, 3][T] : (pos <= 20 || pos % 4 === 0 ? 3 : 4);
+  const K = T < 4 ? 3 : (pos <= 20 || pos % 4 === 0 ? 3 : 4);
   return {
     tier: T,
     B: [9, 12, 15, 19, 22][T] + (T === 4 ? Math.min(8, (pos - 16) >> 2) : 0),
@@ -305,8 +313,29 @@ function starsOf(id, m) {
   const base = pos <= 5 ? 2 : pos <= 15 ? 3 : pos <= 30 ? 4 : 5;
   return clamp(base - (m.ok ? 0 : 1), 1, 5);
 }
+// チュートリアル用ステージ（Lv.2・Lv.3）で体験してほしい流れを満たす配置かチェック
+function tutLayoutOk(pos, L) {
+  if (pos === 2) {
+    if (L.solution.length < 4 || L.solution.length > 11) return false;
+    const s = makeState(L), res = [];
+    for (let i = 0; i < 3; i++) {
+      const j = L.solution[i], b = s.cols[j][s.heads[j]], rc = reachableCounts(s).get(b.c) || 0, ev = [];
+      place(s, j, ev);
+      const woke = ev.filter(e => e.type === 'assign' && e.id !== ev[0].id).length;
+      res.push({ rc, slots: s.boxes.length, woke });
+    }
+    return res[0].slots === 0 && res[1].rc === 0 && res[1].slots === 1 && res[2].woke >= 1 && res[2].slots === 0;
+  }
+  if (pos === 3) {
+    if (L.solution.length < 5 || L.solution.length > 13) return false;
+    const s = makeState(L), j0 = L.solution[0], b0 = s.cols[j0][s.heads[j0]], rc0 = reachableCounts(s).get(b0.c) || 0;
+    place(s, j0, null);
+    return rc0 >= b0.n && s.boxes.length === 0;
+  }
+  return true;
+}
 function buildLevelAsync(id, cb) {
-  const art = getArt(id);
+  const art = getArt(id), pos = posOf(id) || id;
   let total = 0;
   for (const v of art.grid) if (v >= 0) total++;
   // limit：作り直しを続ける時間の上限（大きい面ほど長く。最大8秒）
@@ -315,7 +344,7 @@ function buildLevelAsync(id, cb) {
   const step = () => {
     const ts = Date.now();
     for (;;) {
-      const rng = mulberry32(hashInt(id, a)), esc = Math.min(a, 10) * 0.04;
+      const rng = mulberry32(hashInt(id, a)), esc = P.tier < 2 ? 0 : Math.min(a, 10) * 0.04;
       // 20回作っても合格しないときは、列を3列に減らして作る（列が少ないほど難しくなる）
       const Q = Object.assign({}, P, {
         pPartial: Math.min(0.6, P.pPartial + esc), pWait: Math.min(0.55, P.pWait + esc * 0.6), pChain: Math.min(0.95, P.pChain + esc),
@@ -323,11 +352,16 @@ function buildLevelAsync(id, cb) {
       });
       const c = construct(art, Q, rng);
       const L = { id, name: art.name, theme: art.theme, W: art.W, H: art.H, grid: art.grid, cols: c.cols, solution: c.solution, total };
-      L.metrics = P.tier < 2 ? { ok: true, naive: -1, outer: 1, random: 1, mix: 1, score: 0 } : evaluate(L, P, hashInt(id, a + 1000));
+      if (P.tier < 2) {
+        const ok = tutLayoutOk(pos, L);
+        L.metrics = { ok, naive: -1, outer: 1, random: 1, mix: 1, score: ok ? 0 : 1 };
+      } else {
+        L.metrics = evaluate(L, P, hashInt(id, a + 1000));
+      }
       a++;
       if (!best || L.metrics.score < best.metrics.score) best = L;
       // 合格した時点で採用。時間切れや回数切れのときは、条件に一番近い面を採用する
-      if (P.tier < 2 || best.metrics.ok || Date.now() - t0 > limit || a >= 80) {
+      if (best.metrics.ok || Date.now() - t0 > limit || a >= 80) {
         best.metrics.stars = starsOf(id, best.metrics);
         cb(best);
         return;

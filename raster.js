@@ -172,10 +172,10 @@ function raster(def, W) {
 /* ---- 盤面の大きさ ----
    ART_MAX_ID：盤面が最大（64×64）になる元の番号。1〜ART_MAX_ID 番で 16→64 マスに少しずつ大きくなり、
    それより後ろの絵はすべて 64×64。絵を追加しても、すでにある絵の盤面の大きさは変わらない。
-   絵に w を書くと（例：{n:'…', w:48, …}）、その絵だけ大きさを指定できる（16〜64。偶数にそろえる） */
+   絵に w を書くと（例：{n:'…', w:48, …}）、その絵だけ大きさを指定できる（8〜64。偶数にそろえる） */
 const ART_MAX_ID = 30;
 function boardSize(def, id) {
-  if (def.w) return clamp(Math.round(def.w / 2) * 2, 16, 64);
+  if (def.w) return clamp(Math.round(def.w / 2) * 2, 8, 64);
   return 16 + 2 * Math.round(24 * Math.min(id - 1, ART_MAX_ID - 1) / (ART_MAX_ID - 1));
 }
 const artCache = new Map();

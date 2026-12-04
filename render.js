@@ -1836,7 +1836,9 @@ function drawSpotlightAndFlashes() {
       if (G.vgrid[idx] >= 0 && cubeDist(dist, W, x, y) >= 0) G.prevVisReach.add(idx);
     }
   }
-  const lv1Guide = posOf(G.levelId) === 1 && (!save.cleared[G.levelId] || G.firstSim) && G.moves.length < 3;
+  const tutBlock = typeof Tut !== 'undefined' && Tut.blocking && Tut.blocking();
+  const tutColNow = (typeof Tut !== 'undefined' && Tut.wantCol) ? Tut.wantCol() : -1;
+  const lv1Guide = !tutBlock && posOf(G.levelId) === 1 && (!save.cleared[G.levelId] || G.firstSim) && G.moves.length < 3;
   const targetMask = lv1Guide ? (G.moves.length === 0 ? 0.34 : G.moves.length === 1 ? 0.14 : 0) : 0;
   G.maskAlpha = (G.maskAlpha || 0) + (targetMask - (G.maskAlpha || 0)) * 0.18;
   if (G.maskAlpha > 0.01) {
@@ -1846,27 +1848,25 @@ function drawSpotlightAndFlashes() {
     roundRect(ctx, ix, iy, iw, ih, ir); ctx.fill();
     ctx.restore();
   }
-  if (lv1Guide) {
-    const j = getLv1RecCol();
-    if (j >= 0) {
-      if (!dist) dist = visDist(ne.ex, ne.ey);
-      const c = headBox(s, j).c, pulse = Math.max(0, Math.sin(G.rt * 6.3)), sync = 1 + pulse * (redMot ? 0.02 : 0.07);
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const idx = y * W + x;
-        // 予約済み(G.s.gridで消えた)セルは除外し、論理盤面と完全一致させる
-        if (s.grid[idx] !== c || G.vgrid[idx] !== c || cubeDist(dist, W, x, y) < 0) continue;
-        const cx = ox + (x + 0.5) * cs, cy = oy + (y + 0.5) * cs, d = cs * sync;
-        ctx.drawImage(cubeSpr[c], cx - d / 2, cy - d / 2, d, d);
-        if (!redMot) {
-          ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.55 * pulse) + ')';
-          ctx.lineWidth = Math.max(1.5, cs * 0.09);
-          ctx.strokeRect(cx - d / 2, cy - d / 2, d, d);
-        }
+  const pulseCol = tutColNow >= 0 ? tutColNow : (lv1Guide ? getLv1RecCol() : -1);
+  if (pulseCol >= 0 && s.heads[pulseCol] < s.cols[pulseCol].length) {
+    if (!dist) dist = visDist(ne.ex, ne.ey);
+    const c = headBox(s, pulseCol).c, pulse = Math.max(0, Math.sin(G.rt * 6.3)), sync = 1 + pulse * (redMot ? 0.02 : 0.07);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const idx = y * W + x;
+      // 予約済み(G.s.gridで消えた)セルは除外し、論理盤面と完全一致させる
+      if (s.grid[idx] !== c || G.vgrid[idx] !== c || cubeDist(dist, W, x, y) < 0) continue;
+      const cx = ox + (x + 0.5) * cs, cy = oy + (y + 0.5) * cs, d = cs * sync;
+      ctx.drawImage(cubeSpr[c], cx - d / 2, cy - d / 2, d, d);
+      if (!redMot) {
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.55 * pulse) + ')';
+        ctx.lineWidth = Math.max(1.5, cs * 0.09);
+        ctx.strokeRect(cx - d / 2, cy - d / 2, d, d);
       }
-      ctx.restore();
     }
+    ctx.restore();
   }
   // 箱をタップして運ぶ対象に決まったキャンディのロックオン演出
   if (G.assignFlashes && G.assignFlashes.length) {
@@ -1929,6 +1929,7 @@ function drawSpotlightAndFlashes() {
 }
 function drawGuides() {
   if (G.hintCol >= 0 && G.s && G.s.heads[G.hintCol] >= G.s.cols[G.hintCol].length) G.hintCol = -1;
+  const tutBlock = typeof Tut !== 'undefined' && Tut.blocking && Tut.blocking();
   const tutJ = (typeof Tut !== 'undefined' && Tut.wantCol) ? Tut.wantCol() : -1;
   const hj = tutJ >= 0 ? tutJ : G.hintCol;
   if (hj >= 0 && G.s && G.s.heads[hj] < G.s.cols[hj].length) {
@@ -1938,7 +1939,7 @@ function drawGuides() {
     ctx.fillStyle = '#ffb020'; ctx.font = fnt(900, headSize * 0.34); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillText('▼', x, trayHeadY - S * 0.45 - 2 - p * 4);
   }
-  if (G.overlay || G.preview) return;
+  if (G.overlay || G.preview || tutBlock) return;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   if (posOf(G.levelId) === 1 && (!save.cleared[G.levelId] || G.firstSim) && G.moves.length < 3 && G.s) {
     const j = getLv1RecCol();
@@ -1969,7 +1970,7 @@ function drawGuides() {
       ctx.restore();
     }
   }
-  if (posOf(G.levelId) === 2 && !save.flags.lp && G.moves.length < 4 && G.s) {
+  if (typeof hasHoldPreview === 'function' && hasHoldPreview() && posOf(G.levelId) === 2 && !save.flags.lp && G.moves.length < 4 && G.s) {
     const h = headsOf(G.s);
     if (!h.length) return;
     const x = trayX(h[0]), y = trayHeadY, p = (G.rt % 1.6) / 1.6;

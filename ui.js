@@ -538,7 +538,8 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 #tut.on{display:block}
 #tut .tblk{position:fixed;pointer-events:auto;display:none}
 #tut .tblk.all{left:0;top:0;right:0;bottom:0}
-#tut .thole{position:fixed;left:50%;top:45%;width:0;height:0;border-radius:18px;pointer-events:none;box-shadow:0 0 0 110vmax rgba(40,20,70,.58);transition:left .25s,top .25s,width .25s,height .25s,opacity .2s}
+#tut .thole{position:fixed;left:50%;top:45%;width:0;height:0;border-radius:18px;pointer-events:none;box-shadow:0 0 0 110vmax rgba(40,20,70,.56);transition:left .25s,top .25s,width .25s,height .25s,opacity .2s}
+#tut.act .thole{box-shadow:0 0 0 110vmax rgba(40,20,70,.4)}
 #tut .thole::after{content:'';position:absolute;left:-5px;top:-5px;right:-5px;bottom:-5px;border:3px solid #ffd23f;border-radius:22px;box-shadow:0 0 14px rgba(255,210,63,.85);animation:tring .8s ease-in-out infinite alternate}
 #tut .thole.none::after{display:none}
 @keyframes tring{to{transform:scale(1.04);opacity:.55}}
@@ -552,10 +553,11 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 #tut .tbub.down::before{display:block;bottom:-28px;border-top-color:#ffb6cd}
 #tut .tcv{flex:0 0 56px;width:56px;height:56px}
 #tut .tbody{flex:1;min-width:0;text-align:left}
-#tut .ttxt{margin:0;font-size:13.5px;font-weight:800;line-height:1.5;color:var(--ink)}
-#tut .ttxt b{color:#e0487a;font-size:15px;font-weight:900}
+#tut .ttxt{margin:0;font-size:13.5px;font-weight:800;line-height:1.52;color:var(--ink)}
+#tut .ttxt b{color:#e0487a;font-size:14.5px;font-weight:900}
 #tut .tfoot{display:flex;align-items:center;gap:6px;margin-top:6px}
-#tut .tcnt{font-size:11px;font-weight:900;color:#c9a0b4}
+#tut .tcnt{font-size:10.5px;font-weight:900;color:#b85880;background:#ffeef4;border-radius:999px;padding:2px 8px;white-space:nowrap}
+#tut .tcnt:empty{display:none}
 #tut .tdo{font-size:12px;font-weight:900;color:#e46a92;animation:bump .6s ease infinite alternate}
 #tut .tsp{flex:1}
 #tut .tskip{background:none;border:none;font:700 11px var(--rf);color:#b08aa0;text-decoration:underline;cursor:pointer;padding:4px}
@@ -3437,11 +3439,11 @@ function onTapCol(j) {
   } else if (isJam(s)) {
     G.pendingJam = true;
   }
-  // はじめて起きたことを、操作を止めずに1回だけ伝える
-  if (newId >= 0 && !G.pendingWin) {
+  // はじめて起きたことを、操作を止めずに1回だけ伝える（インタラクティブチュートリアル中は重複させない）
+  if (newId >= 0 && !G.pendingWin && !Tut.gameBusy()) {
     if (got === 0) showMicroGuide('sleep', '💤', 'いま届かない箱', '外があくと自動で動くよ（置きすぎ注意）', 3.4);
     else if (got < newN) showMicroGuide('partial', '📦', '届く分だけ運んだよ', '残りは道があくまでスロットで待機', 3.4);
-    if (hasHoldPreview() && !save.flags.lp && !G.lpNotified && !Tut.gameBusy() && posOf(G.levelId) >= 3 && (got === 0 || got < newN)) {
+    if (hasHoldPreview() && !save.flags.lp && !G.lpNotified && posOf(G.levelId) >= 3 && (got === 0 || got < newN)) {
       G.lpNotified = true;
       toast('💡 迷ったら箱を「長押し」！届く数がわかるよ', 3000);
     }
@@ -6125,12 +6127,12 @@ function drawSkinPrev(cv, t) {
 /* ================= UI ================= */
 // 上に出るひとことヒント：[何手目から, 何手目まで, 文]。チュートリアル中は出さない
 const TIPS = {
-  1: [[3, 7, '外側の箱からタップ！道があくと内側も届くよ']],
-  2: [[1, 5, 'コンボをつなげるとアリさんの足が速くなるよ！']],
-  3: [[0, 3, '⏱ タイムで★★★！コンボやフィーバーでスピードUP！'], [3, 7, '🔥 スロットに動ける箱がある間コンボ継続（2秒以内なら次もOK）']],
-  4: [[0, 4, '奥の箱は先置きOK！道があくと自動で動くよ']],
-  5: [[0, 4, '💤のおやすみ箱をためすぎると渋滞するよ']],
-  6: [[0, 3, '渋滞しても⏪で解ける所まで一気に戻れるよ']]
+  1: [[3, 9, '🍓 外側から順番に運んで、中のきいろのタネもぜんぶ運ぼう！']],
+  2: [[3, 9, '🐱 外側をあけると、スロットで待つ「z」箱が自動で動き出すよ！']],
+  3: [[1, 9, '⭐ 3列から届く箱を選ぼう！続けて運ぶとコンボで速くなるよ！']],
+  4: [[0, 4, '🐶 奥の箱は先置きOK！道があくと自動で連鎖ボーナスになるよ']],
+  5: [[0, 4, '💤 のおやすみ箱が5つたまると渋滞ストップ！気をつけてね']],
+  6: [[0, 3, '⏪ 渋滞しても「もどす」で解ける所まで一気に戻れるよ']]
 };
 const hudCache = { lv: '', st: '', name: '', left: '', w: '', dis: null, coin: -1 };
 function updateHUD() {
@@ -6820,6 +6822,10 @@ const TR = {
   col: j => j >= 0 && G.s ? cvRect(trayX(j) - headSize * 0.64, trayHeadY - headSize * 0.50, headSize * 1.28, headSize * 1.00) : null,
   slots: () => cvRect(slotX(0) - slotSize * 0.8, slotY - slotSize * 0.74, slotX(SLOT_COUNT - 1) - slotX(0) + slotSize * 1.6, slotSize * 1.48),
   slot: i => cvRect(slotX(i) - slotSize * 0.72, slotY - slotSize * 0.95, slotSize * 1.44, slotSize * 1.7),
+  waitSlot: () => {
+    const vb = G.vslots && G.vslots.find(v => v && !v.logicalDone);
+    return vb ? TR.slot(vb.slot) : TR.slots();
+  },
   gold: () => {
     if (!G.s) return null;
     const W = G.s.W;
@@ -6838,6 +6844,18 @@ function tutCol() {
   if (followsSolution() && G.moves.length < sol.length) return sol[G.moves.length];
   const h = headsOf(G.s);
   return h.length ? h[0] : -1;
+}
+function tutHeadBox() {
+  const j = tutCol();
+  return (j >= 0 && G.s && G.s.heads[j] < G.s.cols[j].length) ? headBox(G.s, j) : null;
+}
+function tutColName() {
+  const b = tutHeadBox();
+  return b && COLOR_NAME[b.c] ? COLOR_NAME[b.c] : 'おなじ色';
+}
+function tutColNum() {
+  const b = tutHeadBox();
+  return b ? b.n : 0;
 }
 const tcol = () => TR.col(tutCol());
 // ---- プレイを止めない短文マイクロガイド（1回だけ表示・キューで順番表示・タップで次へ/閉じる） ----
@@ -6890,20 +6908,37 @@ function showMicroGuide(key, ico, title, sub, sec) {
   if (!_mgState.active) _mgPresentNext();
 }
 const LESSONS = {
-  // ---- ステージの最初に出るレッスン（超短文＋太字強調で一目でわかる） ----
+  // ---- Lv.1 いちご（10×10）：ゲームのゴール・箱の色と数・巣穴への運搬・外から中への基本操作をステップバイステップで体験 ----
   basic: { lv: 1, steps: () => [
-    { mode: 'tap', col: tutCol, at: tcol, t: '<b>光る箱をタップ！</b><br>アリがキャンディを運ぶよ' },
-    { mode: 'tap', col: tutCol, at: tcol, delay: 0.7, t: '<b>つぎの箱もタップ！</b><br>外側から順番にほどけるよ' }
+    { at: TR.board, queen: true, t: '<b>🍓 ありんこ王国へようこそ！</b><br>このキャンディを<b>ぜんぶ運べばクリア</b>よ。<br>アリたちに指示を出してあげてね♪' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① 「' + tutColName() + '」の箱をタップ！</b><br>おなじ色のアリが出動して、<br><b>' + tutColNum() + 'こ</b>キャンディを運ぶよ！' },
+    { delay: 1.25, at: TR.nest, t: '<b>🏠 女王さまの巣穴へお届け！</b><br>運んだキャンディは巣穴にたまるよ。<br>ぜんぶ運びきるとステージクリア！' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>② つぎの箱もタップしよう！</b><br>アリがとどくのは<b>外から道が通る場所だけ</b>。<br>外側からどんどん運んでいこう！' },
+    { mode: 'tap', col: tutCol, at: tcol, delay: 0.85, t: () => '<b>③ 外側をあけて中へ進もう！</b><br>外側の<b>' + tutColName() + '</b>を運ぶと、<br>中にある<b>きいろのタネ</b>にも道が開くよ！' },
+    { delay: 1.0, at: TR.board, t: '<b>🎉 やり方はバッチリ！</b><br>残りの箱も自由にタップして、<br>いちごのキャンディをぜんぶ運ぼう！' }
+  ] },
+  // ---- Lv.2 ねこ（12×12）：5つのスロット・届かない箱の「z」待機・外側をあけて自動で目覚める先読み連鎖を実体験 ----
+  slots: { lv: 1, steps: () => [
+    { at: TR.slots, t: '<b>📦 ステージ2：スロットを覚えよう！</b><br>タップした箱は<b>5つのスロット</b>に入るよ。<br>ぜんぶ運びきるとスロットはすぐ空になるんだ！' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① まずは外側の箱をタップ！</b><br><b>' + tutColName() + '</b>は外から届くから、<br>運びおわるとスロットが空くよ！' },
+    { mode: 'tap', col: tutCol, at: tcol, delay: 0.9, t: () => '<b>② つぎは奥の「' + tutColName() + '」をタップ！</b><br>まだ外側がふさがっている箱を押すと、<br>どうなるか見てみよう！' },
+    { delay: 0.75, at: TR.waitSlot, t: '<b>💤 届かない箱は「z」で待機！</b><br>道があくまでスロットで待つよ。<br><b>5つ全部うまると渋滞ストップ</b>だから注意！' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>③ 道を開けて起こしてあげよう！</b><br>外側の<b>' + tutColName() + '</b>を運ぶと、<br>待っていたアリさんが<b>自動で飛び出す</b>よ！' },
+    { delay: 1.3, at: TR.board, t: '<b>⚡ ナイス連携！</b><br>待つ箱をこうして起こすと<b>連鎖ボーナス</b>もGET！<br>あとは自由にクリアしよう！' }
+  ] },
+  // ---- Lv.3 ヒトデ（12×12）：3列パズル・コンボ＆タイム★★★・もどすボタンの安心ガイド ----
+  star: { lv: 1, steps: () => [
+    { at: TR.tray, t: '<b>⭐ ステージ3：3列にパワーアップ！</b><br>箱が<b>3列</b>になったよ！<br>外から届く箱を見極めて選んでみよう♪' },
+    { mode: 'tap', col: tutCol, at: tcol, t: () => '<b>① 外から届く箱をタップ！</b><br>まずは<b>' + tutColName() + '</b>からスタート！<br>続けて運ぶと<b>コンボ</b>で足が速くなるよ！' },
+    { delay: 0.95, at: () => elRect('#timeTxt', 4), t: '<b>⏱️ タイムで★★★を目指そう！</b><br>もし渋滞しても<b>↶もどす</b>でやり直せるよ。<br>さっそくクリアしてみよう！' }
+  ] },
+  // ---- Lv.4 いぬ（20×20）：チュートリアル卒業＆本格ステージ突入 ----
+  read: { lv: 1, steps: () => [
+    { at: TR.board, queen: true, t: '<b>👑 チュートリアル完了ですわ！</b><br>ここからは本格的な大きな絵に挑戦よ。<br>外側から道を開いて、先読み連鎖もねらってみてね♪' }
   ] },
   hold: { lv: 1, steps: () => [
-    { mode: 'hold', col: tutCol, at: tcol, t: '<b>箱を「長押し」！</b><br>運べるキャンディが光るよ' },
+    { mode: 'hold', col: tutCol, at: tcol, t: '<b>✋ 長押しプレビュー解放！</b><br>箱を<b>長押し</b>すると、運べるキャンディが光るよ' },
     { delay: 0.25, at: TR.board, t: '<b>光った分だけ運べるよ！</b><br>迷ったら長押しで確認しよう' }
-  ] },
-  star: { lv: 1, steps: () => [
-    { at: () => elRect('#timeTxt', 4), t: '<b>タイムで★★★！</b><br>コンボやフィーバーで速くなるよ' }
-  ] },
-  read: { lv: 1, steps: () => [
-    { at: TR.slots, t: '<b>奥の箱は先置きOK！</b><br>道があくと自動で運ぶよ（置きすぎ注意）' }
   ] },
   // ---- はじめて開いた画面の説明（1ステップ超短文） ----
   jam: { ov: 'jam', steps: () => [
@@ -6927,7 +6962,7 @@ const LESSONS = {
 };
 const Tut = {
   q: [], cur: null, st: 'off', el: null, shownAt: -1, key: '', queen: false,
-  done(n) { return !!save.tut[n]; },
+  done(n) { return !G.firstSim && !!save.tut[n]; },
   has(n) { return (!!this.cur && this.cur.n === n) || this.q.some(l => l.n === n); },
   add(n, arg) {
     const L = LESSONS[n];
@@ -6936,8 +6971,8 @@ const Tut = {
   },
   levelStart(id) {
     this.levelReset();
-    const n = { 3: 'star', 4: 'read' }[posOf(id)];
-    if (n && (!save.cleared[id] || save.tut.replay)) this.add(n);
+    const n = { 1: 'basic', 2: 'slots', 3: 'star', 4: 'read' }[posOf(id)];
+    if (n && (!save.cleared[id] || save.tut.replay || G.firstSim)) this.add(n);
     if (hasHoldPreview() && !this.done('hold')) this.add('hold');
   },
   // ステージが変わったら、そのステージ用の説明は取り消す（見ていない扱いのまま）
@@ -6966,7 +7001,11 @@ const Tut = {
   finish(mark) {
     const c = this.cur;
     this.cur = null; this.hide();
-    if (c && mark) { save.tut[c.n] = 1; persist(); }
+    if (c && mark && !G.firstSim) {
+      save.tut[c.n] = 1;
+      if (c.n === 'slots') save.tut.sleep = 1;
+      persist();
+    }
     if (G.level) updateTip();
   },
   skip() { if (!this.cur) return; Sound.tap(); this.finish(true); },
@@ -6992,7 +7031,7 @@ const Tut = {
     b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
     Sound.deny(); haptic(15);
   },
-  hide() { this.st = 'off'; if (this.el) this.el.root.classList.remove('on'); },
+  hide() { this.st = 'off'; if (this.el) this.el.root.classList.remove('on', 'act'); },
   // はじめての場面を見つけたら、説明を予約する（プレイ中の爽快イベントは止めないマイクロガイドで案内）
   poll() {
     const ov = G.overlay || null;
@@ -7035,7 +7074,7 @@ const Tut = {
       if (s.col() < 0 || (m === 'tap' && G.moves.length > this.cur.m0) || (m === 'hold' && G.preview)) { this.next(); return; }
     } else if (m === 'until' && s.until()) { this.next(); return; }
     const wait = G.rt - this.cur.t0 < (s.delay || 0) || (!!s.ready && !s.ready());
-    if (wait && this.cur.ov) { this.st = 'off'; this.el.root.classList.remove('on'); return; }
+    if (wait && this.cur.ov) { this.st = 'off'; this.el.root.classList.remove('on', 'act'); return; }
     this.render(s, m, wait, t);
   },
   render(s, m, wait, t) {
@@ -7044,6 +7083,7 @@ const Tut = {
     if (wait) {
       // 表示前の待ち時間：画面はそのまま、入力だけふさぐ
       this.st = 'wait';
+      E.root.classList.remove('act');
       E.hole.style.opacity = '0'; E.bub.classList.remove('show'); E.hand.style.display = 'none';
       this.block(null);
       return;
@@ -7053,10 +7093,10 @@ const Tut = {
     if (this.key !== key) {
       this.key = key; this.shownAt = G.rt;
       E.txt.innerHTML = typeof s.t === 'function' ? s.t() : s.t;
-      E.cnt.textContent = n > 1 ? (this.cur.i + 1) + ' / ' + n : '';
+      E.cnt.textContent = n > 1 ? 'STEP ' + (this.cur.i + 1) + ' / ' + n : '';
       E.next.style.display = m === 'next' ? '' : 'none';
       E.next.textContent = this.cur.i >= n - 1 ? 'OK！' : 'つぎへ ▶';
-      E.doing.textContent = m === 'tap' ? '👆 タップしてね' : m === 'hold' ? '✋ 長押ししてね' : '';
+      E.doing.textContent = m === 'tap' ? '👆 光る箱をタップ！' : m === 'hold' ? '✋ 長押ししてね' : '';
       E.bub.classList.remove('shake', 'show'); void E.bub.offsetWidth; E.bub.classList.add('show');
       this.queen = !!s.queen;
       Sound.squeak();
@@ -7073,6 +7113,7 @@ const Tut = {
       H.style.left = vw / 2 + 'px'; H.style.top = vh * 0.45 + 'px'; H.style.width = '0px'; H.style.height = '0px';
     }
     const act = (m === 'tap' || m === 'hold') && !!r;
+    E.root.classList.toggle('act', act);
     this.block(act ? r : null);
     // 指のマーク
     E.hand.style.display = act ? 'block' : 'none';
@@ -8354,6 +8395,7 @@ on('#bDevAuto', () => { const v = !G.auto; setAuto(v); if (v) hideOv(); });
 on('#bStageDevAuto', () => { Sound.init(); Sound.tap(); setAuto(!G.auto); });
 on('#bDevFirstRun', () => {
   G.firstSim = true;
+  Tut.q = []; Tut.cur = null; Tut.hide(); hideMicroGuide(true);
   loadLevel(idAt(1));
   showOv('title');
   renderTitle();
