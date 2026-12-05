@@ -1104,6 +1104,41 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .lvup-dual-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
  .lvup-dual-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,214,102,.65);font-size:11px;font-weight:900;color:#fff}
  .lvup-dual-badge.party{border-color:#7ef7be;color:#d6f5e6}
+ /* === レベルアップ画面：絵本風 === */
+ #ov-lvup{background:rgba(120,70,40,.5)!important}
+ #ov-lvup .card{background:linear-gradient(180deg,#fffaf0 0%,#fff0d6 100%)!important;color:#6b4226!important;border:3.5px solid #e9b872!important;border-radius:22px!important;box-shadow:0 0 0 3px #fffdf6,0 0 0 5px #f3d3a0,0 14px 30px rgba(110,60,20,.4)!important}
+ #ov-lvup .card::before{border:2px dashed #ebc994;border-radius:17px}
+ .lvup-head{border-bottom:2px dashed #e9c48c}
+ .lvup-av{border:3px solid #f0b24a;background:#fff3d6;box-shadow:0 3px 0 #d9a35c;border-radius:16px}
+ .lvup-kicker{color:#d9573a;text-shadow:none}
+ .lvup-old{color:#b39370}
+ .lvup-arr{color:#e59a3a}
+ .lvup-new{color:#c2570a;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,200,110,.8)}
+ .lvup-delta{background:linear-gradient(90deg,#ffb067,#ffd666);color:#5a2d00}
+ .lvup-banner{color:#8a4a1c;text-shadow:none}
+ .lvup-log{background:#fffdf6;border:2px solid #f0d3a6;border-radius:14px}
+ .lvup-line{color:#6b4226}
+ .lvup-line .ll-txt b{color:#c2570a}
+ .lvup-line.special .ll-txt b{color:#3f9150}
+ .lvup-line.evolve .ll-txt b{color:#d6477f}
+ .lvup-pill{background:#fff0c4;border:1.5px solid #f0b24a;color:#8a4a10}
+ .lvup-more-btn{background:#fffdf6;border:2px solid #efd2a4;color:#6b4226;border-radius:12px}
+ .lvup-more-btn:active{background:#fff0d0}
+ .lvup-more-btn i{color:#d9573a}
+ .lvup-sec-t{color:#a8581f}
+ .lvup-cell{background:#fffdf6;border:2px solid #f0d3a6;border-radius:12px;box-shadow:0 2px 0 #ecd0a0}
+ .lvup-cell.is-up{background:linear-gradient(135deg,#fff3c4,#e3f6d2);border-color:#f0b24a;box-shadow:0 2px 0 #e0a850}
+ .lvup-cell .lc-k{color:#8a6440}
+ .lvup-cell .lc-v b{color:#5b3418}
+ .lvup-cell.is-up .lc-v b{color:#c2570a}
+ .lvup-cell .lc-up{color:#3f9150}
+ .lvup-next{color:#7a5430;background:#fff4dc;border:1.5px dashed #e9c48c}
+ .lvup-next b{color:#c2570a}
+ .lvup-ok{border:3px solid #fffdf6;background:linear-gradient(180deg,#ffb067,#ff8a5c);color:#fff;text-shadow:0 1px 0 rgba(150,60,20,.5);box-shadow:0 3px 0 #c9602f,0 -6px 12px #fff3dc;border-radius:16px}
+ .lvup-line.sec{background:#ffe9bf;color:#8a4a10}
+ .lvup-line.sec.party{background:#ffe0d2;color:#c2461f}
+ .lvup-dual-badge{background:#fffdf6;border:2px solid #f0b24a;color:#6b4226}
+ .lvup-dual-badge.party{border-color:#f3a082;color:#b8431f}
 
  /* === ハート（スタミナ）バー＆虹の魔法消費アニメーション＆回復モーダル === */
  .heart-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;padding:7px 10px 7px 11px;border-radius:18px;background:linear-gradient(180deg,#fff9fc 0%,#ffe5f1 55%,#ffd3e8 100%);border:2.5px solid #ff82b2;box-shadow:0 4px 0 #eb9ec0,inset 0 2px 0 rgba(255,255,255,.95),0 6px 14px rgba(255,90,150,.18);cursor:pointer;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
@@ -1974,7 +2009,7 @@ function handleTalkLikeClick(e) {
         '<div class="lvup-log" id="lvUpLog"></div>' +
         '<button type="button" class="lvup-more-btn" id="bLvUpMore"><span id="lvUpMoreTxt">⚔️ 全ステータス・次の目標を見る</span><i id="lvUpMoreArr">▼</i></button>' +
         '<div class="lvup-more-wrap" id="lvUpMoreWrap">' +
-          '<div class="lvup-sec-t"><span>⚔️ 現在の王国ステータス</span><span id="lvUpTitleSub"></span></div>' +
+          '<div class="lvup-sec-t"><span>📖 いまの王国のようす</span><span id="lvUpTitleSub"></span></div>' +
           '<div class="lvup-sheet" id="lvUpSheet"></div>' +
           '<div class="lvup-next" id="lvUpNext"></div>' +
         '</div>' +
