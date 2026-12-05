@@ -41,7 +41,7 @@ footer{flex:0 0 64px;display:flex;gap:8px;justify-content:center;align-items:fle
 @keyframes ovFade{from{opacity:0}to{opacity:1}}
 .card{background:#fffdf8;border-radius:28px;border:4px solid #ffd3e2;padding:18px;width:min(92vw,400px);max-height:min(94vh,100%);max-height:min(94dvh,100%);overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;overscroll-behavior-y:contain;box-shadow:0 10px 24px rgba(110,60,100,.28);text-align:center;touch-action:pan-y}
 .ov.show .card{animation:cardPop .18s ease-out}
-.ov:not(#ov-title):not(#ov-load).show .card{transform-origin:50% 58%;animation:cardSpringPop .46s cubic-bezier(.22,1,.36,1)}
+.ov:not(#ov-title):not(#ov-load).show .card{transform-origin:50% 58%;animation:cardPop .18s ease-out}
 @keyframes cardPop{from{opacity:.65}to{opacity:1}}
 @keyframes cardSpringPop{0%{opacity:0;transform:scale(.7)}40%{opacity:1;transform:scale(1.05)}65%{transform:scale(.98)}85%{transform:scale(1.01)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ov:not(#ov-title):not(#ov-load).show .card{animation:cardPop .18s ease-out}}
