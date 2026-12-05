@@ -1197,6 +1197,8 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .prep-stat b{display:block;font-size:13px;font-weight:900;color:#5a2442;white-space:nowrap}
  .prep-hearts{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-radius:14px;background:#fff5f9;border:1.5px solid #ffd0e2;margin-bottom:11px}
  .prep-hearts .hb-slot,.prep-hearts .hb-slot svg{width:24px;height:22px}
+ .heart-bar .hb-slot,.heart-bar .hb-slot svg{width:22px;height:21px}
+ .heart-row .hb-slot,.heart-row .hb-slot svg{width:30px;height:28px}
  .prep-hearts .ph-cost{margin-left:4px;padding:2px 8px;border-radius:999px;background:#7a2650;color:#fff;font:900 11px var(--rf);white-space:nowrap}
  .prep-hearts .ph-cost.zero{background:#dc2626}
  .prep-skip{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;font:800 11px var(--rf);color:#8a5d74;cursor:pointer;user-select:none}
@@ -1963,10 +1965,10 @@ function handleTalkLikeClick(e) {
         '</div>' +
         '<div class="heart-rest-box" id="heartRestBox">' +
           '<div class="heart-rest-head"><span>☕ すこしひと休みしませんか？</span><span id="heartFullEta"></span></div>' +
-          '<div class="heart-rest-desc" id="heartRestDesc">ありんこ隊も休憩中♪ 15分ごとに1こ自動回復するよ。満タンになったらお知らせを受け取ってね！</div>' +
+          '<div class="heart-rest-desc" id="heartRestDesc">ありんこ隊も休憩中♪ 10分ごとに1こ自動回復するよ。満タンになったらお知らせを受け取ってね！</div>' +
           '<button type="button" class="heart-notify-btn" id="bHeartNotify">🔔 満タンになったら通知でお知らせ</button>' +
         '</div>' +
-        '<div class="heart-tip">💡 ハートは <b>15分ごとに1こ自動回復</b>（最大5こ）！<br>さらに <b>レベルアップでまんたん全回復</b> ＆ 毎日ログインでも回復するよ✨</div>' +
+        '<div class="heart-tip">💡 ハートは <b>10分ごとに1こ自動回復</b>（最大8こ）！<br>さらに <b>レベルアップでまんたん全回復</b> ＆ 毎日ログインでも回復するよ✨</div>' +
         '<button type="button" class="big sec" id="bHeartClose">とじる</button>' +
       '</div>' +
     '</div>' +

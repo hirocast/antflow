@@ -2412,7 +2412,7 @@ async function handlePushHeartSchedule(request, env, cors) {
     return jsonRes({ ok: true, scheduled: false }, 200, cors);
   }
 
-  // 最大3時間先まで（通常5ハート満タンは最大75分）
+  // 最大3時間先まで（8ハート満タンは最大80分）
   const maxAhead = 3 * 3600 * 1000;
   const clampedFullAt = Math.min(fullAt, now + maxAhead);
 

@@ -1520,9 +1520,9 @@ function hasHoldPlus(pOverride) {
   const p = typeof pOverride === 'number' ? pOverride : ((typeof save !== 'undefined' && save && save.plv) || 1);
   return p >= P_HOLD_PLUS_LV;
 }
-// ハート（スタミナ）定数：ツムツム準拠（最大5こ・15分で1こ回復・LvUPで全回復！）
-const HEART_MAX = 5;
-const HEART_MS = 15 * 60 * 1000;
+// ハート（スタミナ）定数：ツムツム準拠（最大8こ・10分で1こ回復・LvUPで全回復！）
+const HEART_MAX = 8;
+const HEART_MS = 10 * 60 * 1000;
 const HEART_CAP = 999;
 const HEART_COIN_1 = 150;
 const HEART_COIN_5 = 500;
