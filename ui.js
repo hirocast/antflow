@@ -1065,6 +1065,36 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  .qparty-bar{height:6px;margin:4px 0 3px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
  .qparty-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#4ade80)}
  .qparty-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9.5px;font-weight:800;color:#d6f5e6}
+ /* === 絵本風（あたたかい紙・茶色インク・ステッチ枠）に上書き === */
+ .qstat-wrap{background:linear-gradient(180deg,#fffaf0,#fff1d9);border:3px solid #e9b872;box-shadow:0 0 0 3px #fffdf6,0 0 0 5px #f3d3a0,0 5px 0 #d9a35c;color:#6b4226;border-radius:20px;padding:11px 12px}
+ .qstat-head{color:#a8581f;font-size:13px;padding-bottom:6px;border-bottom:2px dashed #e9c48c}
+ .qstat-head small{color:#a07a52}
+ .qstat-item{background:#fffdf6;border:2px solid #f0d3a6;border-radius:12px;box-shadow:0 2px 0 #ecd0a0}
+ .qstat-item.is-up{background:linear-gradient(135deg,#fff3c4,#e3f6d2);border-color:#f0b24a}
+ .qstat-item span{color:#8a6440}
+ .qstat-item b{color:#5b3418}
+ .qstat-item.is-up b{color:#c2570a}
+ .qstat-up-tag{background:#7bc47f;color:#fff}
+ .qparty-row{background:linear-gradient(135deg,#fff0e0,#ffe7ee);border:2px solid #f3b9a0;box-shadow:0 2px 0 #eec4a8}
+ .qparty-ico{background:#fffdf6;border:2px solid #f0a37f}
+ .qparty-top{color:#6b4226}
+ .qparty-top b{color:#d9573a}
+ .qparty-top small{color:#a07a52}
+ .qparty-bar{background:#f3e2c8;box-shadow:inset 0 1px 2px rgba(120,80,40,.2)}
+ .qparty-bar i{background:linear-gradient(90deg,#ffb067,#ff8a5c)}
+ .qparty-sub{color:#8a6440}
+ .qnext-box{background:#fff8e6;border:2px dashed #e9b872}
+ .qnext-head{color:#a8581f}
+ .qnext-head em{background:#f7e3c0;color:#8a5a25}
+ .qnext-head em.ready{background:linear-gradient(90deg,#ffb067,#ffd666);color:#5a2d00}
+ .qnext-chip{background:#fffdf6;border:1.5px solid #efd2a4;color:#6b4226}
+ .qnext-chip b{color:#4c9a5a}
+ .qnext-chip.spec{background:linear-gradient(90deg,#fff0b8,#ffdfe6);border-color:#f0b24a;color:#7a3f10}
+ .qroad-wrap{border-top:2px dashed #e9c48c}
+ .qroad-title{color:#a8581f}
+ .qroad-item{background:#fffdf6;color:#6b4226;border:1.5px solid #f3e0bd}
+ .qroad-lv{background:#ffe3a8;color:#8a4a10}
+ .qroad-rem{color:#4c9a5a}
  .resparty-sec{padding-bottom:6px;margin-bottom:6px;border-bottom:1.5px dashed rgba(255,150,185,.45)}
  .resparty-bar{height:7px;border-radius:999px;background:#e0f2fe;overflow:hidden;margin:3px 0}
  .resparty-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#34d399);transition:width .55s cubic-bezier(.22,1,.36,1)}
@@ -5390,7 +5420,7 @@ function renderQueenStatBoard(lv, pLv) {
       '</div>';
   }
   el.innerHTML =
-    '<div class="qstat-head"><span>⚔️ 現在のパーティ＆王国ステータス</span><small>' + sk.e + ' ' + sk.n + ' 補正込み</small></div>' +
+    '<div class="qstat-head"><span>📖 いまのパーティと王国のようす</span><small>' + sk.e + ' ' + sk.n + ' 補正込み</small></div>' +
     partyRowHtml +
     '<div class="qstat-grid">' +
       shown.map(r => {
