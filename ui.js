@@ -40,7 +40,7 @@ header{flex:0 0 auto;flex-wrap:wrap;padding:3px 6px 2px;row-gap:3px;gap:4px}
 .bar{flex:1;min-width:44px;height:10px;border:2px solid #fff7e2;border-radius:999px;background:linear-gradient(180deg,#edd4a6,#f8e7c6);box-shadow:inset 0 1.5px 3px rgba(110,64,22,.22),0 2px 0 #c58c48}
 .bar i{background:repeating-linear-gradient(-45deg,#ffbe33 0 8px,#ffdc6b 8px 16px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55);transition:width .9s linear}
 .bar i.s2{background:repeating-linear-gradient(-45deg,#5cc96e 0 8px,#8ae082 8px 16px)}
-#leftTxt{display:none}
+#leftTxt{flex:0 0 auto;font-size:10px;font-weight:900;color:#5c3720;white-space:nowrap;text-shadow:0 1px 0 rgba(255,252,240,.92);line-height:1.1}
 #timeTxt{flex:0 0 auto;font-size:10px;font-weight:900;color:#5c3720;white-space:nowrap;text-shadow:0 1px 0 rgba(255,252,240,.92),0 0 4px rgba(255,252,240,.85);line-height:1.1}
 #timeTxt b{color:#d97706}
 #timeTxt b.s1{color:#8c6b52}
@@ -668,7 +668,7 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
   header{flex-basis:44px;flex-wrap:nowrap;padding:0 8px}
   .lv{flex-direction:row;align-items:baseline;gap:6px;margin-right:0}
   .prog{order:0;flex:1;flex-direction:column;align-items:stretch;gap:3px;padding-top:0}
-  .lv .st,#leftTxt{display:none}
+  .lv .st{display:none}
   .ib{width:32px;height:32px;font-size:15px;border-radius:11px}
   .coin{height:30px;font-size:12.5px}
   footer{flex-basis:46px;padding-bottom:2px}
@@ -1332,7 +1332,7 @@ function handleTalkLikeClick(e) {
   document.body.appendChild($('#toast'));
   $('#bUndo').insertAdjacentHTML('beforeend', '<em class="price" id="pUndo"></em>');
   $('#bHint').insertAdjacentHTML('beforeend', '<em class="price" id="pHint"></em>');
-  $('footer').insertAdjacentHTML('beforeend', '<button class="fb" id="bScan"><span>🔍</span><small>全はこび</small><em class="price" id="pScan"></em></button>');
+  $('footer').insertAdjacentHTML('beforeend', '<button class="fb" id="bScan"><span>🔍</span><small>✓全部みる</small><em class="price" id="pScan"></em></button>');
   // === ホーム画面の1画面完結＋下部5タブ固定レイアウト構築 ===
   const titleCard = $('#ov-title .card');
   const titlePs = [...titleCard.querySelectorAll(':scope > p')];
@@ -1591,8 +1591,8 @@ function handleTalkLikeClick(e) {
         '<div class="res-pill-sub" id="resPillTalkSub">ビンゴ・セリフ</div>' +
       '</button>' +
       '<button type="button" class="res-pill" id="resPillMore" data-rp="more">' +
-        '<div class="res-pill-top"><span class="rp-main">📒 <span id="resPillMoreTxt">記録・シェア</span><em class="res-pill-badge" id="resPillMoreBadge"></em></span><i class="res-pill-arr">▾</i></div>' +
-        '<div class="res-pill-sub" id="resPillMoreSub">アルバム・評価</div>' +
+        '<div class="res-pill-top"><span class="rp-main">📒 <span id="resPillMoreTxt">アルバム</span><em class="res-pill-badge" id="resPillMoreBadge"></em></span><i class="res-pill-arr">▾</i></div>' +
+        '<div class="res-pill-sub" id="resPillMoreSub">評価・シェア</div>' +
       '</button>' +
     '</div>' +
     '<div id="resDrawer">' +
@@ -4256,12 +4256,12 @@ function showClear() {
   $('#clearLv').textContent = isCustom
     ? 'オリジナルステージ'
     : isDaily
-      ? '⚡ きょうのチャレンジ（Lv.' + pos + (dRule ? '・' + dRule.ico + dRule.name : '') + '）'
+      ? '⚡ きょうのチャレンジ（STAGE ' + pos + (dRule ? '・' + dRule.ico + dRule.name : '') + '）'
       : isExp
-        ? '🏕️ ひだまり遠征 第' + (G.expedition.round + 1) + '戦（Lv.' + pos + '）'
+        ? '🏕️ ひだまり遠征 第' + (G.expedition.round + 1) + '戦（STAGE ' + pos + '）'
         : isRival
-          ? '⚔️ 挑戦状バトル（Lv.' + pos + '）'
-          : 'レベル ' + pos;
+          ? '⚔️ 挑戦状バトル（STAGE ' + pos + '）'
+          : 'STAGE ' + pos;
   $('#clearName').textContent = '「' + G.level.name + '」がかんせい！';
   G.lastShare = { pos, name: G.level.name, stars: st, sec: t, maxChain: R.maxChain || 0, custom: isCustom, daily: isDaily, url: isCustom && G.level.shareUrl ? G.level.shareUrl : appBaseUrl() };
   const chBtn = $('#bClearChallenge');
@@ -4551,9 +4551,9 @@ function showClear() {
     if (first) { $('#albumNew').classList.add('on'); Sound.albumIn(); }
   }, 850);
   const mpTxt = $('#resPillMoreTxt'), mpB = $('#resPillMoreBadge'), mpS = $('#resPillMoreSub');
-  if (mpTxt) mpTxt.textContent = isCustom ? '評価・シェア' : '記録・シェア';
+  if (mpTxt) mpTxt.textContent = isCustom ? '評価・シェア' : 'アルバム';
   if (mpB) mpB.textContent = first && !isCustom ? 'NEW!' : '';
-  if (mpS) mpS.textContent = isCustom ? 'いいね・評価・シェア' : ('アルバム ' + got + '/' + TOTAL + ' · 評価');
+  if (mpS) mpS.textContent = isCustom ? 'いいね・評価・シェア' : (got + '/' + TOTAL + ' 収集 · 評価');
   const nc = $('#nextCv'), bn = $('#bNext'), earlyNext = $('#clearEarlyNext');
   if (earlyNext) { earlyNext.classList.remove('on'); earlyNext.textContent = ''; }
   const nxtCarry = Math.round((save.feverG || 0) * 100), nxtStreak = Math.min(25, G.streak * 5), nxtFev = Math.min(85, nxtCarry + nxtStreak);
@@ -6454,7 +6454,7 @@ function updateHUD() {
   const pos = isCustom ? 1 : posOf(G.levelId), st = starsAt(pos);
   const lv = isCustom ? 'オリジナル' : 'STAGE ' + pos, stars = isCustom ? '🎨' : '★'.repeat(st) + '☆'.repeat(5 - st);
   const name = (!G.level.name || G.level.name === '-' || G.level.name === '—') ? '❓ なにができるかな？' : G.level.name;
-  const left = '🍬 のこり ' + G.vleft + ' / ' + G.level.total;
+  const left = '🍬 のこり ' + G.vleft;
   const dis = !G.undo.length;
   const coin = runEarnedCoins(G.run);
   if (hudCache.lv !== lv) { hudCache.lv = lv; $('#lvNum').textContent = lv; }
