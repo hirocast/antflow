@@ -2080,13 +2080,11 @@ function handleTalkLikeClick(e) {
         '<h2 id="heartTitle">❤️ ハート（スタミナ）</h2>' +
         '<div class="heart-row" id="heartIcons"></div>' +
         '<div class="heart-stat" id="heartStat"></div>' +
-        '<div class="heart-sec-lbl">🪙 無料で回復（応援・ゲーム内コイン）</div>' +
+        '<div class="heart-sec-lbl">🎁 無料で回復（1日1回のおうえん）</div>' +
         '<div class="heart-opts">' +
           '<button type="button" class="heart-opt free" id="bHeartFree"><div><b>🎁 1日1回 おうえん補給（❤️+3）</b><small id="heartFreeSub">ありんこ隊からの差し入れ！毎日1回無料</small></div><span class="hp-cost" id="heartFreeCost">🆓 無料</span></button>' +
-          '<button type="button" class="heart-opt" id="bHeartBuy1"><div><b>❤️ ハート +1（ゲーム内コイン）</b><small id="heartBuy1Sub">貯めた🪙コインで1プレイ回復（現金不要）</small></div><span class="hp-cost" id="heartBuy1Cost">🪙 ' + HEART_COIN_1 + '</span></button>' +
-          '<button type="button" class="heart-opt best" id="bHeartBuy5"><div><b>💖 ハート +5（ゲーム内コイン）</b><small id="heartBuy5Sub">貯めた🪙コインで5回分回復（1回あたり100🪙）</small></div><span class="hp-cost" id="heartBuy5Cost">🪙 ' + HEART_COIN_5 + '</span></button>' +
         '</div>' +
-        '<div class="heart-sec-lbl paid">💳 現金（¥）で購入する</div>' +
+        '<div class="heart-sec-lbl paid">💳 現金を使えるショップで回復する</div>' +
         '<div class="heart-opts">' +
           '<button type="button" class="heart-opt shop" id="bHeartShop"><div><b>🛍️ 有料ハート・使い放題パック</b><small>現金（¥120〜）で ❤️+5 や 使い放題を購入</small></div><span class="hp-cost paid">¥120〜 ▶</span></button>' +
         '</div>' +
@@ -2505,24 +2503,6 @@ function renderHeartModal() {
   if (fSub) fSub.textContent = freeUsed ? 'きょうのおうえん補給は受け取り済み（またあした！）' : 'ありんこ隊からの差し入れ！毎日1回無料';
   if (fCost) fCost.textContent = freeUsed ? '受取済' : '無料';
 
-  const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5');
-  const s1 = $('#heartBuy1Sub'), c1 = $('#heartBuy1Cost');
-  const s5 = $('#heartBuy5Sub'), c5 = $('#heartBuy5Cost');
-  const short1 = save.coins < HEART_COIN_1;
-  const short5 = save.coins < HEART_COIN_5;
-  if (b1) {
-    b1.disabled = false;
-    b1.classList.toggle('short', short1);
-    if (s1) s1.textContent = short1 ? ('ゲーム内コインが あと🪙' + (HEART_COIN_1 - save.coins).toLocaleString() + ' 足りないよ') : '貯めた🪙コインで1プレイ回復（現金不要）';
-    if (c1) c1.textContent = short1 ? '🪙 不足' : ('🪙 ' + HEART_COIN_1);
-  }
-  if (b5) {
-    b5.disabled = false;
-    b5.classList.toggle('short', short5);
-    if (s5) s5.textContent = short5 ? ('ゲーム内コインが あと🪙' + (HEART_COIN_5 - save.coins).toLocaleString() + ' 足りないよ') : '貯めた🪙コインで5回分回復（1回あたり100🪙）';
-    if (c5) c5.textContent = short5 ? '🪙 不足' : ('🪙 ' + HEART_COIN_5);
-  }
-
   // セクション②：ひと休み＆満タン通知予約ボックス
   const restBox = $('#heartRestBox'), etaEl = $('#heartFullEta'), restDesc = $('#heartRestDesc'), nBtn = $('#bHeartNotify');
   if (restBox) {
@@ -2772,24 +2752,7 @@ function spendHeartForPlay(opts, onOk) {
     if (_heartUI.pendingAction) closeHeartModal(true);
     else renderHeartModal();
   });
-  const buyH = (n, cost, btnEl) => {
-    if (save.coins < cost) {
-      Sound.deny(); haptic(16);
-      toast('🪙 ゲーム内コインが足りないよ（あと' + (cost - save.coins).toLocaleString() + '🪙｜ステージクリアで貯まるよ）', 3000);
-      return;
-    }
-    save.coins -= cost;
-    grantHearts(n, false);
-    updateCoins(false);
-    Sound.coin(); haptic(16);
-    flyRewardToHud('heart', n, btnEl);
-    toast('❤️ ハート +' + n + ' 回復したよ！', 2400);
-    if (_heartUI.pendingAction) closeHeartModal(true);
-    else renderHeartModal();
-  };
-  const b1 = $('#bHeartBuy1'), b5 = $('#bHeartBuy5'), bShop = $('#bHeartShop'), bNotify = $('#bHeartNotify');
-  if (b1) b1.addEventListener('click', () => buyH(1, HEART_COIN_1, b1));
-  if (b5) b5.addEventListener('click', () => buyH(5, HEART_COIN_5, b5));
+  const bShop = $('#bHeartShop'), bNotify = $('#bHeartNotify');
   if (bShop) bShop.addEventListener('click', () => { Sound.tap(); openShop('heart', 'heart'); });
   if (bNotify) bNotify.addEventListener('click', async () => {
     Sound.tap();
@@ -4833,8 +4796,8 @@ function showClear() {
         if (tipSpan) tipSpan.textContent = '🎁 コインがたくさん貯まったよ！おたからばこが引けるよ';
         if (tipBtn) tipBtn.textContent = '🪙 使い道・交換 ▶';
       } else {
-        if (tipSpan) tipSpan.textContent = '🪙 貯めたコインは ❤️ハート回復・💡お助け・🎁ガチャ に使えるよ';
-        if (tipBtn) tipBtn.textContent = '🪙 使い道を見る ▶';
+        if (tipSpan) tipSpan.textContent = '🪙 貯めたコインは 💡ヒント・🔍全部みる・🎁おたからばこ に使えるよ';
+        if (tipBtn) tipBtn.textContent = '🪙 コインショップ ▶';
       }
     }
   }
@@ -6536,21 +6499,6 @@ function buyCoinUseItem(kind) {
   const shortToast = (need) => {
     toast('🪙 コインがあと ' + Math.max(1, need - (save.coins || 0)).toLocaleString() + ' 足りないよ（ステージクリアで貯まるよ）', 2800);
   };
-  if (kind === 'heart1' || kind === 'heart5') {
-    if (hasHeartInf()) { toast('💖 いまハート使い放題中だよ！', 2200); return; }
-    syncHearts(false);
-    if (save.hearts >= HEART_CAP) { toast('❤️ ハートはもう上限いっぱいだよ！', 2200); return; }
-    const addN = kind === 'heart5' ? 5 : 1;
-    const cost = kind === 'heart5' ? HEART_COIN_5 : HEART_COIN_1;
-    if ((save.coins || 0) < cost) { shortToast(cost); return; }
-    save.coins -= cost;
-    grantHearts(addN, false);
-    Sound.coin(); haptic(14);
-    updateCoins(true);
-    renderShop();
-    toast((addN === 5 ? '💖 ハート +' : '❤️ ハート +') + addN + ' 回復したよ！', 2400);
-    return;
-  }
   if (kind === 'hint') {
     const cost = priceOf('hint');
     if ((save.coins || 0) < cost) { shortToast(cost); return; }
@@ -6575,6 +6523,20 @@ function buyCoinUseItem(kind) {
     toast('🔍 全部みる券 ×1 をゲット！（所持：' + save.scanT + '枚）', 2400);
     return;
   }
+  if (kind === 'assistSet') {
+    const reg = priceOf('hint') * 3 + PRICE.scan * 2;
+    const cost = Math.round(reg * 0.85 / 10) * 10;
+    if ((save.coins || 0) < cost) { shortToast(cost); return; }
+    save.coins -= cost;
+    save.hintT = (save.hintT || 0) + 3;
+    save.scanT = (save.scanT || 0) + 2;
+    persist();
+    Sound.coin(); haptic(14);
+    updateCoins(true); updateTip();
+    renderShop();
+    toast('✨ お助けセット交換！（💡×3・🔍×2 をゲット！）', 2600);
+    return;
+  }
   if (kind === 'box') {
     Sound.tap();
     openSkins(G.shopFrom || 'title');
@@ -6582,26 +6544,12 @@ function buyCoinUseItem(kind) {
 }
 function renderCoinUseSectionHtml() {
   const c = save.coins || 0;
-  const h = syncHearts(false);
-  const inf = hasHeartInf();
   const hintCost = priceOf('hint');
   const scanCost = PRICE.scan;
+  const setReg = hintCost * 3 + scanCost * 2;
+  const setCost = Math.round(setReg * 0.85 / 10) * 10;
   const boxCost = PRICE.box;
   const cards = [
-    {
-      k: 'heart1', ico: '❤️', name: 'ハート +1（スタミナ回復）', tag: 'コイン交換',
-      chips: ['❤️ +1プレイ分', '所持 ' + (inf ? '♾️' : (h + '/' + HEART_MAX))],
-      desc: '貯めたコインでハートを1つ回復します。',
-      cost: HEART_COIN_1, can: !inf && h < HEART_CAP && c >= HEART_COIN_1,
-      btnLbl: inf ? '使い放題中' : (c >= HEART_COIN_1 ? ('🪙 ' + HEART_COIN_1) : ('🪙 ' + HEART_COIN_1 + '<small>不足</small>'))
-    },
-    {
-      k: 'heart5', ico: '💖', name: 'ハート +5（おとく回復）', tag: '1回100🪙',
-      chips: ['💖 +5プレイ分', '33%おとく'],
-      desc: '5回分まとめて回復！たくさん遊ぶときにぴったり。',
-      cost: HEART_COIN_5, can: !inf && h < HEART_CAP && c >= HEART_COIN_5,
-      btnLbl: inf ? '使い放題中' : (c >= HEART_COIN_5 ? ('🪙 ' + HEART_COIN_5) : ('🪙 ' + HEART_COIN_5 + '<small>不足</small>'))
-    },
     {
       k: 'hint', ico: '💡', name: 'ヒント券 ×1', tag: 'お助け',
       chips: ['💡 次の一手を教える', '所持 ' + (save.hintT || 0) + '枚'],
@@ -6615,6 +6563,13 @@ function renderCoinUseSectionHtml() {
       desc: 'パズル中に隠れた色をぜんぶ見通せます。',
       cost: scanCost, can: c >= scanCost,
       btnLbl: c >= scanCost ? ('🪙 ' + scanCost) : ('🪙 ' + scanCost + '<small>不足</small>')
+    },
+    {
+      k: 'assistSet', ico: '✨', name: 'お助けお得セット', tag: '15%おとく',
+      chips: ['💡 ヒント券 ×3', '🔍 全部みる券 ×2'],
+      desc: 'むずかしいステージ攻略にぴったり！（通常 🪙' + setReg + '）',
+      cost: setCost, can: c >= setCost,
+      btnLbl: c >= setCost ? ('🪙 ' + setCost) : ('🪙 ' + setCost + '<small>不足</small>')
     },
     {
       k: 'box', ico: '🎁', name: 'おたからばこ（きせかえ）', tag: '見た目＋特技',
@@ -6638,7 +6593,7 @@ function renderCoinUseSectionHtml() {
         '<button type="button" class="shop-buy coin-btn' + (short ? ' short' : '') + '" data-coin-use="' + it.k + '">' + it.btnLbl + '</button>' +
       '</div>';
   }
-  out += '<div class="shop-use-guide">💡 このほか、パズル中に渋滞したときの<b>「⏪ 1手もどす（🪙' + PRICE.rewind + '）」</b>や、ハート切れ時の回復にもコインをそのまま使えます！</div>';
+  out += '<div class="shop-use-guide">💡 このほか、パズル中に渋滞したときの<b>「⏪ 1手もどす（🪙' + PRICE.rewind + '）」</b>にもコインをそのまま使えます！（❤️ハートは時間回復・レベルアップ・現金ショップで増やせます）</div>';
   return out;
 }
 function closeShop() {
@@ -6776,7 +6731,7 @@ function renderShop() {
   if (banner) {
     if (isCoinShop) {
       banner.className = 'shop-banner live';
-      banner.textContent = '🪙 貯めたゲーム内コインで ❤️ハート回復・💡お助け券・🎁きせかえ と交換できます（現金不要）';
+      banner.textContent = '🪙 貯めたゲーム内コインで 💡お助け券・🎁きせかえ と交換できます（現金不要）';
     } else {
       const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
       banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
@@ -7726,7 +7681,7 @@ const LESSONS = {
     { delay: 0.35, at: () => elRect('#ov-jam .card', 2), t: '<b>だいじょうぶ！</b><br><b>⏪ボタン</b>で解ける所まで一気に戻れるよ' }
   ] },
   coins: { ov: 'clear', steps: () => [
-    { delay: 1.0, scroll: '#resPills', at: () => elRect('#clearShopTip', 4), t: '<b>🪙 コインをゲット！</b><br>貯めたコインは<b>❤️ハート回復・💡ヒント・🎁おたからばこ</b>に使えるよ' }
+    { delay: 1.0, scroll: '#resPills', at: () => elRect('#clearShopTip', 4), t: '<b>🪙 コインをゲット！</b><br>貯めたコインは<b>💡ヒント・🔍全部みる・🎁おたからばこ</b>に使えるよ' }
   ] },
   home: { ov: 'title', steps: () => [
     { delay: 0.35, onEnter: () => { if (window.AF_switchHomeTab) window.AF_switchHomeTab('home'); }, at: () => elRect('#homeTabBar', 4), t: '<b>🏠 ホームへようこそ！</b><br>下のタブから<b>育成・あそび・ずかん</b>を切り替えられるよ' },
