@@ -1415,9 +1415,9 @@ const SHOP_PACKS = [
   { id: 'j_100', cat: 'jewel', e: '✨', n: 'ジュエル 100個', tag: '人気 +15個おまけ', priceJpy: 980, jewels: 100, desc: 'もどす使い放題パスやハート24hにも使える定番パック！' },
   { id: 'j_350', cat: 'jewel', e: '🌟', n: 'ジュエル 350個', tag: '+25%おとく', priceJpy: 3000, jewels: 350, desc: 'ガチャや女王さま育成をたっぷり楽しめる大容量パック！' },
   { id: 'j_1200', cat: 'jewel', e: '👑', n: 'ジュエル 1,200個', tag: '+33%おとく', priceJpy: 9800, jewels: 1200, desc: '年間パスや10連ガチャ×4回分にも使える王室パック！' },
-  { id: 'j_6500', cat: 'jewel', e: '🌈', n: 'ジュエル 6,500個', tag: 'VIP +44%', priceJpy: 49800, jewels: 6500, vip: true, desc: '女王さまLv.MAX〜きせかえ強化まで一気に進めるVIPパック！' },
-  { id: 'j_14000', cat: 'jewel', e: '💫', n: 'ジュエル 14,000個', tag: '10万円・VIP', priceJpy: 100000, jewels: 14000, vip: true, desc: '10万円相当のウルトラジュエル！王国のすべてを極められます。' },
-  { id: 'j_150000', cat: 'jewel', e: '🌌', n: '宇宙ロイヤル 150,000個', tag: '100万円・最高峰', priceJpy: 1000000, jewels: 150000, vip: true, desc: '100万円相当の最高峰ジュエル金庫！永久に遊び尽くせる究極パック！' }
+  { id: 'j_6500', cat: 'jewel', e: '🌈', n: 'ジュエル 6,500個', tag: 'VIP +44%', priceJpy: 49800, jewels: 6500, vip: true, desc: '女王さまの育成や、きせかえ強化・パス交換まで一気に進められるVIPパック！' },
+  { id: 'j_14000', cat: 'jewel', e: '💫', n: 'ジュエル 14,000個', tag: '10万円・VIP', priceJpy: 100000, jewels: 14000, vip: true, desc: '10万円相当の大容量ジュエル！育成もガチャも思いきり楽しめる特別パック！' },
+  { id: 'j_150000', cat: 'jewel', e: '🌌', n: '宇宙ロイヤル 150,000個', tag: '100万円・最高峰', priceJpy: 1000000, jewels: 150000, vip: true, desc: '100万円相当の最高峰ジュエル金庫！王国のさまざまな交換にたっぷり使える究極パック！' }
 ];
 // JEWEL_EXCHANGE：💎ジュエルで交換できるアイテム・パス定義
 const JEWEL_EXCHANGE = [
