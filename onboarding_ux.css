@@ -1,0 +1,165 @@
+/* === Onboarding & UI Clarity Improvements === */
+
+/* 0件のアルバムバッジは非表示にして初見ノイズを減らす */
+.badge.is-zero {
+  display: none !important;
+}
+
+/* タイトル画面のキャッチコピーと初回集中レイアウト */
+.af-lead {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.55;
+  margin: 6px 0 12px;
+  opacity: 0.92;
+}
+
+.af-title-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* 初回未クリア時は「さっそくあそぶ」に視線を集中させ、サブ導線は控えめな横並びにする */
+.af-title-sub.af-first-run-compact {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.af-title-sub.af-first-run-compact .big.sec {
+  width: auto;
+  flex: 1 1 0;
+  padding: 9px 10px;
+  font-size: 13px;
+  opacity: 0.82;
+}
+
+/* Stage 1 初手前はフッターを控えめにして盤面タップへ集中させる */
+footer.af-stage1-focus {
+  opacity: 0.25;
+  transition: opacity 0.3s ease;
+}
+
+/* 0手時の「1手もどす」は半透明で状態を示す */
+#bUndo.is-empty {
+  opacity: 0.45;
+}
+
+/* 盤面操作を止めないワンポイント吹き出しコーチ */
+.af-coach {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  max-width: min(92%, 430px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(42, 28, 36, 0.92);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 25;
+}
+.af-coach.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.af-coach[data-tone="accent"] {
+  background: linear-gradient(135deg, #ff5488, #ff8748);
+}
+.af-coach[data-tone="warn"] {
+  background: #d96b00;
+}
+
+/* やりなおすボタンの2タップ誤操作防止状態 */
+#bRetry.is-armed {
+  background: #fff0e6 !important;
+  border-color: #ff7a33 !important;
+  color: #c94a00 !important;
+}
+
+/* 詰まりかけた時の「ヒント」ボタンの優しい誘導脈動 */
+@keyframes afHintPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 196, 0, 0);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 6px rgba(255, 196, 0, 0.38);
+  }
+}
+#bHint.af-nudge {
+  animation: afHintPulse 1.5s infinite ease-in-out;
+}
+
+/* 3ステップあそびかた＆詳細折りたたみ */
+.af-steps3 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.af-step-card {
+  background: rgba(255, 227, 238, 0.45);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+.af-help-more {
+  margin: 10px 0 14px;
+  text-align: left;
+  font-size: 13px;
+}
+.af-help-more summary {
+  cursor: pointer;
+  font-weight: 800;
+  padding: 6px 4px;
+  opacity: 0.86;
+}
+
+/* 渋滞画面の安心メッセージとサブリンク整理 */
+.af-jam-reassure {
+  font-size: 14px;
+  font-weight: 800;
+  margin: 4px 0 10px;
+}
+.af-jam-links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 6px;
+}
+
+/* 設定画面の3グループ整理 */
+.af-set-group {
+  background: rgba(0, 0, 0, 0.035);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.af-set-ttl {
+  font-size: 12.5px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  opacity: 0.78;
+}
+
+/* エラー時の再読み込みボックス */
+.bootErrBox {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff5f5;
+}
+.bootErrBox p {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
