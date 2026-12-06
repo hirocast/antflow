@@ -91,6 +91,36 @@
   100%{transform:scale(1.65) rotate(32deg);opacity:0}
 }
 
+/* --- ステージ開始アイリス暗転→明転トランジション --- */
+.af-stage-iris{
+  position:fixed;inset:0;z-index:93;pointer-events:none;overflow:hidden;
+}
+.af-stage-iris svg{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+.af-stage-iris .af-si-ring{
+  filter:drop-shadow(0 0 12px rgba(255,214,102,.9)) drop-shadow(0 0 22px rgba(255,110,168,.7));
+}
+.af-stage-iris .af-si-star{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%) scale(.35);
+  font-size:40px;line-height:1;color:#ffe680;
+  text-shadow:0 0 18px rgba(255,214,102,.98),0 0 32px rgba(255,110,168,.85);
+  opacity:0;
+}
+.af-stage-iris.is-hold .af-si-star{
+  opacity:1;transform:translate(-50%,-50%) scale(1.15);
+  transition:opacity .08s ease,transform .1s cubic-bezier(.22,1.5,.48,1);
+}
+.af-stage-iris.is-open .af-si-star{
+  opacity:0;transform:translate(-50%,-50%) scale(2.1) rotate(36deg);
+  transition:opacity .24s ease-out,transform .26s ease-out;
+}
+.af-stage-iris.is-reduced{
+  background:#090616;opacity:0;transition:opacity .16s ease;
+}
+.af-stage-iris.is-reduced.on{opacity:.92}
+
 /* --- ホーム画面ヒーロー演出（#afHero） --- */
 .af-hero-fx{
   position:absolute;inset:0;width:100%;height:100%;
@@ -841,6 +871,148 @@
     }, 410);
   }
 
+  let stageIrisTok = 0;
+  function playStageIris(runSwitch, opts) {
+    const o = opts || {};
+    const skip = typeof G !== 'undefined' && G.auto;
+    if (skip) {
+      if (typeof runSwitch === 'function') runSwitch(() => {});
+      return;
+    }
+    const tok = ++stageIrisTok;
+    document.querySelectorAll('.af-stage-iris').forEach(node => {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    });
+    if (!o.silent && typeof Sound !== 'undefined' && typeof Sound.stageEnter === 'function') {
+      Sound.stageEnter();
+    }
+    if (reducedMotion()) {
+      const el = document.createElement('div');
+      el.className = 'af-stage-iris is-reduced';
+      el.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(el);
+      requestAnimationFrame(() => { if (tok === stageIrisTok) el.classList.add('on'); });
+      let opened = false;
+      const openNow = () => {
+        if (opened || tok !== stageIrisTok) return;
+        opened = true;
+        el.classList.remove('on');
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
+      };
+      setTimeout(() => {
+        if (tok !== stageIrisTok) return;
+        if (typeof runSwitch === 'function') {
+          if (runSwitch.length >= 1) runSwitch(openNow);
+          else { runSwitch(); setTimeout(openNow, 50); }
+        } else {
+          openNow();
+        }
+      }, 170);
+      return;
+    }
+
+    const w = Math.max(320, window.innerWidth || 390);
+    const h = Math.max(480, window.innerHeight || 844);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const maxR = Math.ceil(Math.hypot(cx, cy) * 1.08);
+
+    const el = document.createElement('div');
+    el.className = 'af-stage-iris is-close';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+        '<defs>' +
+          '<radialGradient id="afIrisGlow" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#fff7cc"/>' +
+            '<stop offset="65%" stop-color="#ffd666"/>' +
+            '<stop offset="100%" stop-color="#ff6ea8"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<path class="af-si-veil" fill="#090616" fill-rule="evenodd" d="M0 0H' + w + 'V' + h + 'H0Z"/>' +
+        '<circle class="af-si-ring" cx="' + cx + '" cy="' + cy + '" r="' + maxR + '" fill="none" stroke="url(#afIrisGlow)" stroke-width="5"/>' +
+      '</svg>' +
+      '<div class="af-si-star">' + (o.icon || '✦') + '</div>';
+    document.body.appendChild(el);
+
+    const veil = el.querySelector('.af-si-veil');
+    const ring = el.querySelector('.af-si-ring');
+    const outerD = 'M0 0H' + w + 'V' + h + 'H0Z';
+    const setR = r => {
+      const rr = Math.max(0, r);
+      if (veil) {
+        if (rr <= 0.5) {
+          veil.setAttribute('d', outerD);
+        } else {
+          const rs = rr.toFixed(1);
+          const x0 = (cx - rr).toFixed(1);
+          const x1 = (cx + rr).toFixed(1);
+          const cyS = cy.toFixed(1);
+          veil.setAttribute('d', outerD + 'M' + x0 + ' ' + cyS + 'A' + rs + ' ' + rs + ' 0 1 0 ' + x1 + ' ' + cyS + 'A' + rs + ' ' + rs + ' 0 1 0 ' + x0 + ' ' + cyS + 'Z');
+        }
+      }
+      if (ring) {
+        ring.setAttribute('r', rr.toFixed(1));
+        ring.setAttribute('stroke-width', rr <= 1.5 ? '0' : '5');
+      }
+    };
+    setR(maxR);
+
+    const closeDur = 370;
+    const openDur = 450;
+    const t0 = performance.now();
+    let opened = false;
+
+    const startOpen = () => {
+      if (opened || tok !== stageIrisTok) return;
+      opened = true;
+      el.classList.remove('is-hold');
+      el.classList.add('is-open');
+      if (typeof Fx !== 'undefined' && Fx.sparkBurst) {
+        Fx.sparkBurst(cx, cy, {
+          n: 16, sp: 240, ringR: 92, ringLw: 4.5,
+          ringCol: '#ffd666',
+          cols: ['#fff8d6', '#ffd666', '#ff8fb3', '#ffffff'],
+          m: 0.72
+        });
+      }
+      const ot0 = performance.now();
+      const stepOpen = now => {
+        if (tok !== stageIrisTok) return;
+        const k = Math.min(1, (now - ot0) / openDur);
+        const ease = 1 - Math.pow(1 - k, 3);
+        setR(maxR * ease);
+        if (k < 1) requestAnimationFrame(stepOpen);
+        else if (el.parentNode) el.parentNode.removeChild(el);
+      };
+      requestAnimationFrame(stepOpen);
+    };
+
+    const stepClose = now => {
+      if (tok !== stageIrisTok) return;
+      const k = Math.min(1, (now - t0) / closeDur);
+      const ease = k * k * (0.4 + 0.6 * k);
+      setR(maxR * (1 - ease));
+      if (k < 1) {
+        requestAnimationFrame(stepClose);
+      } else {
+        setR(0);
+        el.classList.remove('is-close');
+        el.classList.add('is-hold');
+        if (typeof runSwitch === 'function') {
+          if (runSwitch.length >= 1) runSwitch(() => setTimeout(startOpen, 75));
+          else {
+            runSwitch();
+            setTimeout(startOpen, 75);
+          }
+        } else {
+          setTimeout(startOpen, 75);
+        }
+      }
+    };
+    requestAnimationFrame(stepClose);
+  }
+
   function preview(kind) {
     if (kind === 'home') {
       if (typeof showOv === 'function') showOv('title');
@@ -940,6 +1112,7 @@
     playCoinTotalSpark,
     playRoyalFlash,
     playTransition,
+    playStageIris,
     startHeroAmbient,
     stopHeroAmbient,
     preview

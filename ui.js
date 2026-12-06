@@ -2201,6 +2201,45 @@ Sound.heartRefill = function () {
     });
   } catch (e) {}
 };
+// ステージ開始前の暗転→明転に同期する豪華な開幕SE（収束スイープ＋スターチャイム＋開幕ファンファーレ）
+Sound.stageEnter = function () {
+  if (!this.ctx && typeof this.init === 'function') this.init();
+  if (!this.ok() || !this.ctx || !this.sfx) return;
+  try {
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const c = this.ctx, t0 = c.currentTime;
+    // 1) 外→中央へ暗転する間の収束シマー＆期待感の上昇トリル
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf();
+    f.type = 'bandpass'; f.Q.value = 2.4;
+    f.frequency.setValueAtTime(3200, t0);
+    f.frequency.exponentialRampToValueAtTime(520, t0 + 0.36);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.042, t0 + 0.14);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
+    s.connect(f); f.connect(g); g.connect(this.sfx);
+    s.start(t0); s.stop(t0 + 0.4);
+    this.tone(130.81, 0.24, { vol: 0.08, when: 0.0, attack: 0.01, type: 'sine' });
+    [392.0, 440.0, 493.88, 587.33].forEach((fr, i) => {
+      this.mallet(fr, 0.04 + i * 0.075, 0.055);
+    });
+    // 2) 中央暗転ピークのきらめきアクセント
+    this.bell(1174.66, 0.37, 0.05, 0.45);
+    this.bell(1567.98, 0.39, 0.055, 0.55);
+    // 3) 中央→外へ明転する瞬間の豪華ファンファーレ和音＆星鐘
+    const fanfare = [
+      [523.25, 0.46, 0.10], [659.25, 0.52, 0.10], [783.99, 0.58, 0.10],
+      [1046.5, 0.65, 0.46]
+    ];
+    fanfare.forEach(([fr, w, d]) => {
+      this.brass(fr, w, d, 0.068);
+      this.mallet(fr * 2, w, 0.042);
+    });
+    [[1046.5, 0.65, 0.045, 0.85], [1318.51, 0.68, 0.048, 0.85], [1567.98, 0.71, 0.052, 0.95], [2093.0, 0.75, 0.042, 0.95]].forEach(([fr, w, v, d]) => {
+      this.bell(fr, w, v, d);
+    });
+  } catch (e) {}
+};
 Sound.statTick = function (i) {
   if (!this.ok()) return;
   const scale = [587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
@@ -3438,6 +3477,28 @@ function loadLevel(id, opts) {
   G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.pendingJam = false;
   G.heartPaid = !(opts && opts.boot);
   const tok = ++G.loadTok;
+  const useIris = !(opts && (opts.boot || opts.noIris)) && !G.auto && window.AF_FX && typeof window.AF_FX.playStageIris === 'function';
+  if (useIris) {
+    let loadedL = null, irisClosed = false, openCb = null, applied = false;
+    const tryCommit = () => {
+      if (applied || tok !== G.loadTok || !loadedL || !irisClosed) return;
+      applied = true;
+      hideOv();
+      applyLevel(id, loadedL);
+      if (openCb) openCb();
+    };
+    window.AF_FX.playStageIris(openNow => {
+      irisClosed = true;
+      openCb = openNow;
+      tryCommit();
+    }, { icon: (opts && opts.icon) || '✦' });
+    ensureLevel(id, L => {
+      if (tok !== G.loadTok) return;
+      loadedL = L;
+      tryCommit();
+    });
+    return;
+  }
   const tm = setTimeout(() => { if (tok === G.loadTok && G.loading && !G.overlay) showOv('load'); }, 150);
   ensureLevel(id, L => {
     if (tok !== G.loadTok) return;
@@ -3462,8 +3523,7 @@ function startExpedition() {
       G.expedition = { active: true, stages, round: 0, buffs: {}, buffList: [] };
       G.dailyChallenge = null; G.rivalChallenge = null;
       G.reveal = null; G.clearTok++;
-      hideOv();
-      loadLevel(stages[0], { exp: true });
+      loadLevel(stages[0], { exp: true, icon: '🏕️' });
       toast('🏕️ ひだまり遠征 スタート！全3戦を制覇して豪華報酬をゲットしよう！', 3400);
     });
   });
@@ -3497,8 +3557,7 @@ function openExpBuffModal() {
       G.expedition.buffs[b.id] = (G.expedition.buffs[b.id] || 0) + 1;
       G.expedition.buffList.push(b);
       G.expedition.round = nextR;
-      hideOv();
-      loadLevel(nextId, { exp: true });
+      loadLevel(nextId, { exp: true, icon: '🏕️' });
       toast(b.ico + '「' + b.name + '」を装備！第' + (nextR + 1) + '戦スタート！', 2800);
     };
   });
@@ -6795,24 +6854,29 @@ function startPlay() {
     runWithPrep(targetId, () => {
       spendHeartForPlay({ id: targetId }, () => {
         G.reveal = null; G.clearTok++;
-        hideOv();
-        loadLevel(targetId);
+        loadLevel(targetId, { icon: '🐜' });
       });
     });
     return;
   }
+  const resumeStage = () => {
+    const finish = () => { G.lastTapT = G.rt; hideOv(); updateTip(); };
+    if (G.overlay && !G.auto && window.AF_FX && typeof window.AF_FX.playStageIris === 'function') {
+      window.AF_FX.playStageIris(finish, { icon: '🐜' });
+    } else {
+      finish();
+    }
+  };
   if (!G.heartPaid && !(G.level && G.level.custom)) {
     runWithPrep(G.levelId, () => {
       spendHeartForPlay({ id: G.levelId }, () => {
         G.heartPaid = true;
-        G.lastTapT = G.rt;
-        hideOv(); updateTip();
+        resumeStage();
       });
     });
     return;
   }
-  G.lastTapT = G.rt;
-  hideOv(); updateTip();
+  resumeStage();
 }
 function findSolvableUndo() {
   const n = G.undo.length, sol = G.level.solution;
@@ -7242,7 +7306,7 @@ function openAlbum(fromTitle) {
         btn.appendChild(bs);
       }
       if (fresh.has(id)) { const n = document.createElement('i'); n.className = 'new'; n.textContent = 'NEW'; btn.appendChild(n); }
-      btn.addEventListener('click', () => cleared ? openView(id) : spendHeartForPlay({ id }, () => { hideOv(); loadLevel(id); }));
+      btn.addEventListener('click', () => cleared ? openView(id) : spendHeartForPlay({ id }, () => { loadLevel(id); }));
     } else btn.innerHTML = '<div class="q">🔒</div><span>' + pos + '</span>';
     frag.appendChild(btn);
   }
@@ -8229,11 +8293,7 @@ const back = () => { if (G.fromTitle === 'clear') showOv('clear'); else if (G.fr
 on('#bPlay', () => {
   Sound.init();
   if (!save.flags.help) { save.flags.help = 1; persist(); }
-  if (window.AF_FX && window.AF_FX.playTransition) {
-    window.AF_FX.playTransition(() => startPlay(), { icon: '🐜' });
-  } else {
-    startPlay();
-  }
+  startPlay();
 });
 on('#bTitleHelp', () => { Sound.init(); openHelp('title'); });
 on('#bSetHelp', () => openHelp('settings'));
@@ -8281,7 +8341,7 @@ on('#bViewDecor', () => {
     toast(swapped ? ('🖼️ いちばん古い絵と入れ替えて「' + (art ? art.n : '') + '」を飾ったよ✨') : ('🖼️ 女王さまのお部屋に「' + (art ? art.n : '') + '」を飾ったよ！（食べ物+' + (save.roomArts.length * 2) + '%）'), 3200);
   }
 });
-on('#bViewPlay', () => { spendHeartForPlay({ id: G.viewId }, () => { hideOv(); loadLevel(G.viewId); }); });
+on('#bViewPlay', () => { spendHeartForPlay({ id: G.viewId }, () => { loadLevel(G.viewId); }); });
 on('#bUndo', doUndo);
 on('#bRetry', doRetry);
 on('#bHint', () => { Sound.init(); doHint(); });
@@ -8484,19 +8544,18 @@ on('#bNext', () => {
   spendHeartForPlay({ id: nx, onCancel: resetNext }, () => {
     if (save.newArts.indexOf(id) >= 0) flyToAlbum(id);
     G.reveal = null; G.clearTok++;
-    const goNext = () => { hideOv(); loadLevel(nx); };
-    if (window.AF_FX && window.AF_FX.playTransition) {
-      window.AF_FX.playTransition(goNext, { icon: '✦' });
-    } else {
-      goNext();
-    }
+    loadLevel(nx);
   });
 });
 on('#bReplay', () => {
   const isCustom = !!(G.level && G.level.custom && G.customArt && window.AF_loadCustomLevel);
   spendHeartForPlay({ id: G.levelId, free: isCustom }, () => {
-    G.reveal = null; G.clearTok++; updateBadge(); hideOv();
-    if (isCustom) window.AF_loadCustomLevel(G.customArt);
+    G.reveal = null; G.clearTok++; updateBadge();
+    if (isCustom) {
+      const goCustom = () => { hideOv(); window.AF_loadCustomLevel(G.customArt); };
+      if (!G.auto && window.AF_FX && typeof window.AF_FX.playStageIris === 'function') window.AF_FX.playStageIris(goCustom, { icon: '🎨' });
+      else goCustom();
+    }
     else if (G.dailyChallenge && G.dailyChallenge.levelId === G.levelId) loadLevel(G.levelId, { daily: true });
     else if (G.expedition && G.expedition.active) loadLevel(G.levelId, { exp: true });
     else if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) loadLevel(G.levelId, { rival: true });
