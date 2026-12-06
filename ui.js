@@ -607,7 +607,9 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-banner.live{background:linear-gradient(135deg,#fff8e2,#ffecf2);border-color:#ffcf6e;color:#7a4400}
 .shop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 7px}
 .shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 2px;background:#fff1d6;color:var(--ink);font:900 11px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
+.shop-tab.use-tab{grid-column:1 / -1;padding:7px 8px;background:linear-gradient(135deg,#fff7d6,#ffe599);color:#6e3a00;border-color:#fff;box-shadow:0 2px 0 #d99b1e;font-size:12px}
 .shop-tab.on{background:linear-gradient(#ff9fc0,#ff6f9e);color:#fff;box-shadow:0 2px 0 #d4507c}
+.shop-tab.use-tab.on{background:linear-gradient(135deg,#ff9a3c,#ff5a8a);color:#fff;box-shadow:0 2px 0 #c93b68}
 .shop-qty-bar{display:flex;align-items:center;gap:5px;margin:0 0 8px;padding:5px 8px;border-radius:13px;background:#fff8eb;border:2px solid #f5ddb5}
 .shop-qty-bar span{font-size:11px;font-weight:900;color:#8a5600;white-space:nowrap;margin-right:auto}
 .shop-qty{min-width:44px;padding:4px 8px;border-radius:10px;border:2px solid #f0d2a8;background:#fff;color:#7a4b00;font:900 11.5px var(--rf);cursor:pointer;box-shadow:0 2px 0 #e6c695}
@@ -617,16 +619,17 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-sec-h{font-size:12px;font-weight:900;color:#c0507a;text-align:left;margin:4px 2px 0;padding-left:4px;border-left:4px solid #ff8fb3}
 .shop-card{display:flex;align-items:center;gap:8px;padding:9px 9px;border-radius:16px;background:#fff;border:2.5px solid #ffd8e6;box-shadow:0 3px 0 #f2c8d8;text-align:left}
 .shop-card.featured{background:linear-gradient(135deg,#fffdf2,#fff0f7);border-color:#ffcf4a;box-shadow:0 3px 0 #e0ab2a}
+.shop-card.coin-use{background:linear-gradient(135deg,#fffdf4,#fff4d9);border-color:#ffd15c;box-shadow:0 3px 0 #dfb036}
 .shop-card.vip{background:linear-gradient(135deg,#fff7d6,#ffeef9 55%,#eef3ff);border-color:#ff9e2c;box-shadow:0 3px 0 #d47916,0 0 12px rgba(255,190,70,.32)}
 .shop-card.bought{opacity:.65}
 .shop-ico{flex:0 0 40px;height:40px;border-radius:13px;background:#fff6fa;border:2px solid #ffe0ea;display:flex;align-items:center;justify-content:center;font-size:23px}
-.shop-card.featured .shop-ico{background:#fff8d6;border-color:#ffe082}
+.shop-card.featured .shop-ico,.shop-card.coin-use .shop-ico{background:#fff8d6;border-color:#ffe082}
 .shop-card.vip .shop-ico{background:linear-gradient(135deg,#fff0a6,#ffd6ee);border-color:#ffba3b}
 .shop-mid{flex:1;min-width:0}
 .shop-top{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .shop-name{font-size:12.5px;font-weight:900;color:var(--ink)}
 .shop-tag{display:inline-block;padding:1px 6px;border-radius:8px;background:#ffeef4;color:#c03060;font-size:9.5px;font-weight:900;white-space:nowrap}
-.shop-card.featured .shop-tag{background:linear-gradient(90deg,#ff9a3c,#ffcf4a);color:#5a2d00}
+.shop-card.featured .shop-tag,.shop-card.coin-use .shop-tag{background:linear-gradient(90deg,#ff9a3c,#ffcf4a);color:#5a2d00}
 .shop-card.vip .shop-tag{background:linear-gradient(90deg,#ff5a8a,#ffae34,#7b68ee);color:#fff}
 .shop-qty-badge{display:inline-block;padding:1px 6px;border-radius:999px;background:#ff5a8a;color:#fff;font-size:9.5px;font-weight:900;white-space:nowrap}
 .shop-items{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 3px}
@@ -635,11 +638,14 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-calc{margin:3px 0;padding:3px 6px;border-radius:8px;background:#fff0f6;border:1.5px solid #ffc2d8;font-size:10px;font-weight:800;color:#a82458;line-height:1.35}
 .shop-calc b{font-weight:900;color:#c2185b}
 .shop-buy{flex:0 0 auto;min-width:86px;min-height:42px;padding:4px 8px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 11.5px/1.15 var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.shop-buy.coin-btn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;box-shadow:0 3px 0 #15803d}
+.shop-buy.coin-btn.short{background:#f3edf0;color:#8a6d7b;box-shadow:0 2px 0 #d5c5ce}
 .shop-buy b{font-size:12px;font-weight:900}
 .shop-buy.multi{background:linear-gradient(180deg,#ff92c2,#ff5a8a);color:#fff;box-shadow:0 3px 0 #c93b68}
 .shop-buy small{display:block;font-size:9px;font-weight:900;opacity:.95;line-height:1.2}
 .shop-buy:active{transform:translateY(2px);box-shadow:none}
 .shop-buy:disabled{background:#e9e2e6;color:#8a7882;box-shadow:none;cursor:default}
+.shop-use-guide{padding:7px 10px;border-radius:12px;background:#f4fbf7;border:1.5px dashed #8ad9ae;color:#1e6b44;font-size:10.5px;font-weight:800;line-height:1.45;text-align:left}
 .shop-note{font-size:10.5px;font-weight:700;color:#8a6a7a;margin:6px 0 2px;line-height:1.45;text-align:left}
 `;
   document.head.appendChild(st);
@@ -1972,16 +1978,17 @@ function handleTalkLikeClick(e) {
         '<button class="big sec" id="bGachaClose">きせかえにもどる</button>' +
       '</div></div></div>' +
     '<div class="ov" id="ov-shop"><div class="card">' +
-      '<h2>💳 ショップ（現金 ¥ で購入）</h2>' +
+      '<h2>🛒 ショップ・コイン交換所</h2>' +
       '<div class="shop-wallet" id="shopWallet"></div>' +
       '<div class="shop-banner" id="shopBanner"></div>' +
       '<div class="shop-tabs" id="shopTabs">' +
-        '<button type="button" class="shop-tab on" data-cat="all">すべて</button>' +
+        '<button type="button" class="shop-tab use-tab on" data-cat="use">🪙 貯めたコインで使う（現金不要）</button>' +
+        '<button type="button" class="shop-tab" data-cat="all">すべて</button>' +
         '<button type="button" class="shop-tab" data-cat="heart">❤️ ハート</button>' +
         '<button type="button" class="shop-tab" data-cat="undo">↶ もどす</button>' +
         '<button type="button" class="shop-tab" data-cat="set">🌟 セット</button>' +
         '<button type="button" class="shop-tab" data-cat="food">🍬 食べ物</button>' +
-        '<button type="button" class="shop-tab" data-cat="coin">🪙 コイン</button>' +
+        '<button type="button" class="shop-tab" data-cat="coin">💳 コイン購入</button>' +
       '</div>' +
       '<div class="shop-qty-bar" id="shopQtyBar">' +
         '<span>⚡ まとめ買い</span>' +
@@ -1991,7 +1998,7 @@ function handleTalkLikeClick(e) {
         '<button type="button" class="shop-qty" data-qty="10">×10</button>' +
       '</div>' +
       '<div class="shop-list" id="shopList"></div>' +
-      '<p class="shop-note">※ このショップの商品は<b>実際のお金（¥）での購入</b>です。ゲーム内コイン（🪙）でのハート回復はハート画面から行えます。通常プレイだけでも全アイテム獲得できます。</p>' +
+      '<p class="shop-note" id="shopNote">※ 「🪙 貯めたコインで使う」はゲーム内コインで交換できます（現金不要）。その他のタブは実際のお金（¥）での購入です。</p>' +
       '<button type="button" class="link dev-only" id="bShopResetTest" style="display:none;margin:4px auto 0">🛠️ 購入履歴をリセット（テスト用）</button>' +
       '<button class="big sec" id="bShopClose">とじる</button></div></div>' +
     '<div class="ov" id="ov-daily"><div class="card">' +
@@ -4805,7 +4812,25 @@ function showClear() {
   }
   bn.disabled = false;
   const cst = $('#clearShopTip');
-  if (cst) cst.style.display = (!isCustom && pos >= 66 && st < 3) ? '' : 'none';
+  if (cst) {
+    if (isCustom) {
+      cst.style.display = 'none';
+    } else {
+      cst.style.display = '';
+      const tipSpan = cst.querySelector('span');
+      const tipBtn = $('#bClearShop');
+      if (pos >= 66 && st < 3) {
+        if (tipSpan) tipSpan.textContent = '💡 ★★★には女王育成やコイン交換が効果的！';
+        if (tipBtn) tipBtn.textContent = '🪙 交換・ショップ ▶';
+      } else if ((save.coins || 0) >= PRICE.box) {
+        if (tipSpan) tipSpan.textContent = '🎁 コインがたくさん貯まったよ！おたからばこが引けるよ';
+        if (tipBtn) tipBtn.textContent = '🪙 使い道・交換 ▶';
+      } else {
+        if (tipSpan) tipSpan.textContent = '🪙 貯めたコインは ❤️ハート回復・💡お助け・🎁ガチャ に使えるよ';
+        if (tipBtn) tipBtn.textContent = '🪙 使い道を見る ▶';
+      }
+    }
+  }
   if (typeof renderNextGoal === 'function') renderNextGoal('#clearNextGoal', 'clear');
   const clearSc = pickClearScene({
     stars: st, first, firstS3, newBest, streak: G.streak || 1,
@@ -5237,7 +5262,7 @@ function renderTitle() {
   const albSub = $('#tabAlbumSub');
   if (albSub) albSub.textContent = 'あつめた絵 ' + got + ' / ' + TOTAL + ' まい（' + Math.round(100 * got / TOTAL) + '%）';
   const shopSub = $('#tabShopSub');
-  if (shopSub) shopSub.textContent = 'いま ' + save.coins.toLocaleString() + ' 🪙・お得なパックやアイテム';
+  if (shopSub) shopSub.textContent = 'いま ' + save.coins.toLocaleString() + ' 🪙・コイン交換＆お得パック';
 
   const hub = $('#homeHub');
   if (!hub) return;
@@ -6494,11 +6519,120 @@ function packRewardsText(p, qty) {
 }
 function openShop(from, cat) {
   G.shopFrom = from === undefined ? null : from;
-  if (cat) G.shopCat = cat;
-  else if (!G.shopCat) G.shopCat = 'all';
+  G.shopCat = cat || 'use';
   if (!G.shopQty) G.shopQty = 1;
   renderShop();
   showOv('shop');
+}
+function buyCoinUseItem(kind) {
+  if (!save) return;
+  const shortToast = (need) => {
+    toast('🪙 コインがあと ' + Math.max(1, need - (save.coins || 0)).toLocaleString() + ' 足りないよ（ステージクリアで貯まるよ）', 2800);
+  };
+  if (kind === 'heart1' || kind === 'heart5') {
+    if (hasHeartInf()) { toast('💖 いまハート使い放題中だよ！', 2200); return; }
+    syncHearts(false);
+    if (save.hearts >= HEART_CAP) { toast('❤️ ハートはもう上限いっぱいだよ！', 2200); return; }
+    const addN = kind === 'heart5' ? 5 : 1;
+    const cost = kind === 'heart5' ? HEART_COIN_5 : HEART_COIN_1;
+    if ((save.coins || 0) < cost) { shortToast(cost); return; }
+    save.coins -= cost;
+    grantHearts(addN, false);
+    Sound.coin(); haptic(14);
+    updateCoins(true);
+    renderShop();
+    toast((addN === 5 ? '💖 ハート +' : '❤️ ハート +') + addN + ' 回復したよ！', 2400);
+    return;
+  }
+  if (kind === 'hint') {
+    const cost = priceOf('hint');
+    if ((save.coins || 0) < cost) { shortToast(cost); return; }
+    save.coins -= cost;
+    save.hintT = (save.hintT || 0) + 1;
+    persist();
+    Sound.coin(); haptic(12);
+    updateCoins(true); updateTip();
+    renderShop();
+    toast('💡 ヒント券 ×1 をゲット！（所持：' + save.hintT + '枚）', 2400);
+    return;
+  }
+  if (kind === 'scan') {
+    const cost = PRICE.scan;
+    if ((save.coins || 0) < cost) { shortToast(cost); return; }
+    save.coins -= cost;
+    save.scanT = (save.scanT || 0) + 1;
+    persist();
+    Sound.coin(); haptic(12);
+    updateCoins(true); updateTip();
+    renderShop();
+    toast('🔍 全部みる券 ×1 をゲット！（所持：' + save.scanT + '枚）', 2400);
+    return;
+  }
+  if (kind === 'box') {
+    Sound.tap();
+    openSkins(G.shopFrom || 'title');
+  }
+}
+function renderCoinUseSectionHtml() {
+  const c = save.coins || 0;
+  const h = syncHearts(false);
+  const inf = hasHeartInf();
+  const hintCost = priceOf('hint');
+  const scanCost = PRICE.scan;
+  const boxCost = PRICE.box;
+  const cards = [
+    {
+      k: 'heart1', ico: '❤️', name: 'ハート +1（スタミナ回復）', tag: 'コイン交換',
+      chips: ['❤️ +1プレイ分', '所持 ' + (inf ? '♾️' : (h + '/' + HEART_MAX))],
+      desc: '貯めたコインでハートを1つ回復します。',
+      cost: HEART_COIN_1, can: !inf && h < HEART_CAP && c >= HEART_COIN_1,
+      btnLbl: inf ? '使い放題中' : (c >= HEART_COIN_1 ? ('🪙 ' + HEART_COIN_1) : ('🪙 ' + HEART_COIN_1 + '<small>不足</small>'))
+    },
+    {
+      k: 'heart5', ico: '💖', name: 'ハート +5（おとく回復）', tag: '1回100🪙',
+      chips: ['💖 +5プレイ分', '33%おとく'],
+      desc: '5回分まとめて回復！たくさん遊ぶときにぴったり。',
+      cost: HEART_COIN_5, can: !inf && h < HEART_CAP && c >= HEART_COIN_5,
+      btnLbl: inf ? '使い放題中' : (c >= HEART_COIN_5 ? ('🪙 ' + HEART_COIN_5) : ('🪙 ' + HEART_COIN_5 + '<small>不足</small>'))
+    },
+    {
+      k: 'hint', ico: '💡', name: 'ヒント券 ×1', tag: 'お助け',
+      chips: ['💡 次の一手を教える', '所持 ' + (save.hintT || 0) + '枚'],
+      desc: 'パズル中に迷ったとき、1回無料でヒントが使えます。',
+      cost: hintCost, can: c >= hintCost,
+      btnLbl: c >= hintCost ? ('🪙 ' + hintCost) : ('🪙 ' + hintCost + '<small>不足</small>')
+    },
+    {
+      k: 'scan', ico: '🔍', name: '全部みる券 ×1', tag: 'お助け',
+      chips: ['🔍 奥のキャンディも透視', '所持 ' + (save.scanT || 0) + '枚'],
+      desc: 'パズル中に隠れた色をぜんぶ見通せます。',
+      cost: scanCost, can: c >= scanCost,
+      btnLbl: c >= scanCost ? ('🪙 ' + scanCost) : ('🪙 ' + scanCost + '<small>不足</small>')
+    },
+    {
+      k: 'box', ico: '🎁', name: 'おたからばこ（きせかえ）', tag: '見た目＋特技',
+      chips: ['🎀 新しいアリさん', '🎟️ 券 ' + (save.tickets || 0) + '枚'],
+      desc: 'きせかえ＋パッシブ特技をゲット！（きせかえ画面へ）',
+      cost: boxCost, can: true,
+      btnLbl: (save.tickets || 0) >= 1 ? '🎟️ 券あり▶' : ('🪙 ' + boxCost.toLocaleString() + '<small>画面へ▶</small>')
+    }
+  ];
+  let out = '';
+  for (const it of cards) {
+    const short = it.k !== 'box' && !it.can;
+    out +=
+      '<div class="shop-card coin-use">' +
+        '<div class="shop-ico">' + it.ico + '</div>' +
+        '<div class="shop-mid">' +
+          '<div class="shop-top"><span class="shop-name">' + it.name + '</span><span class="shop-tag">' + it.tag + '</span></div>' +
+          '<div class="shop-items">' + it.chips.map(ch => '<span class="shop-chip">' + ch + '</span>').join('') + '</div>' +
+          '<div class="shop-desc">' + it.desc + '</div>' +
+        '</div>' +
+        '<button type="button" class="shop-buy coin-btn' + (short ? ' short' : '') + '" data-coin-use="' + it.k + '">' + it.btnLbl + '</button>' +
+      '</div>';
+  }
+  out += '<div class="shop-use-guide">💡 このほか、パズル中に渋滞したときの<b>「⏪ 1手もどす（🪙' + PRICE.rewind + '）」</b>や、ハート切れ時の回復にもコインをそのまま使えます！</div>';
+  return out;
 }
 function closeShop() {
   Sound.tap();
@@ -6607,7 +6741,7 @@ function buyShopPack(packId, qty) {
   }
 }
 function renderShop() {
-  const cat = G.shopCat || 'all';
+  const cat = G.shopCat || 'use';
   const qty = Math.max(1, Math.min(99, G.shopQty || 1));
   const dev = !!save.settings.dev;
   const wallet = $('#shopWallet');
@@ -6627,25 +6761,39 @@ function renderShop() {
   }
   const banner = $('#shopBanner');
   if (banner) {
-    const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
-    banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
-    banner.textContent = dev
-      ? '🛠️ 開発モード中：単価最大100万円パック＆まとめ買い×10（総額最大1,000万円）を無料テスト購入できます'
-      : isLiveShopReady()
-        ? '✨ 単価最大100万円の大容量パック＆まとめ買い×10（総額最大1,000万円）で一気に育成・ガチャ補充できます！'
-        : (isOwn
-          ? '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応。開発モードONでテスト購入可）'
-          : '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応）');
+    if (cat === 'use') {
+      banner.className = 'shop-banner live';
+      banner.textContent = '🪙 貯めたゲーム内コインで ❤️ハート回復・💡お助け券・🎁きせかえ と交換できます（現金不要）';
+    } else {
+      const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
+      banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
+      banner.textContent = dev
+        ? '🛠️ 開発モード中：単価最大100万円パック＆まとめ買い×10（総額最大1,000万円）を無料テスト購入できます'
+        : isLiveShopReady()
+          ? '✨ 単価最大100万円の大容量パック＆まとめ買い×10（総額最大1,000万円）で一気に育成・ガチャ補充できます！'
+          : (isOwn
+            ? '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応。開発モードONでテスト購入可）'
+            : '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応）');
+    }
   }
   $('#shopTabs').querySelectorAll('.shop-tab').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
   const qBar = $('#shopQtyBar');
-  if (qBar) qBar.querySelectorAll('.shop-qty').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.qty) === qty));
+  if (qBar) {
+    qBar.style.display = cat === 'use' ? 'none' : '';
+    qBar.querySelectorAll('.shop-qty').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.qty) === qty));
+  }
   const listEl = $('#shopList');
   if (!listEl) return;
+  if (cat === 'use') {
+    listEl.innerHTML = renderCoinUseSectionHtml();
+    const resetBtn = $('#bShopResetTest');
+    if (resetBtn) resetBtn.style.display = 'none';
+    return;
+  }
   const groups = cat === 'all'
     ? [['heart', '❤️ ハート回復・使い放題'], ['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜100万円）'], ['food', '🍬 女王さまの食べ物（〜5万円）'], ['coin', '🪙 コイン（〜10万円）']]
     : [[cat, cat === 'heart' ? '❤️ ハート回復・使い放題' : cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
-  let html = '';
+  let html = cat === 'all' ? ('<div class="shop-sec-h">🪙 貯めたコインで使う（現金不要）</div>' + renderCoinUseSectionHtml()) : '';
   for (const [gCat, gTitle] of groups) {
     const items = SHOP_PACKS.filter(x => x.cat === gCat);
     if (!items.length) continue;
@@ -7555,7 +7703,7 @@ const LESSONS = {
     { delay: 0.35, at: () => elRect('#ov-jam .card', 2), t: '<b>だいじょうぶ！</b><br><b>⏪ボタン</b>で解ける所まで一気に戻れるよ' }
   ] },
   coins: { ov: 'clear', steps: () => [
-    { delay: 1.0, scroll: '#resPills', at: () => elRect('#resPills', 4), t: '<b>🪙 ごほうび＆記録！</b><br>気になる項目をタップすると詳しく見られるよ' }
+    { delay: 1.0, scroll: '#resPills', at: () => elRect('#clearShopTip', 4), t: '<b>🪙 コインをゲット！</b><br>貯めたコインは<b>❤️ハート回復・💡ヒント・🎁おたからばこ</b>に使えるよ' }
   ] },
   home: { ov: 'title', steps: () => [
     { delay: 0.35, onEnter: () => { if (window.AF_switchHomeTab) window.AF_switchHomeTab('home'); }, at: () => elRect('#homeTabBar', 4), t: '<b>🏠 ホームへようこそ！</b><br>下のタブから<b>育成・あそび・ずかん</b>を切り替えられるよ' },
@@ -8481,6 +8629,12 @@ $('#shopQtyBar')?.addEventListener('click', e => {
   renderShop();
 });
 $('#shopList').addEventListener('click', e => {
+  const coinBtn = e.target.closest('.shop-buy[data-coin-use]');
+  if (coinBtn && !coinBtn.disabled) {
+    Sound.init();
+    buyCoinUseItem(coinBtn.dataset.coinUse);
+    return;
+  }
   const btn = e.target.closest('.shop-buy[data-pack]');
   if (!btn || btn.disabled) return;
   Sound.init();
