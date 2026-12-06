@@ -227,3 +227,14 @@ footer.af-stage1-focus {
   padding: 0;
   cursor: pointer;
 }
+
+/* ハート画面：ゲーム内コイン vs 現金（¥）購入の視覚的区別 */
+.heart-sec-lbl.paid {
+  margin-top: 10px;
+  color: #1e40af;
+}
+.hp-cost.paid {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}

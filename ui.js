@@ -1940,7 +1940,7 @@ function handleTalkLikeClick(e) {
         '<button class="big sec" id="bGachaClose">きせかえにもどる</button>' +
       '</div></div></div>' +
     '<div class="ov" id="ov-shop"><div class="card">' +
-      '<h2>🛒 ショップ</h2>' +
+      '<h2>💳 ショップ（現金 ¥ で購入）</h2>' +
       '<div class="shop-wallet" id="shopWallet"></div>' +
       '<div class="shop-banner" id="shopBanner"></div>' +
       '<div class="shop-tabs" id="shopTabs">' +
@@ -1959,7 +1959,7 @@ function handleTalkLikeClick(e) {
         '<button type="button" class="shop-qty" data-qty="10">×10</button>' +
       '</div>' +
       '<div class="shop-list" id="shopList"></div>' +
-      '<p class="shop-note">※ 通常プレイのステージ周回でも食べ物・コイン・ガチャ券はすべて獲得できます。ショップは「周回せずにすぐ育成したい」方向けのサポートです。</p>' +
+      '<p class="shop-note">※ このショップの商品は<b>実際のお金（¥）での購入</b>です。ゲーム内コイン（🪙）でのハート回復はハート画面から行えます。通常プレイだけでも全アイテム獲得できます。</p>' +
       '<button type="button" class="link dev-only" id="bShopResetTest" style="display:none;margin:4px auto 0">🛠️ 購入履歴をリセット（テスト用）</button>' +
       '<button class="big sec" id="bShopClose">とじる</button></div></div>' +
     '<div class="ov" id="ov-daily"><div class="card">' +
@@ -2033,12 +2033,15 @@ function handleTalkLikeClick(e) {
         '<h2 id="heartTitle">❤️ ハート（スタミナ）</h2>' +
         '<div class="heart-row" id="heartIcons"></div>' +
         '<div class="heart-stat" id="heartStat"></div>' +
-        '<div class="heart-sec-lbl">⚡ 今すぐつづきを遊ぶ</div>' +
+        '<div class="heart-sec-lbl">🪙 無料で回復（応援・ゲーム内コイン）</div>' +
         '<div class="heart-opts">' +
-          '<button type="button" class="heart-opt free" id="bHeartFree"><div><b>🎁 1日1回 おうえん補給（❤️+3）</b><small id="heartFreeSub">ありんこ隊からの差し入れ！毎日1回無料</small></div><span class="hp-cost" id="heartFreeCost">無料</span></button>' +
-          '<button type="button" class="heart-opt" id="bHeartBuy1"><div><b>❤️ ハート +1 回復</b><small id="heartBuy1Sub">すぐ1プレイ遊べるよ</small></div><span class="hp-cost" id="heartBuy1Cost">🪙 ' + HEART_COIN_1 + '</span></button>' +
-          '<button type="button" class="heart-opt best" id="bHeartBuy5"><div><b>💖 ハート +5 まとめ回復</b><small id="heartBuy5Sub">たっぷり5回分！1回あたり100🪙でおとく</small></div><span class="hp-cost" id="heartBuy5Cost">🪙 ' + HEART_COIN_5 + '</span></button>' +
-          '<button type="button" class="heart-opt shop" id="bHeartShop"><div><b>🛍️ ハート回復・使い放題パック</b><small>❤️+5（¥120〜）や 💖1時間・24時間使い放題！</small></div><span class="hp-cost">ショップ ▶</span></button>' +
+          '<button type="button" class="heart-opt free" id="bHeartFree"><div><b>🎁 1日1回 おうえん補給（❤️+3）</b><small id="heartFreeSub">ありんこ隊からの差し入れ！毎日1回無料</small></div><span class="hp-cost" id="heartFreeCost">🆓 無料</span></button>' +
+          '<button type="button" class="heart-opt" id="bHeartBuy1"><div><b>❤️ ハート +1（ゲーム内コイン）</b><small id="heartBuy1Sub">貯めた🪙コインで1プレイ回復（現金不要）</small></div><span class="hp-cost" id="heartBuy1Cost">🪙 ' + HEART_COIN_1 + '</span></button>' +
+          '<button type="button" class="heart-opt best" id="bHeartBuy5"><div><b>💖 ハート +5（ゲーム内コイン）</b><small id="heartBuy5Sub">貯めた🪙コインで5回分回復（1回あたり100🪙）</small></div><span class="hp-cost" id="heartBuy5Cost">🪙 ' + HEART_COIN_5 + '</span></button>' +
+        '</div>' +
+        '<div class="heart-sec-lbl paid">💳 現金（¥）で購入する</div>' +
+        '<div class="heart-opts">' +
+          '<button type="button" class="heart-opt shop" id="bHeartShop"><div><b>🛍️ 有料ハート・使い放題パック</b><small>現金（¥120〜）で ❤️+5 や 使い放題を購入</small></div><span class="hp-cost paid">¥120〜 ▶</span></button>' +
         '</div>' +
         '<div class="heart-rest-box" id="heartRestBox">' +
           '<div class="heart-rest-head"><span>☕ すこしひと休みしませんか？</span><span id="heartFullEta"></span></div>' +
@@ -2406,14 +2409,14 @@ function renderHeartModal() {
   if (b1) {
     b1.disabled = false;
     b1.classList.toggle('short', short1);
-    if (s1) s1.textContent = short1 ? ('🪙あと' + (HEART_COIN_1 - save.coins).toLocaleString() + '不足 → タップでコイン補充へ') : 'すぐ1プレイ遊べるよ';
-    if (c1) c1.textContent = short1 ? '🛍️ 補充へ' : ('🪙 ' + HEART_COIN_1);
+    if (s1) s1.textContent = short1 ? ('ゲーム内コインが あと🪙' + (HEART_COIN_1 - save.coins).toLocaleString() + ' 足りないよ') : '貯めた🪙コインで1プレイ回復（現金不要）';
+    if (c1) c1.textContent = short1 ? '🪙 不足' : ('🪙 ' + HEART_COIN_1);
   }
   if (b5) {
     b5.disabled = false;
     b5.classList.toggle('short', short5);
-    if (s5) s5.textContent = short5 ? ('🪙あと' + (HEART_COIN_5 - save.coins).toLocaleString() + '不足 → タップでコイン補充へ') : 'たっぷり5回分！1回あたり100🪙でおとく';
-    if (c5) c5.textContent = short5 ? '🛍️ 補充へ' : ('🪙 ' + HEART_COIN_5);
+    if (s5) s5.textContent = short5 ? ('ゲーム内コインが あと🪙' + (HEART_COIN_5 - save.coins).toLocaleString() + ' 足りないよ') : '貯めた🪙コインで5回分回復（1回あたり100🪙）';
+    if (c5) c5.textContent = short5 ? '🪙 不足' : ('🪙 ' + HEART_COIN_5);
   }
 
   // セクション②：ひと休み＆満タン通知予約ボックス
@@ -2603,8 +2606,8 @@ function spendHeartForPlay(opts, onOk) {
   });
   const buyH = (n, cost, btnEl) => {
     if (save.coins < cost) {
-      Sound.tap();
-      openShop('heart', 'coin');
+      Sound.deny(); haptic(16);
+      toast('🪙 ゲーム内コインが足りないよ（あと' + (cost - save.coins).toLocaleString() + '🪙｜ステージクリアで貯まるよ）', 3000);
       return;
     }
     save.coins -= cost;
