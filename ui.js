@@ -1576,6 +1576,7 @@ function handleTalkLikeClick(e) {
     '<div id="clearTimeDetail"></div>' +
     '<div class="res-chal" id="resChallengeBox"></div>' +
     '<div id="clearEarlyNext"></div>' +
+    '<div id="resMissionBar" class="res-mis-bar" style="display:none"></div>' +
     '<div id="resPills">' +
       '<button type="button" class="res-pill reward restot" id="resPillReward" data-rp="reward">' +
         '<div class="res-pill-top"><span class="rp-main">🪙 +<b id="resTotal">0</b></span><i class="res-pill-arr">▾</i></div>' +
@@ -3257,19 +3258,56 @@ function misAdd(k, v, out) {
 }
 
 /* ---- ログインボーナス ---- */
+function dailyMilestoneBonus(totalDays) {
+  if (totalDays === 10) return { coins: 500, tickets: 1, label: '🎉 通算10日ボーナス！' };
+  if (totalDays === 20) return { coins: 1000, tickets: 1, label: '🎉 通算20日ボーナス！' };
+  if (totalDays >= 30 && totalDays % 30 === 0) return { coins: 3000, tickets: 3, label: '🏆 通算' + totalDays + '日達成記念！' };
+  return null;
+}
+function nextDailyMilestone(totalDays) {
+  if (totalDays < 10) return { day: 10, reward: '🪙500＋🎟️1' };
+  if (totalDays < 20) return { day: 20, reward: '🪙1,000＋🎟️1' };
+  const next30 = Math.floor(totalDays / 30) * 30 + 30;
+  return { day: next30, reward: '🪙3,000＋🎟️3' };
+}
 function dailyCheck() {
   const d = dayKey();
   if (save.daily.day === d) return false;
-  const st = save.daily.day === dayKey(-1) ? (save.daily.streak | 0) + 1 : 1;
-  G.dailyP = { st, coins: LOGIN_REWARD[(st - 1) % 7], ticket: (st - 1) % 7 === 6 };
+  const ymNow = d.slice(0, 6);
+  const prevTotal = Math.max(save.daily.total | 0, save.daily.streak | 0);
+  let st = 1;
+  let guarded = false;
+  if (save.daily.day === dayKey(-1)) {
+    st = (save.daily.streak | 0) + 1;
+  } else if (save.daily.day === dayKey(-2) && save.daily.streak > 0 && save.daily.guardYm !== ymNow) {
+    st = (save.daily.streak | 0) + 1;
+    guarded = true;
+  }
+  const total = prevTotal + 1;
+  const ms = dailyMilestoneBonus(total);
+  G.dailyP = {
+    st,
+    total,
+    guarded,
+    ymNow,
+    ms,
+    coins: LOGIN_REWARD[(st - 1) % 7] + (ms ? ms.coins : 0),
+    ticket: ((st - 1) % 7 === 6 ? 1 : 0) + (ms ? ms.tickets : 0)
+  };
   return true;
 }
 function showDaily() {
   const P = G.dailyP, cur = (P.st - 1) % 7, nxt = (cur + 1) % 7;
-  $('#dayMsg').textContent = '🔥 ' + P.st + '日れんぞく！ 🪙' + P.coins + ' ＋ 💡無料券×1 ＋ 🔍無料券×1' + (P.ticket ? ' ＋ 🎟️ガチャ券' : '');
+  const guardTxt = P.guarded ? '🛡️ おやすみガード発動！連続記録をつないだよ！\n' : '';
+  const msTxt = P.ms ? ' ✨' + P.ms.label : '';
+  $('#dayMsg').textContent = guardTxt + '🔥 ' + P.st + '日れんぞく（通算' + P.total + '日）！ 🪙' + P.coins + ' ＋ 💡無料券×1 ＋ 🔍無料券×1' + (P.ticket ? ' ＋ 🎟️ガチャ券×' + P.ticket : '') + msTxt;
   $('#dayRow').innerHTML = LOGIN_REWARD.map((r, i) => '<div class="day' + (i < cur ? ' got' : i === cur ? ' today' : '') + '"><b>' + (i + 1) + '日</b>' + (i === 6 ? '🎟️' : '🪙') + '<br>' + r + '</div>').join('');
   const dn = $('#dayNext');
-  if (dn) dn.textContent = '✨ あしたのログインで ' + (nxt === 6 ? '🎟️ガチャ券＋🪙' + LOGIN_REWARD[nxt] : '🪙' + LOGIN_REWARD[nxt]) + ' がもらえるよ！';
+  if (dn) {
+    const nm = nextDailyMilestone(P.total);
+    const rem = Math.max(1, nm.day - P.total);
+    dn.textContent = '✨ あした：' + (nxt === 6 ? '🎟️ガチャ券＋🪙' + LOGIN_REWARD[nxt] : '🪙' + LOGIN_REWARD[nxt]) + ' ｜ 通算' + nm.day + '日(' + nm.reward + ')まであと' + rem + '日';
+  }
   showOv('daily');
 }
 
@@ -4456,6 +4494,20 @@ function showClear() {
     if (gpS) gpS.textContent = anyLeveled
       ? ('🎉 隊ランク' + save.plv + ' · 女王Lv.' + save.qlv)
       : ('隊ランク' + save.plv + ' · 女王Lv.' + save.qlv);
+    const misBar = $('#resMissionBar');
+    if (misBar) {
+      if (!earlyFocus && save.mis && Array.isArray(save.mis.list) && save.mis.list.length) {
+        const mDone = save.mis.list.filter(m => m.done).length;
+        const mTot = save.mis.list.length;
+        misBar.style.display = '';
+        misBar.classList.toggle('done', mDone >= mTot);
+        misBar.innerHTML = mDone >= mTot
+          ? '<span>🎉 きょうの目標 <b>' + mDone + '/' + mTot + '</b> ぜんぶ達成！（報酬ゲット済）</span>'
+          : '<span>📋 きょうの目標：<b>' + mDone + '/' + mTot + '</b> 達成（あと' + (mTot - mDone) + 'つで 🪙100＋🎟️1）</span>';
+      } else {
+        misBar.style.display = 'none';
+      }
+    }
     setTimeout(() => {
       if (tok !== G.clearTok) return;
       const bar = $('#resQBar'); if (bar) bar.style.width = afterPct.toFixed(1) + '%';
@@ -4923,7 +4975,9 @@ function renderTitle() {
   if (dc) {
     if (!isFirst && save.daily && save.daily.streak > 0) {
       const nxt = save.daily.streak % 7;
-      dc.textContent = '🔥 ' + save.daily.streak + '日連続｜あした ' + (nxt === 6 ? '🎟️＋🪙' + LOGIN_REWARD[nxt] : '🪙' + LOGIN_REWARD[nxt]);
+      const totD = Math.max(save.daily.total | 0, save.daily.streak | 0);
+      const nm = nextDailyMilestone(totD);
+      dc.textContent = '🔥 ' + save.daily.streak + '日連続(通算' + totD + '日)｜あした ' + (nxt === 6 ? '🎟️＋🪙' + LOGIN_REWARD[nxt] : '🪙' + LOGIN_REWARD[nxt]) + '｜' + nm.day + '日(' + nm.reward + ')';
       dc.classList.add('on');
     } else {
       dc.classList.remove('on');
@@ -8161,11 +8215,16 @@ function claimDailyReward() {
   Sound.init();
   const P = G.dailyP;
   if (P) {
-    save.daily = { day: dayKey(), streak: P.st };
+    save.daily = {
+      day: dayKey(),
+      streak: P.st,
+      total: P.total,
+      guardYm: P.guarded ? P.ymNow : (save.daily && save.daily.guardYm) || ''
+    };
     save.coins += P.coins;
     save.hintT++;
     save.scanT++;
-    if (P.ticket) save.tickets++;
+    if (P.ticket) save.tickets += P.ticket;
     grantHearts(0, true);
     persist(); G.dailyP = null;
     Sound.coin(); updateCoins(true);

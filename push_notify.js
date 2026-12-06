@@ -351,6 +351,31 @@
   } else if (homeDaily && homeDaily.parentNode) {
     homeDaily.insertAdjacentElement('afterend', homeCard);
   }
+  const homeMainCta = document.querySelector('#homeMainCta');
+  const homeNextGoal = document.querySelector('#homeNextGoal');
+  let homeMainNudge = null;
+  if (homeMainCta && homeNextGoal) {
+    homeMainNudge = document.createElement('div');
+    homeMainNudge.id = 'homeMainPushNudge';
+    homeMainNudge.className = 'af-push-nudge';
+    homeMainNudge.style.display = 'none';
+    homeMainNudge.innerHTML =
+      '<button type="button" class="af-push-nudge-btn" id="bHomeMainPush">🔔 満タン通知ONで <b>🎁🪙2,000＋🎟️1</b></button>' +
+      '<button type="button" class="af-push-nudge-x" id="bHomeMainPushX" aria-label="あとで">✕</button>';
+    homeNextGoal.insertAdjacentElement('afterend', homeMainNudge);
+    homeMainNudge.addEventListener('click', (e) => {
+      if (e.target.closest('#bHomeMainPushX')) {
+        e.stopPropagation();
+        if (typeof Sound !== 'undefined') Sound.tap();
+        snoozePushBanner();
+        toast('3日後にまた案内するね（⚙️せってい からもONにできるよ）', 3000);
+        return;
+      }
+      if (typeof Sound !== 'undefined') Sound.tap();
+      if (canDirectSubscribe()) enablePush();
+      else openPushGuide('title');
+    });
+  }
   homeCard.addEventListener('click', (e) => {
     if (e.target.closest('#bHomePushSnooze')) {
       e.stopPropagation();
@@ -719,6 +744,11 @@
         hr.style.display = rwStr ? 'inline-block' : 'none';
         if (rwStr) hr.textContent = rwStr;
       }
+    }
+    if (homeMainNudge) {
+      const clearedN = typeof gotCount === 'function' ? gotCount() : 0;
+      const showNudge = canOfferBanner && !snoozed && clearedN >= 3;
+      homeMainNudge.style.display = showNudge ? 'flex' : 'none';
     }
 
     // クリア画面ボタン（2面以上クリア後から案内）
