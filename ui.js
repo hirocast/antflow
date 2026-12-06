@@ -610,10 +610,11 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-mode-btn{display:flex;align-items:center;justify-content:center;text-align:center;border:2.5px solid #fff;border-radius:14px;padding:7px 6px;background:#f5efe6;color:#6b5244;font:900 11.5px/1.25 var(--rf);box-shadow:0 2px 0 #dfd2c0;cursor:pointer;transition:transform .08s}
 .shop-mode-btn:active{transform:translateY(1px);box-shadow:none}
 .shop-mode-btn.coin.on{background:linear-gradient(135deg,#ffcf4a,#ff9a3c);color:#4a2300;box-shadow:0 3px 0 #d97706}
-.shop-mode-btn.cash.on{background:linear-gradient(135deg,#ff8cb8,#ff5490);color:#fff;box-shadow:0 3px 0 #c93b68}
+.shop-mode-btn.cash.on{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 3px 0 #9333ea}
+.sk-pill.jewel{background:linear-gradient(135deg,#faf5ff,#fdf2f8);border-color:#d8b4fe;color:#6b21a8}
 .shop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 7px}
 .shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 2px;background:#fff1d6;color:var(--ink);font:900 11px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
-.shop-tab.on{background:linear-gradient(#ff9fc0,#ff6f9e);color:#fff;box-shadow:0 2px 0 #d4507c}
+.shop-tab.on{background:linear-gradient(#c084fc,#ec4899);color:#fff;box-shadow:0 2px 0 #9d174d}
 .shop-qty-bar{display:flex;align-items:center;gap:5px;margin:0 0 8px;padding:5px 8px;border-radius:13px;background:#fff8eb;border:2px solid #f5ddb5}
 .shop-qty-bar span{font-size:11px;font-weight:900;color:#8a5600;white-space:nowrap;margin-right:auto}
 .shop-qty{min-width:44px;padding:4px 8px;border-radius:10px;border:2px solid #f0d2a8;background:#fff;color:#7a4b00;font:900 11.5px var(--rf);cursor:pointer;box-shadow:0 2px 0 #e6c695}
@@ -624,16 +625,19 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-card{display:flex;align-items:center;gap:8px;padding:9px 9px;border-radius:16px;background:#fff;border:2.5px solid #ffd8e6;box-shadow:0 3px 0 #f2c8d8;text-align:left}
 .shop-card.featured{background:linear-gradient(135deg,#fffdf2,#fff0f7);border-color:#ffcf4a;box-shadow:0 3px 0 #e0ab2a}
 .shop-card.coin-use{background:linear-gradient(135deg,#fffdf4,#fff4d9);border-color:#ffd15c;box-shadow:0 3px 0 #dfb036}
+.shop-card.jewel-use{background:linear-gradient(135deg,#faf5ff,#fdf2f8);border-color:#d8b4fe;box-shadow:0 3px 0 #c084fc}
 .shop-card.vip{background:linear-gradient(135deg,#fff7d6,#ffeef9 55%,#eef3ff);border-color:#ff9e2c;box-shadow:0 3px 0 #d47916,0 0 12px rgba(255,190,70,.32)}
 .shop-card.bought{opacity:.65}
 .shop-ico{flex:0 0 40px;height:40px;border-radius:13px;background:#fff6fa;border:2px solid #ffe0ea;display:flex;align-items:center;justify-content:center;font-size:23px}
 .shop-card.featured .shop-ico,.shop-card.coin-use .shop-ico{background:#fff8d6;border-color:#ffe082}
+.shop-card.jewel-use .shop-ico{background:#f3e8ff;border-color:#d8b4fe}
 .shop-card.vip .shop-ico{background:linear-gradient(135deg,#fff0a6,#ffd6ee);border-color:#ffba3b}
 .shop-mid{flex:1;min-width:0}
 .shop-top{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .shop-name{font-size:12.5px;font-weight:900;color:var(--ink)}
 .shop-tag{display:inline-block;padding:1px 6px;border-radius:8px;background:#ffeef4;color:#c03060;font-size:9.5px;font-weight:900;white-space:nowrap}
 .shop-card.featured .shop-tag,.shop-card.coin-use .shop-tag{background:linear-gradient(90deg,#ff9a3c,#ffcf4a);color:#5a2d00}
+.shop-card.jewel-use .shop-tag{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff}
 .shop-card.vip .shop-tag{background:linear-gradient(90deg,#ff5a8a,#ffae34,#7b68ee);color:#fff}
 .shop-qty-badge{display:inline-block;padding:1px 6px;border-radius:999px;background:#ff5a8a;color:#fff;font-size:9.5px;font-weight:900;white-space:nowrap}
 .shop-items{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 3px}
@@ -643,7 +647,8 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-calc b{font-weight:900;color:#c2185b}
 .shop-buy{flex:0 0 auto;min-width:86px;min-height:42px;padding:4px 8px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 11.5px/1.15 var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .shop-buy.coin-btn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;box-shadow:0 3px 0 #15803d}
-.shop-buy.coin-btn.short{background:#f3edf0;color:#8a6d7b;box-shadow:0 2px 0 #d5c5ce}
+.shop-buy.jewel-btn{background:linear-gradient(180deg,#c084fc,#9333ea);color:#fff;box-shadow:0 3px 0 #6b21a8}
+.shop-buy.coin-btn.short,.shop-buy.jewel-btn.short{background:#f3edf0;color:#8a6d7b;box-shadow:0 2px 0 #d5c5ce}
 .shop-buy b{font-size:12px;font-weight:900}
 .shop-buy.multi{background:linear-gradient(180deg,#ff92c2,#ff5a8a);color:#fff;box-shadow:0 3px 0 #c93b68}
 .shop-buy small{display:block;font-size:9px;font-weight:900;opacity:.95;line-height:1.2}
@@ -1951,7 +1956,7 @@ function handleTalkLikeClick(e) {
       '<button type="button" class="qstory-alert" id="bQueenStoryAlert" style="display:none"></button>' +
       '<div class="qlv"><b id="qLv"></b><span id="qTitle"></span><div class="abar"><i id="qBar"></i></div><small id="qExp"></small></div>' +
       '<p class="fine" id="qFood"></p><div class="feedrow"><button class="big" id="bFeed">🍬 ごはんをあげる</button><button class="big sec" id="bFeedAll">ぜんぶ</button></div>' +
-      '<button type="button" class="big gold-soft" id="bQueenShop">🛒 ショップで食べ物を増やす</button>' +
+      '<button type="button" class="big gold-soft" id="bQueenShop">💎 ジュエルショップで食べ物を増やす</button>' +
       '<div class="qstat-wrap" id="qStatBoard"></div>' +
       '<div class="qart-wrap"><div class="qart-head"><span>🎨 飾っているアルバム作品</span><small id="qRoomArtBonus">食べ物 +0%（最大3つ）</small></div><div class="qart-grid" id="qRoomArts"></div></div>' +
       '<div class="queen-gal-wrap"><div class="queen-gal-head"><span>🖼️ 女王さまの成長アルバム</span><small id="queenGalCount">1/8 解放</small></div><div class="queen-gal" id="queenGallery"></div></div>' +
@@ -1986,16 +1991,16 @@ function handleTalkLikeClick(e) {
       '<div class="shop-wallet" id="shopWallet"></div>' +
       '<div class="shop-mode-tabs" id="shopModeTabs">' +
         '<button type="button" class="shop-mode-btn coin on" data-mode="coin-shop">🪙 貯めたコインを<br>使えるショップ</button>' +
-        '<button type="button" class="shop-mode-btn cash" data-mode="cash-shop">💳 現金を<br>使えるショップ</button>' +
+        '<button type="button" class="shop-mode-btn cash" data-mode="cash-shop">💎 ジュエル<br>ショップ</button>' +
       '</div>' +
       '<div class="shop-banner" id="shopBanner"></div>' +
       '<div class="shop-tabs" id="shopTabs">' +
         '<button type="button" class="shop-tab on" data-cat="all">すべて</button>' +
-        '<button type="button" class="shop-tab" data-cat="heart">❤️ ハート</button>' +
-        '<button type="button" class="shop-tab" data-cat="undo">↶ もどす</button>' +
-        '<button type="button" class="shop-tab" data-cat="set">🌟 セット</button>' +
-        '<button type="button" class="shop-tab" data-cat="food">🍬 食べ物</button>' +
-        '<button type="button" class="shop-tab" data-cat="coin">🪙 コイン</button>' +
+        '<button type="button" class="shop-tab" data-cat="jewel_use">💎 ジュエル交換</button>' +
+        '<button type="button" class="shop-tab" data-cat="j_heart">❤️ ハート</button>' +
+        '<button type="button" class="shop-tab" data-cat="j_undo">↶ もどす</button>' +
+        '<button type="button" class="shop-tab" data-cat="j_boost">🍬 食べ物・🪙</button>' +
+        '<button type="button" class="shop-tab" data-cat="jewel_buy">💳 💎購入</button>' +
       '</div>' +
       '<div class="shop-qty-bar" id="shopQtyBar">' +
         '<span>⚡ まとめ買い</span>' +
@@ -2084,9 +2089,9 @@ function handleTalkLikeClick(e) {
         '<div class="heart-opts">' +
           '<button type="button" class="heart-opt free" id="bHeartFree"><div><b>🎁 1日1回 おうえん補給（❤️+3）</b><small id="heartFreeSub">ありんこ隊からの差し入れ！毎日1回無料</small></div><span class="hp-cost" id="heartFreeCost">🆓 無料</span></button>' +
         '</div>' +
-        '<div class="heart-sec-lbl paid">💳 現金を使えるショップで回復する</div>' +
+        '<div class="heart-sec-lbl paid">💎 ジュエルで回復する</div>' +
         '<div class="heart-opts">' +
-          '<button type="button" class="heart-opt shop" id="bHeartShop"><div><b>🛍️ 有料ハート・使い放題パック</b><small>現金（¥120〜）で ❤️+5 や 使い放題を購入</small></div><span class="hp-cost paid">¥120〜 ▶</span></button>' +
+          '<button type="button" class="heart-opt shop" id="bHeartShop"><div><b>💎 ジュエルでハート回復・使い放題</b><small>💎10〜 で ❤️+5 や 使い放題と交換</small></div><span class="hp-cost paid">💎10〜 ▶</span></button>' +
         '</div>' +
         '<div class="heart-rest-box" id="heartRestBox">' +
           '<div class="heart-rest-head"><span>☕ すこしひと休みしませんか？</span><span id="heartFullEta"></span></div>' +
@@ -2318,7 +2323,7 @@ function appBaseUrl() {
 }
 /* ================= 育成・経済（セーブに項目を足す。古いセーブもそのまま使える） ================= */
 // tut：見おわったチュートリアルの記録
-const META_DEF = { coins: 150, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, hearts: HEART_MAX, heartAt: 0, heartFreeDay: '', feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
+const META_DEF = { coins: 150, jewels: 0, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, hearts: HEART_MAX, heartAt: 0, heartFreeDay: '', feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
 let seenTalkSet = new Set();
 /* ================= ハート（スタミナ）システム ================= */
 const _heartUI = { retOv: 'title', pendingAction: null, pendingCancel: null, consuming: false, fxTok: 0 };
@@ -2753,7 +2758,7 @@ function spendHeartForPlay(opts, onOk) {
     else renderHeartModal();
   });
   const bShop = $('#bHeartShop'), bNotify = $('#bHeartNotify');
-  if (bShop) bShop.addEventListener('click', () => { Sound.tap(); openShop('heart', 'heart'); });
+  if (bShop) bShop.addEventListener('click', () => { Sound.tap(); openShop('heart', 'j_heart'); });
   if (bNotify) bNotify.addEventListener('click', async () => {
     Sound.tap();
     if (!window.AF_pushNotify) { toast('通知機能を読み込み中だよ', 2200); return; }
@@ -2959,6 +2964,7 @@ function metaInit(force) {
   if (!save.bingo.claimed || typeof save.bingo.claimed !== 'object') save.bingo.claimed = {};
   save.bingo.card = clamp(Math.floor(save.bingo.card) || 0, 0, BINGO_CARDS.length - 1);
   if (!save.shopBought || typeof save.shopBought !== 'object' || Array.isArray(save.shopBought)) save.shopBought = {};
+  save.jewels = Math.max(0, Math.floor(Number(save.jewels) || 0));
   if (!Array.isArray(save.shopReceipts)) save.shopReceipts = [];
   if (!Array.isArray(save.roomArts)) save.roomArts = [];
   save.roomArts = [...new Set(save.roomArts.map(x => Math.floor(Number(x) || 0)).filter(x => x >= 1 && x <= TOTAL && save.cleared[x]))].slice(0, 3);
@@ -3335,7 +3341,7 @@ function pay(k) {
       desc: '「もどす」を使うにはチケット（5回¥100 / 10回¥200）または「使い放題パス（月¥500）」が必要です。\n※「⟳ さいしょからやりなおし」はいつでも無料です！',
       costText: 'のこり：むりょう 0回 · 🎟️もどす券 0回',
       okLabel: '🛒 ショップで補充する'
-    }, () => openShop(null, 'undo'));
+    }, () => openShop(null, 'j_undo'));
     return false;
   }
   if (k === 'rewind' && hasUndoSub()) return true;
@@ -3393,16 +3399,16 @@ function misAdd(k, v, out) {
 
 /* ---- ログインボーナス ---- */
 function dailyMilestoneBonus(totalDays) {
-  if (totalDays === 10) return { coins: 500, tickets: 1, label: '🎉 通算10日ボーナス！' };
-  if (totalDays === 20) return { coins: 1000, tickets: 1, label: '🎉 通算20日ボーナス！' };
-  if (totalDays >= 30 && totalDays % 30 === 0) return { coins: 3000, tickets: 3, label: '🏆 通算' + totalDays + '日達成記念！' };
+  if (totalDays === 10) return { coins: 500, tickets: 1, jewels: 5, label: '🎉 通算10日ボーナス！' };
+  if (totalDays === 20) return { coins: 1000, tickets: 1, jewels: 10, label: '🎉 通算20日ボーナス！' };
+  if (totalDays >= 30 && totalDays % 30 === 0) return { coins: 3000, tickets: 3, jewels: 20, label: '🏆 通算' + totalDays + '日達成記念！' };
   return null;
 }
 function nextDailyMilestone(totalDays) {
-  if (totalDays < 10) return { day: 10, reward: '🪙500＋🎟️1' };
-  if (totalDays < 20) return { day: 20, reward: '🪙1,000＋🎟️1' };
+  if (totalDays < 10) return { day: 10, reward: '🪙500＋🎟️1＋💎5' };
+  if (totalDays < 20) return { day: 20, reward: '🪙1,000＋🎟️1＋💎10' };
   const next30 = Math.floor(totalDays / 30) * 30 + 30;
-  return { day: next30, reward: '🪙3,000＋🎟️3' };
+  return { day: next30, reward: '🪙3,000＋🎟️3＋💎20' };
 }
 function dailyCheck() {
   const d = dayKey();
@@ -3426,7 +3432,8 @@ function dailyCheck() {
     ymNow,
     ms,
     coins: LOGIN_REWARD[(st - 1) % 7] + (ms ? ms.coins : 0),
-    ticket: ((st - 1) % 7 === 6 ? 1 : 0) + (ms ? ms.tickets : 0)
+    ticket: ((st - 1) % 7 === 6 ? 1 : 0) + (ms ? ms.tickets : 0),
+    jewel: ms && ms.jewels ? ms.jewels : 0
   };
   return true;
 }
@@ -3434,7 +3441,7 @@ function showDaily() {
   const P = G.dailyP, cur = (P.st - 1) % 7, nxt = (cur + 1) % 7;
   const guardTxt = P.guarded ? '🛡️ おやすみガード発動！連続記録をつないだよ！\n' : '';
   const msTxt = P.ms ? ' ✨' + P.ms.label : '';
-  $('#dayMsg').textContent = guardTxt + '🔥 ' + P.st + '日れんぞく（通算' + P.total + '日）！ 🪙' + P.coins + ' ＋ 💡無料券×1 ＋ 🔍無料券×1' + (P.ticket ? ' ＋ 🎟️ガチャ券×' + P.ticket : '') + msTxt;
+  $('#dayMsg').textContent = guardTxt + '🔥 ' + P.st + '日れんぞく（通算' + P.total + '日）！ 🪙' + P.coins + ' ＋ 💡無料券×1 ＋ 🔍無料券×1' + (P.ticket ? ' ＋ 🎟️ガチャ券×' + P.ticket : '') + (P.jewel ? ' ＋ 💎ジュエル×' + P.jewel : '') + msTxt;
   $('#dayRow').innerHTML = LOGIN_REWARD.map((r, i) => '<div class="day' + (i < cur ? ' got' : i === cur ? ' today' : '') + '"><b>' + (i + 1) + '日</b>' + (i === 6 ? '🎟️' : '🪙') + '<br>' + r + '</div>').join('');
   const dn = $('#dayNext');
   if (dn) {
@@ -6320,7 +6327,7 @@ function renderSkins() {
       '<span class="sk-pill">🎟️ チケット <b>' + save.tickets.toLocaleString() + '</b> まい</span>' +
       '<button type="button" class="sk-pill coin sk-pill-btn" id="bSkShop">🪙 コイン <b>' + save.coins.toLocaleString() + '</b><span>＋</span></button>';
     const skShopBtn = $('#bSkShop');
-    if (skShopBtn) skShopBtn.addEventListener('click', () => { Sound.init(); openShop('skins', 'coin'); });
+    if (skShopBtn) skShopBtn.addEventListener('click', () => { Sound.init(); openShop('skins', 'j_boost'); });
   }
   $('#skSum').textContent = '所持 ' + save.skins.length + '/' + SKINS.length + '（MAX ' + maxCnt + '）';
   const g1 = gachaCost(1), g10 = gachaCost(10);
@@ -6404,7 +6411,7 @@ function doGacha(count) {
       desc: (n === 10 ? '10連おたからばこ' : 'おたからばこ') + 'を開けるには、あと 🪙' + (info.c - save.coins).toLocaleString() + ' コイン必要です。\nショップでコインを補充するか、ステージをクリアして貯めよう！',
       costText: '必要：🪙 ' + info.c.toLocaleString() + '（所持：🪙 ' + save.coins.toLocaleString() + '）',
       okLabel: '🛒 ショップを見る'
-    }, () => openShop(fromOv, 'coin'));
+    }, () => openShop(fromOv, 'j_boost'));
     return;
   }
   confirmSpend({
@@ -6475,6 +6482,7 @@ function formatJpyFull(yen) {
 function packRewardsText(p, qty) {
   const n = shopQtyFor(p, qty);
   const parts = [];
+  if (p.jewels > 0) parts.push('💎 ジュエル +' + (p.jewels * n).toLocaleString() + '個');
   if (p.heartInfMin > 0) {
     const mins = p.heartInfMin * n;
     parts.push('💖 ハート使い放題（' + (mins >= 60 && mins % 60 === 0 ? (mins / 60) + '時間' : mins + '分') + '）');
@@ -6627,6 +6635,7 @@ function grantShopPack(packId, receiptId, qty) {
   if (save.shopReceipts.indexOf(rid) >= 0) return { ok: false, reason: 'duplicate' };
   if (!save.shopBought || typeof save.shopBought !== 'object') save.shopBought = {};
   if (p.once && save.shopBought[p.id]) return { ok: false, reason: 'already_bought' };
+  if (p.jewels > 0) save.jewels = (save.jewels || 0) + p.jewels * n;
   if (p.food > 0) save.food += p.food * n;
   if (p.coins > 0) save.coins += p.coins * n;
   if (p.tickets > 0) save.tickets += p.tickets * n;
@@ -6658,6 +6667,59 @@ function grantShopPack(packId, receiptId, qty) {
   if (G.overlay === 'skins') renderSkins();
   updateClearQueenBtn();
   return { ok: true, pack: p, qty: n };
+}
+function buyJewelExchange(itemId) {
+  if (typeof JEWEL_EXCHANGE === 'undefined') return;
+  const p = JEWEL_EXCHANGE.find(x => x.id === itemId);
+  if (!p) return;
+  if (p.once && save.shopBought && save.shopBought[p.id]) {
+    toast('このパックは1回限定のため交換済みだよ！'); Sound.deny(); return;
+  }
+  const curJ = save.jewels || 0;
+  if (curJ < p.costJ) {
+    Sound.deny(); haptic(14);
+    toast('💎 ジュエルがあと ' + (p.costJ - curJ).toLocaleString() + '個 足りないよ！（「💳 💎購入」タブから補充できます）', 3000);
+    return;
+  }
+  const rewards = packRewardsText(p, 1);
+  confirmSpend({
+    title: '💎 ジュエル交換：' + p.e + ' ' + p.n,
+    desc: '内容：' + rewards,
+    costText: '💎 ' + p.costJ.toLocaleString() + '個（所持：💎' + curJ.toLocaleString() + ' → ' + (curJ - p.costJ).toLocaleString() + '）',
+    okLabel: '💎 交換する'
+  }, () => {
+    if ((save.jewels || 0) < p.costJ) return;
+    save.jewels -= p.costJ;
+    if (!save.shopBought || typeof save.shopBought !== 'object') save.shopBought = {};
+    if (p.food > 0) save.food += p.food;
+    if (p.coins > 0) save.coins += p.coins;
+    if (p.tickets > 0) save.tickets += p.tickets;
+    if (p.undoT > 0) save.undoT = (save.undoT || 0) + p.undoT;
+    if (p.undoSubDays > 0) {
+      const base = Math.max(Date.now(), save.undoSubUntil || 0);
+      save.undoSubUntil = base + p.undoSubDays * 86400000;
+    }
+    if (p.heartInfMin > 0) {
+      const baseH = Math.max(Date.now(), save.heartInfUntil || 0);
+      save.heartInfUntil = baseH + p.heartInfMin * 60000;
+    }
+    if (p.hearts > 0) {
+      save.hearts = Math.min(HEART_CAP, (save.hearts || 0) + p.hearts);
+      if (save.hearts >= HEART_MAX) save.heartAt = 0;
+    }
+    save.shopBought[p.id] = (save.shopBought[p.id] || 0) + 1;
+    persist();
+    notifyHeartSchedule(false);
+    updateHeartUI();
+    updateCoins(true);
+    Sound.fanfare(); haptic(18);
+    Fx.burst(innerWidth / 2, innerHeight * 0.35, 70, 400, ['star', 'conf', 'dot']);
+    if (G.overlay === 'shop') renderShop();
+    if (G.overlay === 'colony') renderColony();
+    if (G.overlay === 'skins') renderSkins();
+    updateClearQueenBtn();
+    toast('💎 交換完了！' + rewards, 2800);
+  });
 }
 function buyShopPack(packId, qty) {
   const p = SHOP_PACKS.find(x => x.id === packId);
@@ -6702,13 +6764,55 @@ function buyShopPack(packId, qty) {
     return;
   }
 }
+function renderJewelExchangeHtml(subCat) {
+  if (typeof JEWEL_EXCHANGE === 'undefined') return '';
+  const curJ = save.jewels || 0;
+  const groups = (subCat === 'all' || subCat === 'jewel_use')
+    ? [['j_heart', '❤️ ハート回復・使い放題'], ['j_undo', '↶ もどす・使い放題パス'], ['j_boost', '🍬 食べ物・🪙 コイン・🎟️ ガチャ券']]
+    : [[subCat, subCat === 'j_heart' ? '❤️ ハート回復・使い放題' : subCat === 'j_undo' ? '↶ もどす・使い放題パス' : '🍬 食べ物・🪙 コイン・🎟️ ガチャ券']];
+  let html = '';
+  for (const [gCat, gTitle] of groups) {
+    const items = JEWEL_EXCHANGE.filter(x => x.cat === gCat);
+    if (!items.length) continue;
+    if (subCat === 'all' || subCat === 'jewel_use') html += '<div class="shop-sec-h">' + gTitle + '</div>';
+    for (const p of items) {
+      const boughtOnce = !!(p.once && save.shopBought && save.shopBought[p.id]);
+      const short = !boughtOnce && curJ < p.costJ;
+      const chips = [];
+      if (p.heartInfMin > 0) {
+        const mins = p.heartInfMin;
+        chips.push('<span class="shop-chip">💖 使い放題 ' + (mins >= 60 && mins % 60 === 0 ? (mins / 60) + '時間' : mins + '分') + '</span>');
+      }
+      if (p.hearts > 0) chips.push('<span class="shop-chip">❤️ ハート +' + p.hearts.toLocaleString() + '</span>');
+      if (p.undoSubDays > 0) chips.push('<span class="shop-chip">♾️ 使い放題 ' + p.undoSubDays.toLocaleString() + '日間</span>');
+      if (p.undoT > 0) chips.push('<span class="shop-chip">↶ もどす ' + p.undoT.toLocaleString() + '回</span>');
+      if (p.food > 0) chips.push('<span class="shop-chip">🍬 ' + p.food.toLocaleString() + '</span>');
+      if (p.coins > 0) chips.push('<span class="shop-chip">🪙 ' + p.coins.toLocaleString() + '</span>');
+      if (p.tickets > 0) chips.push('<span class="shop-chip">🎟️ ' + p.tickets.toLocaleString() + 'まい</span>');
+      const btnLbl = boughtOnce
+        ? '交換ずみ'
+        : ('💎 ' + p.costJ.toLocaleString() + (short ? '<small>不足</small>' : ''));
+      html +=
+        '<div class="shop-card jewel-use' + (boughtOnce ? ' bought' : '') + '">' +
+          '<div class="shop-ico">' + p.e + '</div>' +
+          '<div class="shop-mid">' +
+            '<div class="shop-top"><span class="shop-name">' + p.n + '</span><span class="shop-tag">' + p.tag + '</span></div>' +
+            '<div class="shop-items">' + chips.join('') + '</div>' +
+            '<div class="shop-desc">' + p.desc + '</div>' +
+          '</div>' +
+          '<button type="button" class="shop-buy jewel-btn' + (short ? ' short' : '') + '" data-jewel-ex="' + p.id + '"' + (boughtOnce ? ' disabled' : '') + '>' + btnLbl + '</button>' +
+        '</div>';
+    }
+  }
+  return html;
+}
 function renderShop() {
   const cat = G.shopCat || 'use';
   const isCoinShop = cat === 'use';
   const qty = Math.max(1, Math.min(99, G.shopQty || 1));
   const dev = !!save.settings.dev;
   const titleEl = $('#shopTitle');
-  if (titleEl) titleEl.textContent = isCoinShop ? '🪙 貯めたコインを使えるショップ' : '💳 現金を使えるショップ';
+  if (titleEl) titleEl.textContent = isCoinShop ? '🪙 貯めたコインを使えるショップ' : '💎 ジュエルショップ';
   $('#shopModeTabs')?.querySelectorAll('.shop-mode-btn').forEach(btn => {
     btn.classList.toggle('on', btn.dataset.mode === (isCoinShop ? 'coin-shop' : 'cash-shop'));
   });
@@ -6721,6 +6825,7 @@ function renderShop() {
       ? '<span class="sk-pill">♾️ もどす <b>残' + undoSubDaysLeft() + '日</b></span>'
       : '<span class="sk-pill">↶ もどす <b>' + (save.undoT || 0) + '回</b></span>';
     wallet.innerHTML =
+      '<span class="sk-pill jewel">💎 ジュエル <b>' + (save.jewels || 0).toLocaleString() + '</b></span>' +
       heartBadge +
       undoBadge +
       '<span class="sk-pill">🍬 食べ物 <b>' + save.food.toLocaleString() + '</b></span>' +
@@ -6732,16 +6837,19 @@ function renderShop() {
     if (isCoinShop) {
       banner.className = 'shop-banner live';
       banner.textContent = '🪙 貯めたゲーム内コインで 💡お助け券・🎁きせかえ と交換できます（現金不要）';
+    } else if (cat === 'jewel_use' || cat === 'j_heart' || cat === 'j_undo' || cat === 'j_boost') {
+      banner.className = 'shop-banner live';
+      banner.textContent = '💎 ジュエルを使って ❤️ハート回復・↶もどす・🍬食べ物・🪙コイン と交換できます！';
     } else {
       const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
       banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
       banner.textContent = dev
-        ? '🛠️ 開発モード中：単価最大100万円パック＆まとめ買い×10（総額最大1,000万円）を無料テスト購入できます'
+        ? '🛠️ 開発モード中：💎ジュエルパック（最大100万円×10＝1,000万円）を無料テスト購入できます'
         : isLiveShopReady()
-          ? '✨ 単価最大100万円の大容量パック＆まとめ買い×10（総額最大1,000万円）で一気に育成・ガチャ補充できます！'
+          ? '✨ 💎ジュエルを購入して、ハート回復・もどすパス・食べ物・コインと交換できます！'
           : (isOwn
-            ? '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応。開発モードONでテスト購入可）'
-            : '🛍️ 決済機能は準備中です（最大100万円パック＆まとめ買い×10＝総額最大1,000万円対応）');
+            ? '🛍️ ジュエル購入の決済機能は準備中です（開発モードONでテスト購入可）'
+            : '🛍️ ジュエル購入の決済機能は準備中です（ログイン記念で無償💎も獲得できます）');
     }
   }
   const tabsEl = $('#shopTabs');
@@ -6749,16 +6857,17 @@ function renderShop() {
     tabsEl.style.display = isCoinShop ? 'none' : '';
     tabsEl.querySelectorAll('.shop-tab').forEach(btn => btn.classList.toggle('on', btn.dataset.cat === cat));
   }
+  const showQty = !isCoinShop && (cat === 'jewel_buy' || cat === 'all');
   const qBar = $('#shopQtyBar');
   if (qBar) {
-    qBar.style.display = isCoinShop ? 'none' : '';
+    qBar.style.display = showQty ? '' : 'none';
     qBar.querySelectorAll('.shop-qty').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.qty) === qty));
   }
   const noteEl = $('#shopNote');
   if (noteEl) {
     noteEl.innerHTML = isCoinShop
       ? '※ こちらは<b>ゲーム内で貯めたコイン（🪙）</b>を使えるショップです（現金不要）。通常プレイだけでも全アイテム獲得できます。'
-      : '※ こちらは<b>実際のお金（¥）</b>を使えるショップです。貯めたコインを使いたい場合は上の「🪙 貯めたコインを使えるショップ」をお選びください。';
+      : '※ <b>💎ジュエル</b>は「💳 💎購入」（現金 ¥）やログイン記念で入手でき、❤️ハート・↶もどす・🍬食べ物・🪙コイン等と交換できます。';
   }
   const listEl = $('#shopList');
   if (!listEl) return;
@@ -6768,30 +6877,18 @@ function renderShop() {
     if (resetBtn) resetBtn.style.display = 'none';
     return;
   }
-  const groups = cat === 'all'
-    ? [['heart', '❤️ ハート回復・使い放題'], ['undo', '↶ もどす・使い放題パス'], ['set', '🌟 おとくセット（〜100万円）'], ['food', '🍬 女王さまの食べ物（〜5万円）'], ['coin', '🪙 コイン（〜10万円）']]
-    : [[cat, cat === 'heart' ? '❤️ ハート回復・使い放題' : cat === 'undo' ? '↶ もどす・使い放題パス' : cat === 'set' ? '🌟 おとくセット' : cat === 'food' ? '🍬 女王さまの食べ物' : '🪙 コイン']];
   let html = '';
-  for (const [gCat, gTitle] of groups) {
-    const items = SHOP_PACKS.filter(x => x.cat === gCat);
-    if (!items.length) continue;
-    if (cat === 'all') html += '<div class="shop-sec-h">' + gTitle + '</div>';
-    for (const p of items) {
+  if (cat !== 'jewel_buy') {
+    html += renderJewelExchangeHtml(cat);
+  }
+  if (cat === 'all' || cat === 'jewel_buy') {
+    if (cat === 'all') html += '<div class="shop-sec-h">💳 現金で 💎ジュエル を購入</div>';
+    for (const p of SHOP_PACKS) {
       const boughtOnce = !!(p.once && save.shopBought && save.shopBought[p.id]);
       const n = shopQtyFor(p, qty);
       const totalJpy = p.priceJpy * n;
-      const featured = p.id === 'heart_inf_1h' || p.id === 'heart_inf_24h' || p.id === 'undo_sub' || p.id === 'undo_sub_yr' || p.id === 'starter' || p.id === 'food_l' || p.id === 'dx_set' || p.id === 'royal_set' || p.id === 'emperor_set';
-      const chips = [];
-      if (p.heartInfMin > 0) {
-        const mins = p.heartInfMin * n;
-        chips.push('<span class="shop-chip">💖 使い放題 ' + (mins >= 60 && mins % 60 === 0 ? (mins / 60) + '時間' : mins + '分') + '</span>');
-      }
-      if (p.hearts > 0) chips.push('<span class="shop-chip">❤️ ハート +' + (p.hearts * n).toLocaleString() + '</span>');
-      if (p.undoSubDays > 0) chips.push('<span class="shop-chip">♾️ 使い放題 ' + (p.undoSubDays * n).toLocaleString() + '日間</span>');
-      if (p.undoT > 0) chips.push('<span class="shop-chip">↶ もどす ' + (p.undoT * n).toLocaleString() + '回</span>');
-      if (p.food > 0) chips.push('<span class="shop-chip">🍬 ' + (p.food * n).toLocaleString() + '</span>');
-      if (p.coins > 0) chips.push('<span class="shop-chip">🪙 ' + (p.coins * n).toLocaleString() + '</span>');
-      if (p.tickets > 0) chips.push('<span class="shop-chip">🎟️ ' + (p.tickets * n).toLocaleString() + 'まい</span>');
+      const featured = p.id === 'j_100' || p.id === 'j_350' || p.id === 'j_1200';
+      const chips = ['<span class="shop-chip">💎 ジュエル +' + (p.jewels * n).toLocaleString() + '個</span>'];
       const btnPrice = '¥' + totalJpy.toLocaleString();
       const totalJa = totalJpy >= 10000 ? formatJpyJa(totalJpy) : '';
       let btnLbl = '購入ずみ';
@@ -8497,7 +8594,7 @@ on('#bMMis', () => { Sound.init(); openMissions('title'); });
 on('#bMBingo', () => { Sound.init(); openBingo('title'); });
 on('#bMSkin', () => { Sound.init(); openSkins('title'); });
 on('#bMShop', () => { Sound.init(); openShop('title'); });
-on('#bQueenShop', () => { Sound.init(); openShop('colony', 'food'); });
+on('#bQueenShop', () => { Sound.init(); openShop('colony', 'j_boost'); });
 on('#bClearShop', () => { Sound.init(); openShop('clear'); });
 on('#bClearQueen', () => openColony('clear'));
 on('#bFeed', () => doFeed(false));
@@ -8621,6 +8718,12 @@ $('#shopList').addEventListener('click', e => {
     buyCoinUseItem(coinBtn.dataset.coinUse);
     return;
   }
+  const jxBtn = e.target.closest('.shop-buy[data-jewel-ex]');
+  if (jxBtn && !jxBtn.disabled) {
+    Sound.init();
+    buyJewelExchange(jxBtn.dataset.jewelEx);
+    return;
+  }
   const btn = e.target.closest('.shop-buy[data-pack]');
   if (!btn || btn.disabled) return;
   Sound.init();
@@ -8637,6 +8740,7 @@ function claimDailyReward() {
       guardYm: P.guarded ? P.ymNow : (save.daily && save.daily.guardYm) || ''
     };
     save.coins += P.coins;
+    if (P.jewel) save.jewels = (save.jewels || 0) + P.jewel;
     save.hintT++;
     save.scanT++;
     if (P.ticket) save.tickets += P.ticket;
@@ -9200,7 +9304,7 @@ document.querySelectorAll('[data-v]').forEach(inp => {
     if (k === 'sfxVol') { Sound.lastPop = 0; Sound.pop(); }
   });
 });
-if ($('#bJamShop')) $('#bJamShop').addEventListener('click', () => { Sound.tap(); openShop('jam', 'undo'); });
+if ($('#bJamShop')) $('#bJamShop').addEventListener('click', () => { Sound.tap(); openShop('jam', 'j_undo'); });
 let heroBubbleTimer = 0;
 const HERO_CHATS = ['キャンディ運ぶよ！🍬', 'きょうもいっしょに遊ぼう！✨', '女王さまも応援してるよ👑', '指揮官どの、まかせて！', 'みんな仲良しひだまりコロニー♪', 'おみやげたくさん見つけよう！'];
 function onMascotTap() {

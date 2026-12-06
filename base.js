@@ -1408,34 +1408,32 @@ const BINGO_CARDS = [
 const PRICE = { undo: 0, hint: 150, rewind: 40, box: 30000, scan: 200 };
 // FEVER_CANDIES：どの盤面でも巣に入れたキャンディ基本520個でフィーバー突入（育成・スキン特典で短縮）
 const FEVER_CANDIES = 520;
-// SHOP_PACKS：ショップの販売パック定義（ハート ¥120〜、もどす ¥100/5回〜年間パス、食べ物 ¥320〜¥50,000、コイン ¥650〜¥100,000、セット ¥480〜¥100,000）
+// SHOP_PACKS：現金で購入できる💎ジュエルパック定義（¥120〜¥1,000,000）
 const SHOP_PACKS = [
-  { id: 'heart_5', cat: 'heart', e: '❤️', n: 'ハート回復 +5', tag: 'すぐ遊べる', priceJpy: 120, hearts: 5, desc: 'ハートをすぐ5こ補充！コインを温存してそのまま続きを遊べます。' },
-  { id: 'heart_inf_1h', cat: 'heart', e: '💖', n: 'ハート使い放題（1時間）', tag: '集中プレイに人気', priceJpy: 250, heartInfMin: 60, hearts: 5, desc: '60分間ハート消費ゼロ＆ハート+5付き！一気にステージを進めたいときに。' },
-  { id: 'heart_inf_24h', cat: 'heart', e: '🌈', n: 'ハート使い放題（24時間）', tag: '週末おすすめ', priceJpy: 600, heartInfMin: 1440, hearts: 5, undoT: 5, desc: '丸1日ハート消費ゼロ＋ハート+5＋もどす券5回付き！たっぷり遊べるパック。' },
-  { id: 'undo_5', cat: 'undo', e: '↶', n: 'もどすチケット 5回', tag: 'おためし', priceJpy: 100, undoT: 5, desc: '「もどす」を5回使えるチケット。ミスした手をすぐやり直せます！' },
-  { id: 'undo_10', cat: 'undo', e: '⏪', n: 'もどすチケット 10回', tag: 'ストック用', priceJpy: 200, undoT: 10, desc: '「もどす」を10回使えるチケット。難関ステージの攻略に安心！' },
-  { id: 'undo_50', cat: 'undo', e: '🔁', n: 'もどすチケット 50回', tag: 'おとく +20%', priceJpy: 800, undoT: 50, desc: '「もどす」を50回まとめて補充！高難度ステージをじっくり攻略できます。' },
-  { id: 'undo_sub', cat: 'undo', e: '♾️', n: 'もどす使い放題パス（1か月）', tag: '月額サブスク・人気', priceJpy: 500, undoSubDays: 30, desc: '30日間「もどす」が回数制限なしで使い放題！どれだけ試しても安心です。' },
-  { id: 'undo_sub_yr', cat: 'undo', e: '👑', n: 'もどす使い放題 年間パス（1年）', tag: '2か月分おとく', priceJpy: 4800, undoSubDays: 365, desc: '365日間ずっと「もどす」使い放題！1年分まとめて安心のロングパス。' },
-  { id: 'starter', cat: 'set', e: '🌱', n: 'おためし応援パック', tag: '1回限定・超おとく', priceJpy: 480, hearts: 5, food: 30000, coins: 30000, tickets: 3, undoT: 10, once: true, desc: 'ハート+5＋ガチャ券3まい＋コイン30,000＋食べ物3万＋もどす10回のお得スターター！' },
-  { id: 'dx_set', cat: 'set', e: '✨', n: 'ありんこ隊まるごとDX', tag: '定番人気', priceJpy: 4900, food: 450000, coins: 300000, tickets: 3, undoT: 20, desc: '食べ物45万＋コイン30万（10連1回分）＋ガチャ券3まい＋もどす20回の豪華セット！' },
-  { id: 'royal_set', cat: 'set', e: '🏰', n: 'ひだまり王国ロイヤルパック', tag: '大ボリューム', priceJpy: 15000, food: 1600000, coins: 1200000, tickets: 15, undoT: 50, undoSubDays: 30, desc: '食べ物160万＋コイン120万（40連分）＋ガチャ券15まい＋使い放題30日の王室セット！' },
-  { id: 'emperor_set', cat: 'set', e: '🌟', n: '女王さま皇帝プレミアム', tag: '超特大セット', priceJpy: 50000, food: 5500000, coins: 5000000, tickets: 50, undoT: 150, undoSubDays: 180, desc: '食べ物550万（Lv.900級！）＋コイン500万＋ガチャ券50まい＋使い放題180日を一気に！' },
-  { id: 'ultimate_set', cat: 'set', e: '🌈', n: 'ひだまり究極フルコンプパック', tag: '10万円・VIP', priceJpy: 100000, food: 10000000, coins: 12000000, tickets: 100, undoT: 300, undoSubDays: 365, vip: true, desc: '食べ物1,000万（Lv.1000一気達成！）＋コイン1,200万＋ガチャ券100まい＋年間パス全部入り！' },
-  { id: 'cosmos_set', cat: 'set', e: '🌌', n: '宇宙ひだまり王国ゴッドパック', tag: '100万円・最高峰', priceJpy: 1000000, food: 100000000, coins: 150000000, tickets: 1000, undoT: 3000, undoSubDays: 3650, vip: true, desc: '食べ物1億＋コイン1.5億（ガチャ5,000回分）＋ガチャ券1,000まい＋使い放題10年分の最高峰パック！' },
-  { id: 'food_s', cat: 'food', e: '🍬', n: '食べ物小袋', tag: '女王さま育成', priceJpy: 320, food: 25000, coins: 0, tickets: 0, desc: '女王さまをすぐ数レベルアップ！中盤の壁突破にもおすすめ' },
-  { id: 'food_m', cat: 'food', e: '🍯', n: '食べ物中袋', tag: '人気', priceJpy: 1000, food: 90000, coins: 0, tickets: 0, desc: '数時間分の周回をショートカット！後半戦の★★★狙いに' },
-  { id: 'food_l', cat: 'food', e: '👑', n: '女王さま満腹セット', tag: 'おとく +20%', priceJpy: 3000, food: 300000, coins: 0, tickets: 0, desc: '女王さまの大幅育成＆後半の加速・★タイム緩和帯へ一気に近づく大ボリューム！' },
-  { id: 'food_xl', cat: 'food', e: '🍰', n: '女王さま大宴会セット', tag: 'おとく +33%', priceJpy: 10000, food: 1200000, coins: 0, tickets: 0, desc: '食べ物120万を一気に補充！女王さまの成長イラスト＆特別ストーリーをどんどん解放！' },
-  { id: 'food_xxl', cat: 'food', e: '🏰', n: '王国スイーツ大倉庫', tag: '超おとく +48%', priceJpy: 30000, food: 4000000, coins: 0, tickets: 0, desc: '食べ物400万の超特大パック！高レベル帯の女王さま育成を一気に加速します！' },
-  { id: 'food_max', cat: 'food', e: '🌌', n: '究極女王フル育成パック', tag: '究極 +55%・VIP', priceJpy: 50000, food: 7000000, coins: 0, tickets: 0, vip: true, desc: '食べ物700万！Lv.1から最大Lv.1000（約674万）まで一気に到達できる最大パック！' },
-  { id: 'coin_s', cat: 'coin', e: '🪙', n: 'コイン小袋', tag: 'ガチャ2回分', priceJpy: 650, food: 0, coins: 60000, tickets: 0, desc: 'おたからばこ2回分（1回30,000🪙）や便利アイテムの補充に' },
-  { id: 'coin_m', cat: 'coin', e: '💰', n: 'コイン宝箱', tag: '10連＋おまけ', priceJpy: 3200, food: 0, coins: 330000, tickets: 0, desc: 'おたからばこ10連（300,000🪙）＋おまけ30,000🪙（合計11回分）！' },
-  { id: 'coin_l', cat: 'coin', e: '💎', n: 'コイン大宝箱', tag: '30連＋おまけ', priceJpy: 9800, food: 0, coins: 1100000, tickets: 0, desc: 'おたからばこ10連×3回分（900,000🪙）＋おまけ200,000🪙の大容量パック！' },
-  { id: 'coin_xl', cat: 'coin', e: '👑', n: 'コイン王室金庫', tag: '126回分・+27%', priceJpy: 30000, food: 0, coins: 3800000, tickets: 0, desc: 'おたからばこ10連×12回分＋おまけ200,000🪙！きせかえ強化を一気に進められます！' },
-  { id: 'coin_xxl', cat: 'coin', e: '🌟', n: '銀河コイン大金庫', tag: '226回分・+36%', priceJpy: 50000, food: 0, coins: 6800000, tickets: 0, desc: 'おたからばこ10連×22回分＋おまけ200,000🪙の特大金庫！' },
-  { id: 'coin_max', cat: 'coin', e: '🌈', n: '王国トレジャー全開放', tag: '500回分・VIP', priceJpy: 100000, food: 0, coins: 15000000, tickets: 0, vip: true, desc: '1,500万コイン（ガチャ500回分）！全きせかえLv.MAX狙いまで一気に届く最大金庫！' }
+  { id: 'j_10', cat: 'jewel', e: '💎', n: 'ジュエル 10個', tag: 'おためし', priceJpy: 120, jewels: 10, desc: 'まずはおためし！ハート+5やもどす等と交換できます。' },
+  { id: 'j_35', cat: 'jewel', e: '💎', n: 'ジュエル 35個', tag: '+5個おまけ', priceJpy: 370, jewels: 35, desc: 'スターター応援セットやハート使い放題にぴったり！' },
+  { id: 'j_100', cat: 'jewel', e: '✨', n: 'ジュエル 100個', tag: '人気 +15個おまけ', priceJpy: 980, jewels: 100, desc: 'もどす使い放題パスやハート24hにも使える定番パック！' },
+  { id: 'j_350', cat: 'jewel', e: '🌟', n: 'ジュエル 350個', tag: '+25%おとく', priceJpy: 3000, jewels: 350, desc: 'ガチャや女王さま育成をたっぷり楽しめる大容量パック！' },
+  { id: 'j_1200', cat: 'jewel', e: '👑', n: 'ジュエル 1,200個', tag: '+33%おとく', priceJpy: 9800, jewels: 1200, desc: '年間パスや10連ガチャ×4回分にも使える王室パック！' },
+  { id: 'j_6500', cat: 'jewel', e: '🌈', n: 'ジュエル 6,500個', tag: 'VIP +44%', priceJpy: 49800, jewels: 6500, vip: true, desc: '女王さまLv.MAX〜きせかえ強化まで一気に進めるVIPパック！' },
+  { id: 'j_14000', cat: 'jewel', e: '💫', n: 'ジュエル 14,000個', tag: '10万円・VIP', priceJpy: 100000, jewels: 14000, vip: true, desc: '10万円相当のウルトラジュエル！王国のすべてを極められます。' },
+  { id: 'j_150000', cat: 'jewel', e: '🌌', n: '宇宙ロイヤル 150,000個', tag: '100万円・最高峰', priceJpy: 1000000, jewels: 150000, vip: true, desc: '100万円相当の最高峰ジュエル金庫！永久に遊び尽くせる究極パック！' }
+];
+// JEWEL_EXCHANGE：💎ジュエルで交換できるアイテム・パス定義
+const JEWEL_EXCHANGE = [
+  { id: 'jx_heart5', cat: 'j_heart', e: '❤️', n: 'ハート回復 +5', tag: 'すぐ遊べる', costJ: 10, hearts: 5, desc: 'ハートをすぐ5こ補充！そのまま続きを遊べます。' },
+  { id: 'jx_heart1h', cat: 'j_heart', e: '💖', n: 'ハート使い放題（1時間）', tag: '集中プレイ人気', costJ: 20, heartInfMin: 60, hearts: 5, desc: '60分間ハート消費ゼロ＆ハート+5付き！一気に進めたいときに。' },
+  { id: 'jx_heart24h', cat: 'j_heart', e: '🌈', n: 'ハート使い放題（24時間）', tag: '週末おすすめ', costJ: 50, heartInfMin: 1440, hearts: 5, undoT: 5, desc: '丸1日ハート消費ゼロ＋ハート+5＋もどす5回付き！' },
+  { id: 'jx_undo10', cat: 'j_undo', e: '⏪', n: 'もどすチケット 10回', tag: 'ストック用', costJ: 15, undoT: 10, desc: '「もどす」を10回使えるチケット。難関ステージ攻略に安心！' },
+  { id: 'jx_undo50', cat: 'j_undo', e: '🔁', n: 'もどすチケット 50回', tag: 'おとく +20%', costJ: 65, undoT: 50, desc: '「もどす」を50回まとめて補充！高難度ステージをじっくり攻略。' },
+  { id: 'jx_undo_mo', cat: 'j_undo', e: '♾️', n: 'もどす使い放題（30日間）', tag: '定番パス', costJ: 45, undoSubDays: 30, desc: '30日間「もどす」が回数制限なしで使い放題！' },
+  { id: 'jx_undo_yr', cat: 'j_undo', e: '👑', n: 'もどす使い放題（1年間）', tag: '2か月分おとく', costJ: 400, undoSubDays: 365, desc: '365日間ずっと「もどす」使い放題！1年分まとめて安心。' },
+  { id: 'jx_starter', cat: 'j_boost', e: '🌟', n: 'スターター応援セット', tag: '1回限定・超おとく', costJ: 35, hearts: 5, food: 30000, coins: 30000, tickets: 3, undoT: 10, once: true, desc: 'ハート+5・ガチャ券3枚・コイン3万・食べ物3万・もどす10回！' },
+  { id: 'jx_food_s', cat: 'j_boost', e: '🍬', n: '女王さまの食べ物 +30,000', tag: '女王さま育成', costJ: 25, food: 30000, desc: '女王さまを一気にレベルアップ！中盤の壁突破にもおすすめ。' },
+  { id: 'jx_food_l', cat: 'j_boost', e: '🍯', n: '女王さま満腹 +150,000', tag: 'おとく +25%', costJ: 100, food: 150000, desc: '数時間分の周回をショートカット！後半戦の★★★狙いに。' },
+  { id: 'jx_coin_s', cat: 'j_boost', e: '🪙', n: 'コイン +30,000', tag: 'ガチャ1回分', costJ: 25, coins: 30000, desc: 'おたからばこ1回分やヒント・全部みる券の交換に！' },
+  { id: 'jx_coin_l', cat: 'j_boost', e: '💰', n: 'コイン大宝箱 +330,000', tag: '10連＋おまけ', costJ: 250, coins: 330000, desc: 'おたからばこ10連（30万）＋おまけ3万（合計11回分）！' },
+  { id: 'jx_ticket3', cat: 'j_boost', e: '🎟️', n: 'おたからばこガチャ券 ×3', tag: 'きせかえ強化', costJ: 65, tickets: 3, desc: 'きせかえが引けるガチャ券3枚セット！' }
 ];
 // SKINS：きせかえ。fx はそれぞれの特別な力（perks で合計する）
 const SKINS = [
