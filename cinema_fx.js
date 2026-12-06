@@ -999,14 +999,15 @@
         setR(0);
         el.classList.remove('is-close');
         el.classList.add('is-hold');
+        const holdDur = 260;
         if (typeof runSwitch === 'function') {
-          if (runSwitch.length >= 1) runSwitch(() => setTimeout(startOpen, 75));
+          if (runSwitch.length >= 1) runSwitch(() => setTimeout(startOpen, holdDur));
           else {
             runSwitch();
-            setTimeout(startOpen, 75);
+            setTimeout(startOpen, holdDur);
           }
         } else {
-          setTimeout(startOpen, 75);
+          setTimeout(startOpen, holdDur);
         }
       }
     };
