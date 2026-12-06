@@ -30,9 +30,15 @@
     return el;
   }
 
+  function isTutActive() {
+    var tut = document.getElementById('tut');
+    return !!(tut && tut.classList.contains('on')) || (typeof Tut !== 'undefined' && Tut && (Tut.cur || (Tut.q && Tut.q.length > 0)));
+  }
+
   var coachTimer = 0;
   var hideTimer = 0;
   function showCoach(text, durationMs, tone) {
+    if (isTutActive()) return;
     var el = ensureCoachEl();
     if (!el) return;
     clearTimeout(coachTimer);
@@ -374,6 +380,14 @@
       var ovObs = new MutationObserver(checkOverlayAndStageState);
       for (var i = 0; i < ovs.length; i++) {
         ovObs.observe(ovs[i], { attributes: true, attributeFilter: ['class'] });
+      }
+      var tutEl = document.getElementById('tut');
+      if (tutEl) {
+        var tutObs = new MutationObserver(function () {
+          if (tutEl.classList.contains('on')) hideCoach();
+          else resetIdleHintTimer();
+        });
+        tutObs.observe(tutEl, { attributes: true, attributeFilter: ['class'] });
       }
     }
   }
