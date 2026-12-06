@@ -1019,6 +1019,38 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
  @keyframes lvPop{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
  @keyframes lvBlink{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.35;transform:translateY(2px)}}
 
+ /* レベルアップ時：ハート回復ヒーロー枠＆画面全体演出 */
+ .lvup-heart-hero{position:relative;overflow:hidden;margin:0 0 9px;padding:9px 10px 8px;border-radius:13px;background:linear-gradient(135deg,#fff0f6 0%,#ffe0ee 54%,#fff3d1 100%);border:2.5px solid #ff5c93;box-shadow:0 3px 0 #e682a6,0 0 18px rgba(255,78,136,.32)}
+ .lvup-heart-hero::before{content:'';position:absolute;inset:-40% -30%;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-100%);animation:hrfSheen 1.6s ease-out .25s forwards;pointer-events:none}
+ @keyframes hrfSheen{0%{transform:translateX(-100%)}100%{transform:translateX(115%)}}
+ .lvup-heart-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;position:relative;z-index:1}
+ .lvup-heart-ttl{font-size:13px;font-weight:900;color:#9d174d;text-shadow:0 1px 0 rgba(255,255,255,.9);display:flex;align-items:center;gap:4px}
+ .lvup-heart-badge{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#ff4b82,#ff7eb3);border:1.5px solid #fff;color:#fff;font-size:11px;font-weight:900;box-shadow:0 2px 8px rgba(255,50,120,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
+ .lvup-heart-slots{display:flex;align-items:center;justify-content:center;gap:4px;position:relative;z-index:1;flex-wrap:wrap}
+ .lvup-heart-slots .hb-slot,.lvup-heart-slots .hb-slot svg{width:28px;height:26px}
+ .lvup-heart-slots .hb-slot.refilled{animation:lvHeartGain .52s cubic-bezier(.22,1.65,.48,1) both}
+ .lvup-heart-slots .hb-slot.refilled svg{filter:drop-shadow(0 0 8px rgba(255,95,160,.95)) drop-shadow(0 0 14px rgba(255,220,120,.75))}
+ .lvup-heart-extra{padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7e22ce);border:1.5px solid #fff;color:#fef08a;font-size:11.5px;font-weight:900;box-shadow:0 2px 8px rgba(126,34,206,.45);animation:lvHeartGain .52s cubic-bezier(.22,1.65,.48,1) both}
+ @keyframes lvHeartGain{0%{transform:scale(.35) translateY(8px);opacity:.2;filter:brightness(2)}55%{transform:scale(1.38) translateY(-4px);opacity:1;filter:brightness(1.5)}100%{transform:scale(1) translateY(0);opacity:1;filter:brightness(1)}}
+ @media (max-width:360px){
+  .lvup-heart-slots{gap:3px}
+  .lvup-heart-slots .hb-slot,.lvup-heart-slots .hb-slot svg{width:24px;height:22px}
+ }
+ #heartRefillFxLayer{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+ .hrf-backdrop{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,140,190,.42) 0%,rgba(255,90,150,.24) 42%,rgba(255,214,102,.18) 72%,rgba(255,60,130,.32) 100%);animation:hrfBackdrop 1.95s ease-out forwards}
+ @keyframes hrfBackdrop{0%{opacity:0}14%{opacity:1}62%{opacity:.78}100%{opacity:0}}
+ .hrf-vignette{position:absolute;inset:0;box-shadow:inset 0 0 70px 16px rgba(255,95,162,.65),inset 0 0 28px 6px rgba(255,230,130,.6);animation:hrfBackdrop 1.85s ease-out forwards}
+ .hrf-wave{position:absolute;left:50%;top:46%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid rgba(255,145,195,.9);box-shadow:0 0 26px rgba(255,90,155,.75),inset 0 0 18px rgba(255,230,140,.55);animation:hrfWave 1.15s cubic-bezier(.16,1,.3,1) var(--wd,0s) both}
+ @keyframes hrfWave{0%{transform:scale(.25);opacity:.95}100%{transform:scale(9.5);opacity:0}}
+ .hrf-p{position:absolute;left:var(--x,50%);top:var(--y,102%);width:var(--sz,28px);height:var(--sz,28px);animation:hrfFloat var(--dur,1.7s) cubic-bezier(.22,.85,.36,1) var(--del,0s) both}
+ .hrf-p svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 8px rgba(255,255,255,.92)) drop-shadow(0 3px 10px rgba(255,65,140,.65))}
+ .hrf-p.star{display:grid;place-items:center;font-weight:900;font-size:var(--sz,24px);line-height:1;color:#ffe66d;text-shadow:0 0 10px rgba(255,255,255,.95),0 0 14px rgba(255,105,175,.8)}
+ @keyframes hrfFloat{0%{transform:translate(-50%,0) scale(.3) rotate(var(--r0,-12deg));opacity:0}16%{opacity:1;transform:translate(calc(-50% + var(--dx,0px) * .22),calc(var(--dy,-65vh) * .18)) scale(1.18) rotate(var(--r1,10deg))}75%{opacity:.95}100%{transform:translate(calc(-50% + var(--dx,0px)),var(--dy,-75vh)) scale(.75) rotate(var(--r2,-14deg));opacity:0}}
+ .hrf-top-banner{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,14px));transform:translateX(-50%);width:min(94vw,420px);padding:11px 16px;border-radius:16px;background:linear-gradient(135deg,#ff4b82 0%,#ff7aa8 55%,#ffb703 100%);border:3px solid #fff;box-shadow:0 6px 24px rgba(255,50,120,.55),0 0 0 3px rgba(255,214,102,.7);color:#fff;text-align:center;animation:hrfBanner 2.2s cubic-bezier(.22,1.35,.48,1) forwards}
+ .hrf-top-banner b{display:block;font:900 16px/1.3 var(--rf);text-shadow:0 2px 4px rgba(120,0,50,.45)}
+ .hrf-top-banner span{display:block;font:800 12px/1.35 var(--rf);color:#fff9db;margin-top:2px}
+ @keyframes hrfBanner{0%{transform:translate(-50%,-24px) scale(.82);opacity:0}14%{transform:translate(-50%,0) scale(1.04);opacity:1}22%{transform:translate(-50%,0) scale(1);opacity:1}82%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-14px) scale(.95);opacity:0}}
+
  /* 女王さまのへや：現在の王国ステータスシート */
  .qstat-wrap{margin:10px 0;padding:9px 10px;border-radius:16px;background:linear-gradient(180deg,#1e193b,#141129);border:2.5px solid #ffd666;box-shadow:0 3px 0 #b88424;color:#fff;text-align:left}
  .qstat-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;font-size:12px;font-weight:900;color:#ffe066}
@@ -2018,6 +2050,7 @@ function handleTalkLikeClick(e) {
           '</div>' +
         '</div>' +
         '<div class="lvup-banner" id="lvUpBanner"></div>' +
+        '<div class="lvup-heart-hero" id="lvUpHeartBox" style="display:none"></div>' +
         '<div class="lvup-log" id="lvUpLog"></div>' +
         '<button type="button" class="lvup-more-btn" id="bLvUpMore"><span id="lvUpMoreTxt">⚔️ 全ステータス・次の目標を見る</span><i id="lvUpMoreArr">▼</i></button>' +
         '<div class="lvup-more-wrap" id="lvUpMoreWrap">' +
@@ -2073,6 +2106,7 @@ function handleTalkLikeClick(e) {
       '</div>' +
     '</div>' +
     '<div id="heartMagicLayer" aria-hidden="true"></div>' +
+    '<div id="heartRefillFxLayer" aria-hidden="true"></div>' +
     '<div id="subResHud" aria-label="所持コイン・ハート">' +
       '<button type="button" class="subres-btn" id="subResCoinBtn">🪙 <b id="subResCoins">0</b> ＋</button>' +
       '<button type="button" class="subres-btn heart" id="subResHeartBtn">❤️ <b id="subResHearts">5/5</b></button>' +
@@ -2147,6 +2181,23 @@ Sound.heartSpend = function () {
     });
     [1046.5, 1318.51, 1567.98, 1975.53].forEach(fr => {
       this.tone(fr, 0.48, { vol: 0.024, when: 0.26, attack: 0.035, type: 'sine' });
+    });
+  } catch (e) {}
+};
+// レベルアップ時ハート回復のきらめきSE（上昇アルペジオ＋あたたかい和音チャイム）
+Sound.heartRefill = function () {
+  if (!this.ctx && typeof this.init === 'function') this.init();
+  if (!this.ok() || !this.ctx || !this.sfx) return;
+  try {
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+    notes.forEach((f, i) => {
+      const w = i * 0.055;
+      this.tone(f, 0.28, { vol: 0.085, when: w, attack: 0.005, type: 'sine' });
+      this.tone(f * 2, 0.16, { vol: 0.028, when: w + 0.01, attack: 0.004, type: 'triangle' });
+    });
+    [[1046.5, 0.30, 0.055, 0.72], [1318.51, 0.34, 0.055, 0.72], [1567.98, 0.38, 0.065, 0.85], [2093.0, 0.42, 0.048, 0.9]].forEach(([f, w, v, d]) => {
+      this.bell(f, w, v, d);
     });
   } catch (e) {}
 };
@@ -2541,6 +2592,70 @@ function playHeartConsumeFx(before, after, secAfter, onDone) {
   };
   if (useHome) startBurst();
   else requestAnimationFrame(() => requestAnimationFrame(startBurst));
+}
+function playHeartRefillScreenFx(hr, opts) {
+  if (!hr || !(hr.delta > 0)) return;
+  opts = opts || {};
+  const layer = $('#heartRefillFxLayer');
+  if (!layer) return;
+  const tok = (_heartUI.refillFxTok = (_heartUI.refillFxTok || 0) + 1);
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const titleTxt = hr.refilledToMax
+    ? '❤️ ハートがまんたんに回復！'
+    : ('💖 ボーナスハート +' + hr.delta + ' ゲット！');
+  const subTxt = '❤️ ' + hr.before + ' → ' + hr.after + (hr.refilledToMax ? '（+' + hr.delta + 'こ・MAX！）' : '（ボーナス！）');
+  if (reduced) {
+    layer.innerHTML = opts.showBanner
+      ? '<div class="hrf-top-banner"><b>' + titleTxt + '</b><span>' + subTxt + '</span></div>'
+      : '<div class="hrf-vignette"></div>';
+    setTimeout(() => { if (tok === _heartUI.refillFxTok) layer.innerHTML = ''; }, 1800);
+    return;
+  }
+  let html = '<div class="hrf-backdrop"></div><div class="hrf-vignette"></div>';
+  html += '<div class="hrf-wave" style="--wd:0s"></div><div class="hrf-wave" style="--wd:.2s"></div>';
+  const heartSvg = heartSvgHtml(true);
+  for (let i = 0; i < 22; i++) {
+    const x = (6 + (i / 21) * 88 + (Math.random() - 0.5) * 6).toFixed(1) + '%';
+    const y = (22 + Math.random() * 76).toFixed(1) + '%';
+    const dx = ((Math.random() - 0.5) * 140).toFixed(1) + 'px';
+    const dy = (-(28 + Math.random() * 34)).toFixed(1) + 'vh';
+    const sz = Math.round(22 + Math.random() * 20) + 'px';
+    const dur = (1.35 + Math.random() * 0.65).toFixed(2) + 's';
+    const del = (i * 0.032 + Math.random() * 0.08).toFixed(2) + 's';
+    const r0 = Math.round((Math.random() - 0.5) * 32) + 'deg';
+    const r1 = Math.round((Math.random() - 0.5) * 26) + 'deg';
+    const r2 = Math.round((Math.random() - 0.5) * 38) + 'deg';
+    html += '<div class="hrf-p" style="--x:' + x + ';--y:' + y + ';--dx:' + dx + ';--dy:' + dy + ';--sz:' + sz + ';--dur:' + dur + ';--del:' + del + ';--r0:' + r0 + ';--r1:' + r1 + ';--r2:' + r2 + '">' + heartSvg + '</div>';
+  }
+  const stars = ['✦', '★', '✧', '✦'];
+  for (let i = 0; i < 10; i++) {
+    const x = (10 + (i / 9) * 80 + (Math.random() - 0.5) * 8).toFixed(1) + '%';
+    const y = (65 + Math.random() * 32).toFixed(1) + '%';
+    const dx = ((Math.random() - 0.5) * 120).toFixed(1) + 'px';
+    const dy = (-(48 + Math.random() * 36)).toFixed(1) + 'vh';
+    const sz = Math.round(16 + Math.random() * 14) + 'px';
+    const dur = (1.15 + Math.random() * 0.55).toFixed(2) + 's';
+    const del = (0.06 + i * 0.045).toFixed(2) + 's';
+    html += '<div class="hrf-p star" style="--x:' + x + ';--y:' + y + ';--dx:' + dx + ';--dy:' + dy + ';--sz:' + sz + ';--dur:' + dur + ';--del:' + del + '">' + stars[i % stars.length] + '</div>';
+  }
+  if (opts.showBanner) {
+    html += '<div class="hrf-top-banner"><b>' + titleTxt + '</b><span>' + subTxt + '</span></div>';
+  }
+  layer.innerHTML = html;
+  if (typeof Fx !== 'undefined' && Fx.burst) {
+    const hCols = ['#ff4b82', '#ff8fb3', '#ffd666', '#ffffff'];
+    Fx.burst(innerWidth * 0.22, innerHeight * 0.42, 26, 300, ['star', 'dot'], hCols);
+    Fx.burst(innerWidth * 0.78, innerHeight * 0.42, 26, 300, ['star', 'dot'], hCols);
+    setTimeout(() => {
+      if (tok === _heartUI.refillFxTok && typeof Fx !== 'undefined' && Fx.burst) {
+        Fx.burst(innerWidth * 0.5, innerHeight * 0.22, 34, 340, ['star', 'conf', 'dot'], hCols);
+      }
+    }, 180);
+  }
+  setTimeout(() => {
+    if (tok !== _heartUI.refillFxTok) return;
+    layer.innerHTML = '';
+  }, 2400);
 }
 function openHeartModal(opts) {
   opts = opts || {};
@@ -4537,7 +4652,14 @@ function showClear() {
         openPartyLvUpModal({ pBefore: pBeforeLv, pAfter: save.plv, qBefore: qBeforeLv, qAfter: save.qlv, retOv: 'clear', storyLvs: qStoryLvs, heartRefill: heartGain });
       }, 1050);
     } else if (anyLeveled) {
-      grantHearts(0, true);
+      const heartGain = grantHearts(0, true);
+      if (!G.auto && heartGain && heartGain.delta > 0 && typeof playHeartRefillScreenFx === 'function') {
+        setTimeout(() => {
+          if (tok !== G.clearTok) return;
+          if (typeof Sound.heartRefill === 'function') Sound.heartRefill();
+          playHeartRefillScreenFx(heartGain, { showBanner: true });
+        }, 520);
+      }
     }
   }
   updateClearQueenBtn();
@@ -5552,12 +5674,22 @@ function renderQueenStatBoard(lv, pLv) {
     '</div>' +
     nextHtml;
 }
-const _lvUpState = { timers: [], revealed: false, retOv: 'colony', storyLvs: [] };
+const _lvUpState = { timers: [], heartTimers: [], revealed: false, retOv: 'colony', storyLvs: [], finishHeart: null };
+function finishLvUpHeartSlots() {
+  _lvUpState.heartTimers.forEach(id => clearTimeout(id));
+  _lvUpState.heartTimers = [];
+  if (typeof _lvUpState.finishHeart === 'function') {
+    const fn = _lvUpState.finishHeart;
+    _lvUpState.finishHeart = null;
+    fn();
+  }
+}
 function revealAllLvUpLines() {
   _lvUpState.timers.forEach(id => clearTimeout(id));
   _lvUpState.timers = [];
   _lvUpState.revealed = true;
   document.querySelectorAll('#lvUpLog .lvup-line').forEach(el => el.classList.add('on'));
+  finishLvUpHeartSlots();
   const txt = $('#lvUpOkTxt');
   if (txt) txt.textContent = _lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！';
 }
@@ -5570,6 +5702,7 @@ function closeQueenLvUpModal() {
   Sound.tap();
   _lvUpState.timers.forEach(id => clearTimeout(id));
   _lvUpState.timers = [];
+  finishLvUpHeartSlots();
   const stories = _lvUpState.storyLvs.slice();
   const ret = _lvUpState.retOv || 'colony';
   _lvUpState.storyLvs = [];
@@ -5589,6 +5722,9 @@ function openPartyLvUpModal(opts) {
   if (pAfter <= pBefore && qAfter <= qBefore) return;
   _lvUpState.timers.forEach(id => clearTimeout(id));
   _lvUpState.timers = [];
+  _lvUpState.heartTimers.forEach(id => clearTimeout(id));
+  _lvUpState.heartTimers = [];
+  _lvUpState.finishHeart = null;
   _lvUpState.revealed = false;
   _lvUpState.retOv = opts.retOv || (G.overlay === 'clear' ? 'clear' : 'colony');
   _lvUpState.storyLvs = Array.isArray(opts.storyLvs) ? opts.storyLvs.slice() : [];
@@ -5623,16 +5759,49 @@ function openPartyLvUpModal(opts) {
     $('#lvUpTitleSub').textContent = qTitle(qAfter);
   }
 
-  const allLogLines = diff.logLines.slice();
-  if (opts.heartRefill && opts.heartRefill.delta > 0) {
-    const hr = opts.heartRefill;
-    allLogLines.push({
-      kind: 'evolve',
-      html: hr.refilledToMax ? ('▶ ❤️ ハートが<b>まんたん（' + hr.after + 'こ）</b>に回復した！') : ('▶ ❤️ ボーナスハート <b>+' + hr.delta + 'こ</b> ゲット！'),
-      pill: '❤️ ' + hr.before + '→' + hr.after
-    });
+  const hr = opts.heartRefill && opts.heartRefill.delta > 0 ? opts.heartRefill : null;
+  const heartBox = $('#lvUpHeartBox');
+  if (heartBox) {
+    if (hr) {
+      heartBox.style.display = '';
+      const ttl = hr.refilledToMax
+        ? '❤️ ハートがまんたんに回復！'
+        : ('💖 ボーナスハート +' + hr.delta + ' ゲット！');
+      const badge = '❤️ ' + hr.before + ' → ' + hr.after + ' (+' + hr.delta + ')';
+      const showAll = !!opts.replay;
+      let slotsHtml = '';
+      for (let i = 0; i < HEART_MAX; i++) {
+        const on = showAll ? i < hr.after : i < hr.before;
+        const refilledCls = showAll && i >= hr.before && i < hr.after ? ' refilled' : '';
+        slotsHtml += '<span class="hb-slot ' + (on ? 'on' : 'off') + refilledCls + '" data-lvh="' + i + '">' + heartSvgHtml(on) + '</span>';
+      }
+      if (hr.after > HEART_MAX) {
+        slotsHtml += '<span class="lvup-heart-extra" id="lvUpHeartExtra" style="' + (showAll ? '' : 'display:none') + '">+' + (hr.after - HEART_MAX) + '</span>';
+      }
+      heartBox.innerHTML =
+        '<div class="lvup-heart-top"><span class="lvup-heart-ttl">' + ttl + '</span><span class="lvup-heart-badge">' + badge + '</span></div>' +
+        '<div class="lvup-heart-slots" id="lvUpHeartSlots">' + slotsHtml + '</div>';
+      _lvUpState.finishHeart = () => {
+        for (let i = hr.before; i < Math.min(HEART_MAX, hr.after); i++) {
+          const sl = heartBox.querySelector('.hb-slot[data-lvh="' + i + '"]');
+          if (sl && !sl.classList.contains('on')) {
+            sl.classList.remove('off');
+            sl.classList.add('on', 'refilled');
+            sl.innerHTML = heartSvgHtml(true);
+          }
+        }
+        const ex = $('#lvUpHeartExtra');
+        if (ex) ex.style.display = '';
+      };
+    } else {
+      heartBox.style.display = 'none';
+      heartBox.innerHTML = '';
+    }
   }
+
+  const allLogLines = diff.logLines.slice();
   const logEl = $('#lvUpLog');
+  logEl.style.display = allLogLines.length ? '' : 'none';
   logEl.innerHTML = allLogLines.map(ln =>
     '<div class="lvup-line ' + ln.kind + '"><span class="ll-txt">' + ln.html + '</span><span class="lvup-pill">' + ln.pill + '</span></div>'
   ).join('');
@@ -5657,7 +5826,7 @@ function openPartyLvUpModal(opts) {
     }
   }
   const okTxt = $('#lvUpOkTxt');
-  if (okTxt) okTxt.textContent = diff.logLines.length > 1 ? 'すべて表示' : (_lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！');
+  if (okTxt) okTxt.textContent = allLogLines.length > 1 ? 'すべて表示' : (_lvUpState.storyLvs.length ? '🎀 特別イベントを見る' : 'OK！');
   const moreWrap = $('#lvUpMoreWrap'), moreTxt = $('#lvUpMoreTxt'), moreArr = $('#lvUpMoreArr');
   const openMore = !!opts.replay;
   if (moreWrap) moreWrap.classList.toggle('open', openMore);
@@ -5670,6 +5839,37 @@ function openPartyLvUpModal(opts) {
     else Sound.fanfare();
     haptic(25);
     Fx.burst(innerWidth / 2, innerHeight * 0.25, (diff.evolved || diff.bothUp) ? 95 : 55, (diff.evolved || diff.bothUp) ? 420 : 320, ['star', 'conf', 'dot']);
+    if (hr) {
+      const startDelay = 300;
+      const fxTid = setTimeout(() => {
+        if (G.overlay !== 'lvup') return;
+        if (typeof Sound.heartRefill === 'function') Sound.heartRefill();
+        if (typeof playHeartRefillScreenFx === 'function') playHeartRefillScreenFx(hr);
+      }, startDelay);
+      _lvUpState.heartTimers.push(fxTid);
+      const maxSlot = Math.min(HEART_MAX, hr.after);
+      let stepIdx = 0;
+      for (let i = hr.before; i < maxSlot; i++) {
+        const slotIdx = i;
+        const tid = setTimeout(() => {
+          const sl = heartBox ? heartBox.querySelector('.hb-slot[data-lvh="' + slotIdx + '"]') : null;
+          if (sl) {
+            sl.classList.remove('off');
+            sl.classList.add('on', 'refilled');
+            sl.innerHTML = heartSvgHtml(true);
+          }
+        }, startDelay + 80 + stepIdx * 95);
+        _lvUpState.heartTimers.push(tid);
+        stepIdx++;
+      }
+      if (hr.after > HEART_MAX) {
+        const exTid = setTimeout(() => {
+          const ex = $('#lvUpHeartExtra');
+          if (ex) ex.style.display = '';
+        }, startDelay + 80 + stepIdx * 95);
+        _lvUpState.heartTimers.push(exTid);
+      }
+    }
   }
   const lines = [...logEl.querySelectorAll('.lvup-line')];
   if (lines.length <= 1) {
