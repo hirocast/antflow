@@ -35,6 +35,12 @@
   font-size: 13px;
   opacity: 0.82;
 }
+#ov-title.first-run .home-fine {
+  display: none !important;
+}
+body.dev .row.dev-only {
+  display: flex !important;
+}
 
 /* Stage 1 初手前はフッターを控えめにして盤面タップへ集中させる */
 footer.af-stage1-focus {

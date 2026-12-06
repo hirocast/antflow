@@ -13,7 +13,7 @@ window.AF_pushErr = function (msg) {
     if (window.AF_ERR_LOG.length > 8) window.AF_ERR_LOG.shift();
   } catch (e) {}
 };
-window.AF_FILES = ['base.js', 'arts.js', 'raster.js', 'logic.js', 'sound.js', 'render.js', 'ui.js', 'cinema_fx.js', 'maker.js', 'ranking.js', 'bgm_maker.js', 'jukebox.js', 'minigame_tsum.js', 'minigame_drop.js', 'minigame_drop2.js', 'minigame_tsum2.js', 'minigame_snipe.js', 'minigame_bounce.js', 'push_notify.js'];
+window.AF_FILES = ['base.js', 'arts.js', 'raster.js', 'logic.js', 'sound.js', 'render.js', 'ui.js', 'cinema_fx.js', 'maker.js', 'ranking.js', 'bgm_maker.js', 'jukebox.js', 'minigame_tsum.js', 'minigame_drop.js', 'minigame_drop2.js', 'minigame_tsum2.js', 'minigame_snipe.js', 'minigame_bounce.js', 'push_notify.js', 'onboarding_ux.js'];
 window.AF_bootErr = function (msg) {
   window.AF_pushErr(msg);
   try {

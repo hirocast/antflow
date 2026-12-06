@@ -1794,20 +1794,20 @@ function handleTalkLikeClick(e) {
       return d;
     };
 
-    // カード1: サウンド・振動（足音もここへ！）
-    const cSound = mkCard('🔊 サウンド・振動');
-    [rSfx, vSfx, rSteps, rBgm, vBgm, rVib].forEach(x => { if (x) cSound.appendChild(x); });
+    // グループ1: みやすさ・サポート
+    const cDisp = mkCard('🎨 みやすさ・サポート');
+    [rCb, rWash, rInfo].forEach(x => { if (x) cDisp.appendChild(x); });
+
+    // グループ2: おと・演出
+    const cSound = mkCard('🔊 おと・演出');
+    [rSfx, vSfx, rSteps, rBgm, vBgm, rVib, rTalk].forEach(x => { if (x) cSound.appendChild(x); });
     const soundBtns = document.createElement('div');
     soundBtns.className = 'set-btn-grid';
     soundBtns.id = 'setSoundBtns';
     cSound.appendChild(soundBtns);
 
-    // カード2: 表示・あそびやすさ
-    const cDisp = mkCard('🎨 表示・あそびやすさ');
-    [rTalk, rCb, rWash, rInfo].forEach(x => { if (x) cDisp.appendChild(x); });
-
-    // カード3: 通知・アプリ・セーブデータ
-    const cData = mkCard('🔔 通知・アプリ・データ');
+    // グループ3: ヘルプ・データ管理
+    const cData = mkCard('📖 ヘルプ・データ管理');
     cData.insertAdjacentHTML('beforeend',
       '<div id="setPushSlot"></div>' +
       '<div class="set-btn-grid" id="setDataBtns">' +
@@ -1815,17 +1815,21 @@ function handleTalkLikeClick(e) {
       '</div>'
     );
     if (bUpd) { bUpd.classList.add('set-full-btn'); cData.appendChild(bUpd); }
-
-    // カード4: ガイド・サポート
-    const cGuide = mkCard('📖 ガイド・サポート');
     const guideBtns = document.createElement('div');
     guideBtns.className = 'set-btn-grid';
     guideBtns.id = 'setGuideBtns';
     if (bHelp) { bHelp.className = 'big mint'; bHelp.textContent = '📖 あそびかた'; guideBtns.appendChild(bHelp); }
     guideBtns.insertAdjacentHTML('beforeend', '<button type="button" class="big sec" id="bSetTut">🎓 チュートリアル</button>');
-    cGuide.appendChild(guideBtns);
-    cGuide.insertAdjacentHTML('beforeend', '<button type="button" class="big sec set-full-btn" id="bSetFeedback">💬 要望・不具合を送る</button>');
-    if (rDev) { rDev.classList.add('owner-dev-row'); cGuide.appendChild(rDev); }
+    cData.appendChild(guideBtns);
+    cData.insertAdjacentHTML('beforeend', '<button type="button" class="big sec set-full-btn" id="bSetFeedback">💬 要望・不具合を送る</button>');
+    if (rDev) {
+      rDev.classList.add('owner-dev-row');
+      if (typeof AF_IS_DEV !== 'undefined' && AF_IS_DEV) {
+        rDev.classList.remove('dev-only');
+        rDev.classList.remove('owner-dev-row');
+      }
+      cData.appendChild(rDev);
+    }
 
     const dangerBox = document.createElement('div');
     dangerBox.className = 'set-danger';
@@ -1838,10 +1842,9 @@ function handleTalkLikeClick(e) {
     sf.appendChild(hb);
     if (bClose) sf.appendChild(bClose);
 
-    setCard.appendChild(cSound);
     setCard.appendChild(cDisp);
+    setCard.appendChild(cSound);
     setCard.appendChild(cData);
-    setCard.appendChild(cGuide);
     setCard.appendChild(dangerBox);
     setCard.appendChild(sf);
   }
@@ -1871,13 +1874,21 @@ function handleTalkLikeClick(e) {
   }
   $('#bAlbumClose').insertAdjacentHTML('afterend', '<button class="link" id="bAlbumHome" style="display:none;margin:10px auto 0">🏠 ホームへもどる</button>');
   if ($('#bViewPlay')) $('#bViewPlay').insertAdjacentHTML('beforebegin', '<button class="big gold-soft" id="bViewDecor" style="margin-bottom:4px">🖼️ 女王さまのお部屋に飾る</button>');
-  // あそびかた：ページめくり式に作りかえる
+  // あそびかた：3ステップ要約＋折りたたみでページめくり図解
   $('#ov-help .help').innerHTML =
-    '<div class="hpic" id="hPic"><canvas id="hCv"></canvas><b class="hnum" id="hNum"></b></div>' +
-    '<h3 id="hTitle"></h3><p id="hText"></p>' +
-    '<div class="hdots" id="hDots"></div>' +
-    '<div class="hnav"><button id="bHPrev">◀ まえ</button><button class="go" id="bHNext">つぎ ▶</button></div>' +
-    '<button class="big mint" id="bHPractice">🎓 れんしゅうステージで教えてもらう</button>';
+    '<div class="af-steps3">' +
+      '<div class="hs af-step-card"><div class="e">👆</div><div><b>① 箱をタップ</b>同じ色のアリさんが出動して、キャンディを巣穴へ運ぶよ！</div></div>' +
+      '<div class="hs af-step-card"><div class="e">🧱</div><div><b>② 外側の色からほどく</b>外から通れるキャンディだけ運べるよ。外があくと内側にも届く！</div></div>' +
+      '<div class="hs af-step-card"><div class="e">💤</div><div><b>③ 待機枠は5つまで</b>届かない箱は「z」で待機。5つ満員になる前に外側の色を出そう！</div></div>' +
+    '</div>' +
+    '<details class="af-help-more">' +
+      '<summary>くわしいルール・図解を見る（全10ページ）</summary>' +
+      '<div class="hpic" id="hPic"><canvas id="hCv"></canvas><b class="hnum" id="hNum"></b></div>' +
+      '<h3 id="hTitle"></h3><p id="hText"></p>' +
+      '<div class="hdots" id="hDots"></div>' +
+      '<div class="hnav"><button id="bHPrev">◀ まえ</button><button class="go" id="bHNext">つぎ ▶</button></div>' +
+      '<button class="big mint" id="bHPractice">🎓 れんしゅうステージで教えてもらう</button>' +
+    '</details>';
   $('#fx').insertAdjacentHTML('beforebegin',
     '<div class="qzoom-modal" id="queenZoomModal" role="dialog" aria-modal="true" aria-label="女王さまイラスト拡大表示">' +
       '<div class="qzoom-box">' +
@@ -3638,18 +3649,22 @@ function onTapCol(j) {
   } else if (isJam(s)) {
     G.pendingJam = true;
   }
-  // はじめて起きたことを、操作を止めずに1回だけ伝える（序盤1〜3面・チュートリアル中は情報量を抑える）
+  // はじめて起きたことを、操作を止めずに1回だけ伝える
   const curPos = posOf(G.levelId);
-  if (newId >= 0 && !G.pendingWin && !Tut.gameBusy() && curPos >= 4) {
-    if (got === 0) showMicroGuide('sleep', '💤', 'いま届かない箱', '外があくと自動で動くよ（置きすぎ注意）', 3.4);
-    else if (got < newN) showMicroGuide('partial', '📦', '届く分だけ運んだよ', '残りは道があくまでスロットで待機', 3.4);
-    if (hasHoldPreview() && !save.flags.lp && !G.lpNotified && (got === 0 || got < newN)) {
-      G.lpNotified = true;
-      toast('💡 迷ったら箱を「長押し」！届く数がわかるよ', 3000);
+  if (newId >= 0 && !G.pendingWin && !Tut.gameBusy()) {
+    if (got === 0 && window.AF_UX && window.AF_UX.onBoxSleep) window.AF_UX.onBoxSleep();
+    if (curPos >= 4) {
+      if (got === 0) showMicroGuide('sleep', '💤', 'いま届かない箱', '外があくと自動で動くよ（置きすぎ注意）', 3.4);
+      else if (got < newN) showMicroGuide('partial', '📦', '届く分だけ運んだよ', '残りは道があくまでスロットで待機', 3.4);
+      if (hasHoldPreview() && !save.flags.lp && !G.lpNotified && (got === 0 || got < newN)) {
+        G.lpNotified = true;
+        toast('💡 迷ったら箱を「長押し」！届く数がわかるよ', 3000);
+      }
     }
   }
-  if (!G.pendingWin && !G.pendingJam && curPos >= 4 && s.boxes.length === SLOT_COUNT - 1) {
-    showMicroGuide('slot4', '⚠️', 'スロットあと1つ！', '届く色の箱を置いて空けよう', 3.4);
+  if (!G.pendingWin && !G.pendingJam && s.boxes.length === SLOT_COUNT - 1) {
+    if (window.AF_UX && window.AF_UX.onSlotChange) window.AF_UX.onSlotChange(s.boxes.length, SLOT_COUNT);
+    if (curPos >= 4) showMicroGuide('slot4', '⚠️', 'スロットあと1つ！', '届く色の箱を置いて空けよう', 3.4);
   }
   G.hudDirty = true;
   updateTip();
@@ -3846,7 +3861,7 @@ function drawThumb(cv, art, size, shadow) {
 }
 function updateBadge() {
   const b = $('#albumBadge'), n = save.newArts.length;
-  b.textContent = n; b.classList.toggle('on', n > 0);
+  b.textContent = n; b.classList.toggle('on', n > 0); b.classList.toggle('is-zero', n <= 0);
 }
 const CLEAR_SCENES = [
   { id: 'jump', img: 'assets/ant-clear.png', tag: '🌟 ばんざいジャンプ！', deco: ['⭐', '✦', '🍬'], aura: 'rgba(255,196,92,.44)', tagBg: '#fff6e0', tagBd: '#ffd27a', tagFg: '#b46500', wide: false, cols: null },
@@ -4418,11 +4433,11 @@ function showClear() {
     qb.innerHTML =
       '<div class="resparty-sec">' +
         '<div class="resqueen-top">' +
-          '<span>🎖️ ' + (pLeveled ? 'ありんこ隊 Lv.' + pBeforeLv + ' → <b>Lv.' + save.plv + '</b>' : 'ありんこ隊 Lv.' + save.plv) + ' · ' + qEsc(pTitle(save.plv)) + '</span>' +
-          (pLeveled ? '<em class="resparty-up">🎉 Lv UP!</em>' : '<span>+' + pExpGain + ' EXP' + (pExpTags.length ? '（' + pExpTags.slice(0, 2).join('・') + '）' : '') + '</span>') +
+          '<span>🎖️ ' + (pLeveled ? 'ありんこ隊 ランク' + pBeforeLv + ' → <b>ランク' + save.plv + '</b>' : 'ありんこ隊 ランク' + save.plv) + ' · ' + qEsc(pTitle(save.plv)) + '</span>' +
+          (pLeveled ? '<em class="resparty-up">🎉 ランクUP!</em>' : '<span>+' + pExpGain + ' EXP' + (pExpTags.length ? '（' + pExpTags.slice(0, 2).join('・') + '）' : '') + '</span>') +
         '</div>' +
         '<div class="resparty-bar"><i id="resPBar" data-to="' + pAfterPct.toFixed(1) + '%" style="width:' + (pLeveled ? 0 : pBeforePct).toFixed(1) + '%"></i></div>' +
-        '<div class="resqueen-sub"><span>' + (pMax ? 'さいだいレベル！' : 'つぎのLvまで あと ' + pToNext + ' EXP') + (!hasHoldPreview() ? '（Lv.' + P_HOLD_LV + 'で✋長押し解放）' : '') + '</span><span>' + (pMax ? 'MAX' : save.pexp + ' / ' + pAfterNeed) + '</span></div>' +
+        '<div class="resqueen-sub"><span>' + (pMax ? 'さいだいランク！' : 'つぎのランクまで あと ' + pToNext + ' EXP') + (!hasHoldPreview() ? '（ランク' + P_HOLD_LV + 'で✋長押し解放）' : '') + '</span><span>' + (pMax ? 'MAX' : save.pexp + ' / ' + pAfterNeed) + '</span></div>' +
       '</div>' +
       '<div class="resqueen-top">' +
         '<span>👑 ' + (qLeveled ? '女王さま Lv.' + qBeforeLv + ' → <b>Lv.' + save.qlv + '</b>' : '女王さま Lv.' + save.qlv) + ' · ' + qEsc(qTitle(save.qlv)) + '</span>' +
@@ -4439,8 +4454,8 @@ function showClear() {
     if (gpTxt) gpTxt.textContent = '成長';
     if (gpB) gpB.textContent = anyLeveled ? 'Lv UP!' : (storyEv ? 'イベント' : '');
     if (gpS) gpS.textContent = anyLeveled
-      ? ('🎉 隊Lv.' + save.plv + ' · 女王Lv.' + save.qlv)
-      : ('隊Lv.' + save.plv + ' · 女王Lv.' + save.qlv);
+      ? ('🎉 隊ランク' + save.plv + ' · 女王Lv.' + save.qlv)
+      : ('隊ランク' + save.plv + ' · 女王Lv.' + save.qlv);
     setTimeout(() => {
       if (tok !== G.clearTok) return;
       const bar = $('#resQBar'); if (bar) bar.style.width = afterPct.toFixed(1) + '%';
@@ -4925,7 +4940,7 @@ function renderTitle() {
   el.innerHTML =
     '<button type="button" class="tinfo-btn" data-hub="shop">🪙 ' + save.coins.toLocaleString() + ' ＋</button>' +
     '<button type="button" class="tinfo-btn" data-hub="mis">⭐ ' + ts + '</button>' +
-    '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊Lv.' + plv + '</button>' +
+    '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊ランク' + plv + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button>';
   updateHeartUI();
   if (!isFirst && !hasHeartInf() && save.hearts >= HEART_MAX && Date.now() - _lastFullHeartNudgeAt > 45000) {
@@ -5000,7 +5015,7 @@ function renderTitle() {
     return '<div class="hub-mis' + (m.done ? ' done' : '') + '"><span>' + (m.done ? '✅ ' : '▫️ ') + d.t + '</span><span>' + p + '/' + d.n + ' (🪙' + d.r + ')</span></div>';
   }).join('');
 
-  const sumTxt = '📊 進行状況：隊Lv.' + plv + '・女王Lv.' + lv + '・図鑑 ' + got + '/' + TOTAL;
+  const sumTxt = '📊 進行状況：隊ランク' + plv + '・女王Lv.' + lv + '・図鑑 ' + got + '/' + TOTAL;
   hub.dataset.summary = sumTxt;
   hub.innerHTML =
     '<button type="button" class="hub-toggle" data-hub="toggle"><span>' + (isOpen ? '📊 くわしい進行状況をとじる' : sumTxt) + '</span><i class="hub-arr">▼</i></button>' +
@@ -5023,7 +5038,7 @@ function renderTitle() {
       '</div>' +
       '<div class="hub-sec">' +
         '<div class="hub-sec-h"><span>⚔️ ありんこ隊＆女王さまの育成</span><button type="button" class="hub-go" data-hub="queen">へやへ ▶</button></div>' +
-        '<div class="hub-line">🎖️ありんこ隊 <b>Lv.' + plv + '</b>（' + pTitle(plv) + (maxP ? '' : '・あと' + Math.max(0, pNeedV - save.pexp) + 'EXP') + '）' + (!hasHoldPreview() ? ' ｜ <b>Lv.' + P_HOLD_LV + 'で✋長押し解放</b>' : '') + '</div>' +
+        '<div class="hub-line">🎖️ありんこ隊 <b>ランク' + plv + '</b>（' + pTitle(plv) + (maxP ? '' : '・あと' + Math.max(0, pNeedV - save.pexp) + 'EXP') + '）' + (!hasHoldPreview() ? ' ｜ <b>ランク' + P_HOLD_LV + 'で✋長押し解放</b>' : '') + '</div>' +
         '<div class="hub-line">🪙コイン：<b>' + (Math.round(curPerks.coin * 1000) / 10).toFixed(1) + '%</b> ／ 🐜速度：<b>' + (Math.round(curPerks.speed * 1000) / 10).toFixed(1) + '%</b> ／ 🍬食べ物：<b>' + (Math.round(curPerks.food * 1000) / 10).toFixed(1) + '%</b></div>' +
         (qs.nextUnlock ? '<div class="hub-line">🏆 女王さま次の解放：Lv.' + qs.nextUnlock.lv + '「' + qs.nextUnlock.label + '」（あと🍬' + qs.toUnlock + '）</div>' : '') +
       '</div>' +
@@ -5256,8 +5271,8 @@ function renderColony() {
   $('#qRooms').innerHTML = ROOMS.map(r => '<div class="room' + (lv >= r[0] ? '' : ' lock') + '"><i>' + (lv >= r[0] ? r[1] : '🔒') + '</i>' + (lv >= r[0] ? r[2] : 'Lv.' + r[0]) + '</div>').join('');
   const plvNow = save.plv || 1;
   $('#qPerks').innerHTML =
-    '<div class="pk on"><b>🎖️ ありんこ隊</b>パズルを遊ぶほど成長！序盤は毎Lvで足が+2〜3%速くなり、<b>Lv.' + P_HOLD_LV + 'で✋長押しプレビュー</b>・<b>Lv.' + P_HOLD_PLUS_LV + 'で✋長押し強化</b>を解放！（いま Lv.' + plvNow + '）</div>' +
-    P_PERKS.map(p => '<div class="pk' + (plvNow >= p[0] ? ' on' : '') + '"><b>隊Lv.' + p[0] + '</b>' + (plvNow >= p[0] ? '✅ ' : '') + p[1] + '</div>').join('') +
+    '<div class="pk on"><b>🎖️ ありんこ隊</b>パズルを遊ぶほど成長！最初から<b>✋長押しプレビュー</b>が使え、序盤は毎ランクで足が速くなり、<b>ランク' + P_HOLD_PLUS_LV + 'で✋長押し強化</b>を解放！（いま ランク' + plvNow + '）</div>' +
+    P_PERKS.map(p => '<div class="pk' + (plvNow >= p[0] ? ' on' : '') + '"><b>隊ランク' + p[0] + '</b>' + (plvNow >= p[0] ? '✅ ' : '') + p[1] + '</div>').join('') +
     '<div class="pk on"><b>👑 女王さま</b>ごはんをあげて成長！毎Lv 🪙コイン+0.6%・🍬食べ物+0.2%・🐜速度+0.1%（交互でFEVER/コンボUP、5Lv毎に💰+1🪙）</div>' +
     Q_PERKS.map(p => '<div class="pk' + (lv >= p[0] ? ' on' : '') + '"><b>女王Lv.' + p[0] + '</b>' + (lv >= p[0] ? '✅ ' : '') + p[1] + '</div>').join('');
   renderQueenStatBoard(lv, plvNow);
@@ -5379,7 +5394,7 @@ function diffQueenStats(beforeLv, afterLv) {
 }
 function upcomingPartyMilestones(qLv, pLv, maxCount) {
   const list = [];
-  P_PERKS.forEach(p => { if (p[0] > pLv) list.push({ who: '🎖️隊Lv.' + p[0], rem: p[0] - pLv, label: p[1], prio: p[0] === P_HOLD_LV ? -1 : (p[0] - pLv) }); });
+  P_PERKS.forEach(p => { if (p[0] > pLv) list.push({ who: '🎖️隊ランク' + p[0], rem: p[0] - pLv, label: p[1], prio: p[0] === P_HOLD_LV ? -1 : (p[0] - pLv) }); });
   const byQ = new Map();
   const pushQ = (mlv, txt) => {
     if (mlv <= qLv || mlv > Q_MAX) return;
@@ -5409,7 +5424,7 @@ function renderQueenStatBoard(lv, pLv) {
   const upKeys = G.lastLvUpKeys instanceof Set ? G.lastLvUpKeys : null;
   const sk = SKINS.find(s => s.k === save.skin) || SKINS[0];
   const pMax = plv >= P_MAX, pN = pNeed(plv), pPct = pMax ? 100 : clamp(100 * (save.pexp || 0) / Math.max(1, pN), 0, 100);
-  const holdBadge = hasHoldPlus(plv) ? '✋長押し強化済' : hasHoldPreview(plv) ? '✋長押し解放済（Lv.' + P_HOLD_PLUS_LV + 'で強化）' : '🔒 隊Lv.' + P_HOLD_LV + 'で✋長押し解放';
+  const holdBadge = hasHoldPlus(plv) ? '✋長押し強化済' : hasHoldPreview(plv) ? '✋長押し解放済（ランク' + P_HOLD_PLUS_LV + 'で強化）' : '🔒 隊ランク' + P_HOLD_LV + 'で✋長押し解放';
   const partyRowHtml =
     '<div class="qparty-row">' +
       '<div class="qparty-ico">🎖️</div>' +
@@ -5520,16 +5535,16 @@ function openPartyLvUpModal(opts) {
     else if (vst && typeof queenImgUrl === 'function') img.src = queenImgUrl(vst.stage);
   }
   if (diff.bothUp) {
-    $('#lvUpOld').textContent = '隊Lv.' + pBefore + '・女王Lv.' + qBefore;
-    $('#lvUpNew').textContent = 'Lv.' + pAfter + ' / Lv.' + qAfter;
-    $('#lvUpDelta').textContent = 'W LvUP!';
-    $('#lvUpBanner').textContent = '🎉 ありんこ隊(Lv.' + pAfter + ') ＆ 女王さま(Lv.' + qAfter + ') が レベルアップ！';
+    $('#lvUpOld').textContent = '隊ランク' + pBefore + '・女王Lv.' + qBefore;
+    $('#lvUpNew').textContent = 'ランク' + pAfter + ' / Lv.' + qAfter;
+    $('#lvUpDelta').textContent = 'W UP!';
+    $('#lvUpBanner').textContent = '🎉 ありんこ隊(ランク' + pAfter + ') ＆ 女王さま(Lv.' + qAfter + ') が パワーアップ！';
     $('#lvUpTitleSub').textContent = pTitle(pAfter) + ' ／ ' + qTitle(qAfter);
   } else if (diff.pUp) {
-    $('#lvUpOld').textContent = '隊Lv.' + pBefore;
-    $('#lvUpNew').textContent = 'Lv.' + pAfter;
-    $('#lvUpDelta').textContent = '+' + (pAfter - pBefore) + ' LvUP!';
-    $('#lvUpBanner').textContent = '🎖️ ありんこ隊は レベル ' + pAfter + ' に あがった！';
+    $('#lvUpOld').textContent = '隊ランク' + pBefore;
+    $('#lvUpNew').textContent = 'ランク' + pAfter;
+    $('#lvUpDelta').textContent = '+' + (pAfter - pBefore) + ' ランクUP!';
+    $('#lvUpBanner').textContent = '🎖️ ありんこ隊は ランク ' + pAfter + ' に あがった！';
     $('#lvUpTitleSub').textContent = pTitle(pAfter);
   } else {
     $('#lvUpOld').textContent = '女王Lv.' + qBefore;
@@ -6383,9 +6398,9 @@ function updateHUD() {
   if (!G.level) return;
   const isCustom = !!(G.level && G.level.custom);
   const pos = isCustom ? 1 : posOf(G.levelId), st = starsAt(pos);
-  const lv = isCustom ? 'オリジナル' : 'Lv.' + pos, stars = isCustom ? '🎨' : '★'.repeat(st) + '☆'.repeat(5 - st);
-  const name = G.level.name;
-  const left = 'のこり ' + G.vleft + ' / ' + G.level.total;
+  const lv = isCustom ? 'オリジナル' : 'STAGE ' + pos, stars = isCustom ? '🎨' : '★'.repeat(st) + '☆'.repeat(5 - st);
+  const name = (!G.level.name || G.level.name === '-' || G.level.name === '—') ? '❓ なにができるかな？' : G.level.name;
+  const left = '🍬 のこり ' + G.vleft + ' / ' + G.level.total;
   const dis = !G.undo.length;
   const coin = runEarnedCoins(G.run);
   if (hudCache.lv !== lv) { hudCache.lv = lv; $('#lvNum').textContent = lv; }
@@ -7199,7 +7214,7 @@ const LESSONS = {
     { at: TR.board, queen: true, t: '<b>👑 チュートリアル完了ですわ！</b><br>ここからは本格的な絵に挑戦よ♪' }
   ] },
   hold: { lv: 1, steps: () => [
-    { mode: 'hold', col: tutCol, at: tcol, t: '<b>✋ 長押しプレビュー解放！</b><br>箱を<b>長押し</b>すると、運べるキャンディが光るよ' },
+    { mode: 'hold', col: tutCol, at: tcol, t: '<b>✋ 長押しプレビュー！</b><br>箱を<b>長押し</b>すると、運べるキャンディが光るよ' },
     { delay: 0.25, at: TR.board, t: '<b>光った分だけ運べるよ！</b><br>迷ったら長押しで確認しよう' }
   ] },
   // ---- はじめて開いた画面の説明（1ステップ超短文） ----
@@ -7237,7 +7252,7 @@ const Tut = {
     this.levelReset();
     const n = { 1: 'basic', 2: 'slots', 3: 'star', 4: 'read' }[posOf(id)];
     if (n && (!save.cleared[id] || save.tut.replay || G.firstSim)) this.add(n);
-    if (hasHoldPreview() && !this.done('hold')) this.add('hold');
+    if (hasHoldPreview() && posOf(id) >= 3 && !this.done('hold')) this.add('hold');
   },
   // ステージが変わったら、そのステージ用の説明は取り消す（見ていない扱いのまま）
   levelReset() {
@@ -7301,6 +7316,9 @@ const Tut = {
   poll() {
     const ov = G.overlay || null;
     const pos = G.levelId ? posOf(G.levelId) : 0;
+    if (!ov && G.s && !G.loading && !this.gameBusy() && G.combo >= 3) {
+      if (window.AF_UX && window.AF_UX.onCombo) window.AF_UX.onCombo(G.combo);
+    }
     if (!ov && G.s && !G.loading && pos >= 4) {
       if (G.fever.t > 0) showMicroGuide('fever', '🔥', 'FEVER 突入！', '速さUP＆食べ物2倍！', 5.5);
       if (G.gold.size && TR.gold()) showMicroGuide('gold', '✨', '金のキャンディ発見！', '運ぶとクリア時に🪙+15ボーナス', 5.5);
@@ -7464,7 +7482,7 @@ function tutReplay() {
 const HELP_PAGES = [
   { k: 'tap', h: '👆 箱をタップ', t: '下の箱をタップすると同じ色のアリが出動！キャンディをぜんぶ運べばクリア！' },
   { k: 'outer', h: '🧱 外側からほどこう', t: '運べるのは外から通れるキャンディだけ。外があくと内側にも道ができるよ。' },
-  { k: 'hold', h: '✋ 長押しで確認（隊Lv.' + P_HOLD_LV + '解放）', t: 'ありんこ隊Lv.' + P_HOLD_LV + 'で解放！箱を長押しすると運べるキャンディが光ってわかるよ。隊Lv.' + P_HOLD_PLUS_LV + 'で「✓全部運べる」表示も追加！' },
+  { k: 'hold', h: '✋ 長押しで確認（最初から使えるよ！）', t: 'Stage 1から使えるよ！箱を長押しすると運べるキャンディが光ってわかるよ。隊ランク' + P_HOLD_PLUS_LV + 'で「✓全部運べる」表示も追加！' },
   { k: 'slots', h: '💤 スロットは5つ', t: '届かない箱は「z」で待機。スロットが5つ全部うまると渋滞ストップ！' },
   { k: 'partial', h: '📦 のこりは待機', t: '届く分だけ先に運んで、残りは道があくまでスロットで待つよ。' },
   { k: 'read', h: '🧠 先読みボーナス', t: '奥の色の箱を先に置いて、あとで全部運べたら「ナイス先読み」で🪙ボーナス！' },

@@ -366,11 +366,12 @@ function buildLevelAsync(id, cb) {
         cb(best);
         return;
       }
-      if (Date.now() - ts > 14) break;
+      if (Date.now() - ts > 14 && pos > 3) break;
     }
     setTimeout(step, 4);
   };
-  setTimeout(step, 16);
+  if (pos <= 3) step();
+  else setTimeout(step, 16);
 }
 function loadStored(id) {
   try {

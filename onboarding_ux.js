@@ -312,6 +312,7 @@
         }, 1600);
         if (tapCount >= 5) {
           devRow.classList.remove('dev-only');
+          devRow.classList.remove('owner-dev-row');
           tapCount = 0;
         }
       });
@@ -347,6 +348,12 @@
       var limit = max || 5;
       if (used === limit - 1) {
         showCoach('⚠️ あと1枠で満員！いま外側に届いている色の箱を選ぼう', 3400, 'warn');
+      }
+    },
+    onCombo: function (comboCount) {
+      if (!seen.firstCombo && comboCount >= 3) {
+        markSeen('firstCombo');
+        showCoach('🔥 連続出動でコンボ！テンポよく箱を出して加速しよう✨', 3600, 'accent');
       }
     }
   };
