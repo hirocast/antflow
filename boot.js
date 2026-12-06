@@ -1,6 +1,6 @@
 // File: boot.js
 // 読み込みチェック：各 .js の最後の行で、自分のファイル名を AF_LOADED に登録する
-window.AF_APP_VER = '20261206m';
+window.AF_APP_VER = '20261206n';
 window.AF_LOADED = [];
 window.AF_ERR_LOG = [];
 var AF_IS_DEV = /[?&]dev=1\b/.test(location.search);
