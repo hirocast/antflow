@@ -1484,7 +1484,7 @@ const qNeed = lv => (lv >= 1 && lv < Q_EARLY_NEED.length) ? Q_EARLY_NEED[lv] : M
 const P_MAX = 1000;
 const P_HOLD_LV = 1;      // Stage 1から直感的に遊べるよう長押しプレビューを初期解放
 const P_HOLD_PLUS_LV = 7; // ★5上級に合わせて「✓全部運べる！」強化プレビューを解放
-const P_EARLY_NEED = [0, 195, 160, 190, 240, 310, 390, 480, 580, 690, 800];
+const P_EARLY_NEED = [0, 195, 220, 260, 310, 370, 440, 520, 610, 700, 800];
 const pNeed = lv => (lv >= 1 && lv < P_EARLY_NEED.length) ? P_EARLY_NEED[lv] : Math.round(Math.min(6200, 800 + (lv - 10) * 60) / 10) * 10;
 // ありんこ隊ランクによる基本速度倍率：ランク1から標準100%でサクサク→ランク4で106%→ランク7で110%→以降毎ランク+0.15%
 function pSpeedBase(plv) {
