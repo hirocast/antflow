@@ -846,7 +846,8 @@ function updateAnts(dt, rdt) {
   const expSpd = (G.expedition && G.expedition.active && G.expedition.buffs && G.expedition.buffs.speed) ? (1 + 0.25 * G.expedition.buffs.speed) : 1;
   const dSpd = (dRule && dRule.id === 'speed' ? 1.35 : 1) * expSpd;
   const dCombo = (dRule && dRule.id === 'queen' && (activeBox || G.comboGrace > 0) && G.combo >= 5) ? 0.3 : 0;
-  const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + dCombo;
+  const smallComboBoost = (activeBox || G.comboGrace > 0) ? Math.min(0.24, Math.floor(G.combo / 15) * 0.03) : 0;
+  const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + smallComboBoost + dCombo;
   if (G.clearBoostT > 0) G.clearBoostT = Math.max(0, G.clearBoostT - dt);
   const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * (G.clearBoostT > 0 ? 1.25 : 1) * (G.allBoxesOut ? 1.65 : 1) * comboMul * dSpd, gap = gapCells();
   _antVbs.length = 0;

@@ -3664,7 +3664,7 @@ function onTapCol(j) {
       }
       if (typeof Sound.gold === 'function') Sound.gold();
     }
-  } else if (got === newN && newN >= 3) {
+  } else if (got === newN && newN >= 2) {
     if (typeof Sound.perfectBox === 'function') Sound.perfectBox();
     const tx = trayX(j), ty = trayHeadY;
     for (let p = 0; p < 6; p++) G.parts.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 150, vy: -Math.random() * 120 - 30, life: 0, max: 0.38, col: p === 0 ? '#ffd23f' : HEX[newC], s: Math.max(2.5, headSize * 0.11), star: p <= 2 });
