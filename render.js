@@ -847,7 +847,8 @@ function updateAnts(dt, rdt) {
   const dSpd = (dRule && dRule.id === 'speed' ? 1.35 : 1) * expSpd;
   const dCombo = (dRule && dRule.id === 'queen' && (activeBox || G.comboGrace > 0) && G.combo >= 5) ? 0.3 : 0;
   const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + dCombo;
-  const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * comboMul * dSpd, gap = gapCells();
+  if (G.clearBoostT > 0) G.clearBoostT = Math.max(0, G.clearBoostT - dt);
+  const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * (G.clearBoostT > 0 ? 1.25 : 1) * (G.allBoxesOut ? 1.65 : 1) * comboMul * dSpd, gap = gapCells();
   _antVbs.length = 0;
   for (let k = 0, len = G.ants.length; k < len; k++) {
     const a = G.ants[k];
@@ -1800,6 +1801,27 @@ function drawPreview() {
   if (plusOn) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke(); }
   ctx.fillStyle = plusOn ? '#065f46' : '#5a3d5c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(msg, mx, ty);
   if (P.wake > 0) {
+    if (P.wakeIds && Array.isArray(G.vslots)) {
+      const pulse = 0.65 + 0.35 * Math.sin(G.rt * 9);
+      for (let si = 0; si < G.vslots.length; si++) {
+        const vb = G.vslots[si];
+        if (!vb || !P.wakeIds.has(vb.id)) continue;
+        const sx = slotX(si), sy = slotY, sz = slotSize;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,210,63,' + pulse.toFixed(2) + ')';
+        ctx.lineWidth = Math.max(3, sz * 0.12);
+        roundRect(ctx, sx - sz * 0.56, sy - sz * 0.52, sz * 1.12, sz * 1.04, sz * 0.28);
+        ctx.stroke();
+        ctx.fillStyle = '#ff9800';
+        roundRect(ctx, sx - sz * 0.42, sy - sz * 0.78, sz * 0.84, sz * 0.34, sz * 0.17);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = fnt(900, Math.max(9, sz * 0.23));
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('⚡起きる', sx, sy - sz * 0.61);
+        ctx.restore();
+      }
+    }
     const wMsg = '⚡ スロットの ' + P.wake + '箱が目覚める！（' + (P.wake + 1) + 'れんさ！）';
     ctx.font = fnt(900, 12.5);
     const wtw = Math.min(CW - 16, ctx.measureText(wMsg).width + 22), wty = ty + 28;

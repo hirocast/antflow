@@ -3535,7 +3535,7 @@ function resetVisual() {
   G.waitIds = new Set([...G.waitIds].filter(id => G.s.boxes.some(b => b.id === id)));
   G.trayOff = new Array(G.s.cols.length).fill(0);
   G.vleft = G.s.left; G.pendingWin = false; G.pendingJam = isJam(G.s); G.jamDismissed = false; G.endT = 0;
-  G.hintCol = -1; G.preview = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0; G.saidOnce = false;
+  G.hintCol = -1; G.preview = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0; G.clearBoostT = 0; G.allBoxesOut = false; G.saidOnce = false;
   G.rc = reachableCounts(G.s);
   G.hc = null;
   Sound.muffle(false);
@@ -3545,7 +3545,7 @@ function niceRead() {
   if (!G.run) return;
   G.run.nice++;
   G.hudDirty = true;
-  popup('ナイス先読み！', slotCX, slotY - slotSize * 0.95, '#7cffb0');
+  popup('✨ ナイス先読み！ +🪙8', slotCX, slotY - slotSize * 0.95, '#7cffb0');
   Sound.nice();
   showMicroGuide('nice', '✨', 'ナイス先読み！', 'クリア時にボーナスコイン +🪙', 3.2);
 }
@@ -3576,6 +3576,7 @@ function onTapCol(j) {
       window.AF_reportStageStat(G.level.customHash, 'play');
     }
   }
+  const beforeBoxes = s.boxes.length;
   G.undo.push(cloneState(s)); G.moves.push(j);
   const ev = [];
   place(s, j, ev);
@@ -3686,6 +3687,17 @@ function onTapCol(j) {
     popup('🎉 CLEAR! ラストスパート！', bcx(), oy + G.s.H * cs * 0.45, '#ffd23f', true);
   } else if (isJam(s)) {
     G.pendingJam = true;
+  } else {
+    if (beforeBoxes >= 3 && s.boxes.length <= 1 && wokenSlots.length >= 1) {
+      G.clearBoostT = 2.0;
+      popup('✨ スッキリ解放！', slotCX, slotY - slotSize * 1.45, '#6ee7b7');
+      if (typeof Sound.nice === 'function') Sound.nice();
+    }
+    if (!G.allBoxesOut && s.heads.every((h, idx) => h >= s.cols[idx].length)) {
+      G.allBoxesOut = true;
+      if (typeof Sound.lastSpurt === 'function') Sound.lastSpurt();
+      popup('⚡ ラストスパート！', bcx(), oy + G.s.H * cs * 0.45, '#ffd23f');
+    }
   }
   // はじめて起きたことを、操作を止めずに1回だけ伝える
   const curPos = posOf(G.levelId);
@@ -3717,7 +3729,7 @@ function showPreview(j) {
       else wakeIds.add(e.id);
     }
   }
-  G.preview = { cells, c: b.c, n: b.n, wake: wakeIds.size };
+  G.preview = { cells, c: b.c, n: b.n, wake: wakeIds.size, wakeIds };
   if (!save.flags.lp) { save.flags.lp = 1; persist(); updateTip(); }
   haptic(10);
 }
