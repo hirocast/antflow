@@ -4921,20 +4921,17 @@ function refreshJamShopCta() {
     const lowCoins = (save.coins || 0) < PRICE.rewind;
     const uT = save.undoT || 0;
     if (lowCoins && uT <= 0) {
-      txt.innerHTML = '<b>🪙 コイン・もどす券を補充しよう！</b>もどす券（¥100〜）・使い放題パス（¥500/月）で安心攻略';
+      txt.innerHTML = '<b>🪙 コイン・もどす券を補充しよう！</b>もどす券（💎15〜）・ロイヤルパス（¥480/月〜）で安心攻略';
     } else {
-      txt.innerHTML = '<b>♾️ もどす使い放題パス（¥500/月）</b>コインを気にせず何度でも戻せて難関ステージも安心！';
+      txt.innerHTML = '<b>👑 ロイヤルパス（¥480/月〜）</b>もどす使い放題＋毎日💎＋報酬UPで難関ステージも安心！';
     }
   }
   const ub = $('#bJamUndo'), btn = $('#bJamRewind');
-  if (ub && ub.style.display !== 'none') {
-    const uLbl = payInfo('undo').ok ? priceLabel('undo') : '🐜応援むりょう！';
-    ub.textContent = '↶ 1手もどす（' + uLbl + '）';
-  }
+  if (ub) ub.style.display = 'none';
   if (btn && btn.style.display !== 'none' && !btn.disabled && G.rewindTo >= 0) {
     const cnt = G.undo.length - G.rewindTo;
     const rLbl = hasUndoSub() ? '♾️パス' : save.coins >= PRICE.rewind ? ('🪙' + PRICE.rewind) : '🐜応援むりょう！';
-    btn.textContent = '⏪ ' + cnt + '手もどす（' + rLbl + '）';
+    btn.textContent = '⏪ 解ける盤面までもどす（' + cnt + '手・' + rLbl + '）';
   }
 }
 function showJam() {
@@ -4961,13 +4958,10 @@ function showJam() {
     ? '🐜「あと' + leftCnt + 'こで女王さまにお届けできたのに〜！もどして決めよう！」'
     : '🐜「' + talkLine('jam') + '」';
   const btn = $('#bJamRewind'), ub = $('#bJamUndo');
-  const uLbl = payInfo('undo').ok ? priceLabel('undo') : '🐜応援むりょう！';
   $('#jamMsg').textContent = say + ' 戻り先を探してるよ…';
   $('#bJamRetry').textContent = '⟳ 最初から（むりょう）';
-  // 前回の表示を元に戻す（ボタンを隠したままにしない）
-  btn.style.display = ''; btn.disabled = true; btn.textContent = '⏪ 戻り先を調べています…';
-  ub.style.display = ''; ub.disabled = false; ub.classList.add('sec');
-  ub.textContent = '↶ 1手もどす（' + uLbl + '）';
+  btn.style.display = ''; btn.disabled = true; btn.textContent = '⏪ 解ける盤面を調べています…';
+  if (ub) ub.style.display = 'none';
   refreshJamShopCta();
   showOv('jam');
   const tok = ++G.rewindTok, n = G.undo.length, sol = G.level.solution, t0 = Date.now();
@@ -4975,7 +4969,7 @@ function showJam() {
   const jamTag = $('#jamRecTag');
   if (jamTag) jamTag.style.display = 'none';
   if (!n) {
-    btn.style.display = 'none'; ub.style.display = 'none';
+    btn.style.display = 'none';
     $('#jamMsg').textContent = say + ' 最初からもう一度いこう！';
     return;
   }
@@ -4986,20 +4980,11 @@ function showJam() {
   const finish = t => {
     if (tok !== G.rewindTok) return;
     const cnt = n - t;
-    if (cnt <= 1) {
-      // 戻り先が1手前なら「1手もどす」と同じなので、⏪は出さず「1手もどす」を一番目のボタンにする
-      btn.style.display = 'none';
-      if (jamTag) { jamTag.textContent = '✨ おすすめ：1手もどして別の箱を試そう'; jamTag.style.display = ''; }
-      ub.classList.remove('sec');
-      ub.textContent = '↶ 1手もどす（' + uLbl + '）';
-      $('#jamMsg').textContent = say + (hot ? ' 1手もどせばクリア目前だよ！' : ' あとちょっと！1手もどして別の箱を試そう');
-      return;
-    }
     G.rewindTo = t; btn.disabled = false;
     const rLbl = hasUndoSub() ? '♾️パス' : save.coins >= PRICE.rewind ? ('🪙' + PRICE.rewind) : '🐜応援むりょう！';
-    if (jamTag) { jamTag.textContent = '✨ おすすめ：解ける地点まで一気に戻せます'; jamTag.style.display = ''; }
-    btn.textContent = '⏪ ' + cnt + '手もどす（' + rLbl + '）';
-    $('#jamMsg').textContent = say + (hot ? ' ⏪で解ける所までもどして一気に決めよう！' : ' あとちょっと！⏪で解ける所まで一気に戻れるよ');
+    if (jamTag) { jamTag.textContent = '✨ おすすめ：解ける盤面まで戻して続けられます'; jamTag.style.display = ''; }
+    btn.textContent = '⏪ 解ける盤面までもどす（' + cnt + '手・' + rLbl + '）';
+    $('#jamMsg').textContent = say + (hot ? ' ⏪で解ける盤面までもどして一気に決めよう！' : ' あとちょっと！⏪で解ける盤面まで戻れるよ');
   };
   const step = () => {
     if (tok !== G.rewindTok) return;
@@ -6638,7 +6623,7 @@ function renderCoinUseSectionHtml() {
         '<button type="button" class="shop-buy coin-btn' + (short ? ' short' : '') + '" data-coin-use="' + it.k + '">' + it.btnLbl + '</button>' +
       '</div>';
   }
-  out += '<div class="shop-use-guide">💡 このほか、パズル中に渋滞したときの<b>「⏪ 1手もどす（🪙' + PRICE.rewind + '）」</b>にもコインをそのまま使えます！（❤️ハートは時間回復・レベルアップ・現金ショップで増やせます）</div>';
+  out += '<div class="shop-use-guide">💡 このほか、パズル中に渋滞したときの<b>「⏪ 解ける盤面までもどす（🪙' + PRICE.rewind + '）」</b>にもコインをそのまま使えます！（❤️ハートは時間回復・レベルアップ・現金ショップで増やせます）</div>';
   return out;
 }
 function closeShop() {
@@ -7332,7 +7317,7 @@ function doUndo() {
   if (G.run) G.run.undos++;
   if (G.royalReq && !G.royalReq.done && !G.royalReq.failed && G.royalReq.type === 'noassist') failRoyalRequest();
   resetVisual(); hideOv(); Sound.undo(); haptic(10); updateTip();
-  toast(rescued ? '🐜 ありんこ応援レスキュー！解ける盤面までもどしたよ✨' : cnt > 1 ? '⏪ 解ける盤面（' + cnt + '手まえ）までもどしたよ！' : '↶ 1手もどしたよ！', 2400);
+  toast(rescued ? '🐜 ありんこ応援レスキュー！解ける盤面までもどしたよ✨' : cnt > 1 ? '⏪ 解ける盤面（' + cnt + '手まえ）までもどしたよ！' : '⏪ 解ける盤面までもどしたよ！', 2400);
 }
 function doRetry() {
   if (G.loading || (G.overlay && G.overlay !== 'jam')) return;

@@ -1405,7 +1405,7 @@ const BINGO_CARDS = [
 
 /* ================= 育成・経済のデータ ================= */
 // PRICE：便利機能とおたからばこの値段（コイン）※もどすはチケット／使い放題パス方式
-const PRICE = { undo: 0, hint: 150, rewind: 40, box: 30000, scan: 200 };
+const PRICE = { undo: 0, hint: 800, rewind: 250, box: 30000, scan: 1200 };
 // FEVER_CANDIES：どの盤面でも巣に入れたキャンディ基本520個でフィーバー突入（育成・スキン特典で短縮）
 const FEVER_CANDIES = 520;
 // SHOP_PACKS：現金で購入できる💎ジュエルパック定義（¥120〜¥1,000,000）
