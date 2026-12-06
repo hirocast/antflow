@@ -1435,6 +1435,33 @@ const JEWEL_EXCHANGE = [
   { id: 'jx_coin_l', cat: 'j_boost', e: '💰', n: 'コイン大宝箱 +330,000', tag: '10連＋おまけ', costJ: 250, coins: 330000, desc: 'おたからばこ10連（30万）＋おまけ3万（合計11回分）！' },
   { id: 'jx_ticket3', cat: 'j_boost', e: '🎟️', n: 'おたからばこガチャ券 ×3', tag: 'きせかえ強化', costJ: 65, tickets: 3, desc: 'きせかえが引けるガチャ券3枚セット！' }
 ];
+// ROYAL_PASS_PLANS：長期継続向けの月額ロイヤルパス（サブスク）定義
+const ROYAL_PASS_PLANS = [
+  {
+    id: 'pass_light', tier: 'light', e: '👑', n: 'ロイヤルパス（ライト）', tag: '月額・おすすめ',
+    priceJpy: 480, days: 30, joinJewels: 15, dailyJewels: 2, bonusMul: 0.15, heartExtra: 0,
+    desc: 'もどす使い放題＋毎日💎2（月最大60個）＋報酬+15%！加入で💎+15'
+  },
+  {
+    id: 'pass_prem', tier: 'prem', e: '🌟', n: 'プレミアムロイヤルパス', tag: '月額・人気No.1',
+    priceJpy: 980, days: 30, joinJewels: 30, dailyJewels: 4, bonusMul: 0.30, heartExtra: 2, vip: true,
+    desc: 'もどす使い放題＋❤️ハート上限10＋毎日💎4（月最大120個）＋報酬+30%！加入で💎+30'
+  }
+];
+function hasRoyalPass() {
+  return !!(typeof save !== 'undefined' && save && save.royalPass && save.royalPass.until > Date.now());
+}
+function royalPassTier() {
+  return hasRoyalPass() ? (save.royalPass.tier || 'light') : '';
+}
+function royalPassPlan() {
+  const t = royalPassTier();
+  return t ? (ROYAL_PASS_PLANS.find(p => p.tier === t || p.id === t) || ROYAL_PASS_PLANS[0]) : null;
+}
+function heartMax() {
+  const p = royalPassPlan();
+  return HEART_MAX + (p && p.heartExtra ? p.heartExtra : 0);
+}
 // SKINS：きせかえ。fx はそれぞれの特別な力（perks で合計する）
 const SKINS = [
   { k: 'none', n: 'すっぴん', e: '🐜', d: 'いつものアリさん', fx: {} },
@@ -1953,9 +1980,11 @@ function perks(qOverride, pOverride) {
   const qStep5 = Math.floor(q / 5);
   const pEven = Math.floor(p / 2);
   const pSpd = pSpeedBase(p);
+  const rp = royalPassPlan();
+  const rpMul = rp && rp.bonusMul ? rp.bonusMul : 0;
   return {
-    coin: 1 + 0.006 * (q - 1) + (f.coin ? f.coin * mul : 0),
-    food: 1 + 0.002 * (q - 1) + (q >= 1000 ? 1.0 : q >= 820 ? 0.8 : q >= 400 ? 0.5 : q >= 240 ? 0.3 : q >= 100 ? 0.15 : 0) + (f.food ? f.food * mul : 0),
+    coin: 1 + 0.006 * (q - 1) + (f.coin ? f.coin * mul : 0) + rpMul,
+    food: 1 + 0.002 * (q - 1) + (q >= 1000 ? 1.0 : q >= 820 ? 0.8 : q >= 400 ? 0.5 : q >= 240 ? 0.3 : q >= 100 ? 0.15 : 0) + (f.food ? f.food * mul : 0) + rpMul,
     speed: pSpd + 0.001 * (q - 1) + qSpd + (f.speed ? f.speed * mul : 0),
     combo: 0.001 * (p - 1) + 0.001 * qOdd + (q >= 700 ? 0.1 : q >= 420 ? 0.06 : q >= 160 ? 0.03 : 0) + (f.combo ? f.combo * 0.15 * mul : 0),
     hintCut: Math.max(q >= 500 ? 0.8 : q >= 220 ? 0.6 : q >= 40 ? 0.4 : q >= 15 ? 0.2 : 0, f.hintCut ? Math.min(0.95, f.hintCut * mul) : 0),

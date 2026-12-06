@@ -612,6 +612,7 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-mode-btn.coin.on{background:linear-gradient(135deg,#ffcf4a,#ff9a3c);color:#4a2300;box-shadow:0 3px 0 #d97706}
 .shop-mode-btn.cash.on{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 3px 0 #9333ea}
 .sk-pill.jewel{background:linear-gradient(135deg,#faf5ff,#fdf2f8);border-color:#d8b4fe;color:#6b21a8}
+.sk-pill.royal{background:linear-gradient(135deg,#fff8dc,#fde68a);border-color:#f59e0b;color:#78350f}
 .shop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 7px}
 .shop-tab{border:2px solid #fff;border-radius:12px;padding:6px 2px;background:#fff1d6;color:var(--ink);font:900 11px var(--rf);box-shadow:0 2px 0 #e2c48c;cursor:pointer;white-space:nowrap}
 .shop-tab.on{background:linear-gradient(#c084fc,#ec4899);color:#fff;box-shadow:0 2px 0 #9d174d}
@@ -626,10 +627,11 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-card.featured{background:linear-gradient(135deg,#fffdf2,#fff0f7);border-color:#ffcf4a;box-shadow:0 3px 0 #e0ab2a}
 .shop-card.coin-use{background:linear-gradient(135deg,#fffdf4,#fff4d9);border-color:#ffd15c;box-shadow:0 3px 0 #dfb036}
 .shop-card.jewel-use{background:linear-gradient(135deg,#faf5ff,#fdf2f8);border-color:#d8b4fe;box-shadow:0 3px 0 #c084fc}
+.shop-card.royal-pass{background:linear-gradient(135deg,#fffbeb,#fef3c7 52%,#fce7f3);border-color:#f59e0b;box-shadow:0 3px 0 #d97706,0 0 14px rgba(245,158,11,.28)}
 .shop-card.vip{background:linear-gradient(135deg,#fff7d6,#ffeef9 55%,#eef3ff);border-color:#ff9e2c;box-shadow:0 3px 0 #d47916,0 0 12px rgba(255,190,70,.32)}
 .shop-card.bought{opacity:.65}
 .shop-ico{flex:0 0 40px;height:40px;border-radius:13px;background:#fff6fa;border:2px solid #ffe0ea;display:flex;align-items:center;justify-content:center;font-size:23px}
-.shop-card.featured .shop-ico,.shop-card.coin-use .shop-ico{background:#fff8d6;border-color:#ffe082}
+.shop-card.featured .shop-ico,.shop-card.coin-use .shop-ico,.shop-card.royal-pass .shop-ico{background:#fff8d6;border-color:#ffe082}
 .shop-card.jewel-use .shop-ico{background:#f3e8ff;border-color:#d8b4fe}
 .shop-card.vip .shop-ico{background:linear-gradient(135deg,#fff0a6,#ffd6ee);border-color:#ffba3b}
 .shop-mid{flex:1;min-width:0}
@@ -637,6 +639,7 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-name{font-size:12.5px;font-weight:900;color:var(--ink)}
 .shop-tag{display:inline-block;padding:1px 6px;border-radius:8px;background:#ffeef4;color:#c03060;font-size:9.5px;font-weight:900;white-space:nowrap}
 .shop-card.featured .shop-tag,.shop-card.coin-use .shop-tag{background:linear-gradient(90deg,#ff9a3c,#ffcf4a);color:#5a2d00}
+.shop-card.royal-pass .shop-tag{background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff}
 .shop-card.jewel-use .shop-tag{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff}
 .shop-card.vip .shop-tag{background:linear-gradient(90deg,#ff5a8a,#ffae34,#7b68ee);color:#fff}
 .shop-qty-badge{display:inline-block;padding:1px 6px;border-radius:999px;background:#ff5a8a;color:#fff;font-size:9.5px;font-weight:900;white-space:nowrap}
@@ -648,6 +651,8 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
 .shop-buy{flex:0 0 auto;min-width:86px;min-height:42px;padding:4px 8px;border:2px solid #fff;border-radius:13px;background:linear-gradient(180deg,#ffcf4a,#ff9a3c);color:#5a2d00;font:900 11.5px/1.15 var(--rf);box-shadow:0 3px 0 #d97706;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .shop-buy.coin-btn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;box-shadow:0 3px 0 #15803d}
 .shop-buy.jewel-btn{background:linear-gradient(180deg,#c084fc,#9333ea);color:#fff;box-shadow:0 3px 0 #6b21a8}
+.shop-buy.pass-btn{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#451a03;box-shadow:0 3px 0 #b45309}
+.shop-buy.pass-btn.active{background:linear-gradient(180deg,#86efac,#22c55e);color:#052e16;box-shadow:0 3px 0 #15803d}
 .shop-buy.coin-btn.short,.shop-buy.jewel-btn.short{background:#f3edf0;color:#8a6d7b;box-shadow:0 2px 0 #d5c5ce}
 .shop-buy b{font-size:12px;font-weight:900}
 .shop-buy.multi{background:linear-gradient(180deg,#ff92c2,#ff5a8a);color:#fff;box-shadow:0 3px 0 #c93b68}
@@ -1218,6 +1223,11 @@ body.dev .shop-dev-tag.dev-only{display:inline-block!important}
   .hb-hearts{gap:3px}
   .hb-pill{min-width:50px;padding:0 8px;font-size:11.5px;height:26px}
   .hb-plus{width:27px;height:27px;font-size:16px}
+ }
+ .heart-bar.wide10 .hb-hearts{gap:2px}
+ .heart-bar.wide10 .hb-slot,.heart-bar.wide10 .hb-slot svg{width:22px;height:20px}
+ @media (max-width:360px){
+  .heart-bar.wide10 .hb-slot,.heart-bar.wide10 .hb-slot svg{width:18px;height:17px}
  }
  /* 非ホーム画面用フローティング消費バー＆虹の魔法エフェクト層 */
  #heartConsumeFx{position:fixed;left:50%;top:max(62px,10.5vh);transform:translateX(-50%) scale(.88);opacity:0;z-index:94;pointer-events:none;width:min(90vw,336px);transition:opacity .16s ease,transform .22s cubic-bezier(.34,1.56,.64,1)}
@@ -1996,9 +2006,9 @@ function handleTalkLikeClick(e) {
       '<div class="shop-banner" id="shopBanner"></div>' +
       '<div class="shop-tabs" id="shopTabs">' +
         '<button type="button" class="shop-tab on" data-cat="all">すべて</button>' +
+        '<button type="button" class="shop-tab" data-cat="j_pass">👑 月額パス</button>' +
         '<button type="button" class="shop-tab" data-cat="jewel_use">💎 ジュエル交換</button>' +
-        '<button type="button" class="shop-tab" data-cat="j_heart">❤️ ハート</button>' +
-        '<button type="button" class="shop-tab" data-cat="j_undo">↶ もどす</button>' +
+        '<button type="button" class="shop-tab" data-cat="j_play">❤️ ハート・↶</button>' +
         '<button type="button" class="shop-tab" data-cat="j_boost">🍬 食べ物・🪙</button>' +
         '<button type="button" class="shop-tab" data-cat="jewel_buy">💳 💎購入</button>' +
       '</div>' +
@@ -2323,7 +2333,7 @@ function appBaseUrl() {
 }
 /* ================= 育成・経済（セーブに項目を足す。古いセーブもそのまま使える） ================= */
 // tut：見おわったチュートリアルの記録
-const META_DEF = { coins: 150, jewels: 0, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, hearts: HEART_MAX, heartAt: 0, heartFreeDay: '', feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
+const META_DEF = { coins: 150, jewels: 0, food: 0, qlv: 1, qexp: 0, plv: 0, pexp: 0, hearts: HEART_MAX, heartAt: 0, heartFreeDay: '', feverG: 0, tickets: 0, hintT: 0, scanT: 0, undoT: 0, undoSubUntil: 0, royalPass: { tier: '', until: 0, joinAt: 0, lastClaimDay: '', months: 0 }, road: 0, best: {}, skins: ['none'], skinCnt: { none: 1 }, skin: 'none', daily: { day: '', streak: 0 }, mis: { day: '', list: [], bonus: 0 }, tut: {}, seenTalk: [], seenStories: [], bingo: { card: 0, claimed: {} }, shopBought: {}, shopReceipts: [], roomArts: [], expTicketDay: '' };
 let seenTalkSet = new Set();
 /* ================= ハート（スタミナ）システム ================= */
 const _heartUI = { retOv: 'title', pendingAction: null, pendingCancel: null, consuming: false, fxTok: 0 };
@@ -2353,8 +2363,9 @@ function heartInfRemainText() {
 function heartFullAtMs() {
   if (!save) return 0;
   syncHearts(false);
-  if (hasHeartInf() || save.hearts >= HEART_MAX || !save.heartAt) return 0;
-  const missing = HEART_MAX - save.hearts;
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  if (hasHeartInf() || save.hearts >= hMax || !save.heartAt) return 0;
+  const missing = hMax - save.hearts;
   return save.heartAt + missing * HEART_MS;
 }
 function fmtClockHM(ms) {
@@ -2371,9 +2382,10 @@ window.AF_getHeartFullAt = heartFullAtMs;
 
 function renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, h, sec) {
   const inf = hasHeartInf();
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
   if (slotsEl) {
     let html = '';
-    for (let i = 0; i < HEART_MAX; i++) {
+    for (let i = 0; i < hMax; i++) {
       const on = inf || i < h;
       html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '" data-hi="' + i + '">' + heartSvgHtml(on) + '</span>';
     }
@@ -2384,10 +2396,10 @@ function renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, h, sec) {
     if (inf) {
       pillEl.classList.add('inf');
       pillEl.textContent = '♾️ ' + heartInfRemainText();
-    } else if (h > HEART_MAX) {
+    } else if (h > hMax) {
       pillEl.classList.add('over');
-      pillEl.textContent = '+' + (h - HEART_MAX);
-    } else if (h === HEART_MAX) {
+      pillEl.textContent = '+' + (h - hMax);
+    } else if (h === hMax) {
       pillEl.classList.add('max');
       pillEl.textContent = '✨ まんたん！';
     } else {
@@ -2396,31 +2408,33 @@ function renderHeartBarDOM(slotsEl, pillEl, barEl, dotEl, h, sec) {
   }
   if (barEl) {
     barEl.classList.toggle('low', !inf && h <= 1);
-    barEl.classList.toggle('full', !inf && h === HEART_MAX);
+    barEl.classList.toggle('full', !inf && h === hMax);
     barEl.classList.toggle('inf', inf);
+    barEl.classList.toggle('wide10', hMax > HEART_MAX);
   }
   if (dotEl && save) {
     const today = typeof dayKey === 'function' ? dayKey() : '';
-    dotEl.classList.toggle('on', !inf && h < HEART_MAX && !!(today && save.heartFreeDay !== today));
+    dotEl.classList.toggle('on', !inf && h < hMax && !!(today && save.heartFreeDay !== today));
   }
 }
 function syncHearts(doPersist) {
   if (!save) return 0;
-  let h = typeof save.hearts === 'number' && !isNaN(save.hearts) ? Math.floor(save.hearts) : HEART_MAX;
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  let h = typeof save.hearts === 'number' && !isNaN(save.hearts) ? Math.floor(save.hearts) : hMax;
   h = clamp(h, 0, HEART_CAP);
   const prevH = h;
   let at = Math.max(0, Math.floor(Number(save.heartAt) || 0));
   const now = Date.now();
   let changed = (h !== save.hearts || at !== save.heartAt);
-  if (h >= HEART_MAX) {
+  if (h >= hMax) {
     if (at !== 0) { at = 0; changed = true; }
   } else {
     if (!at || at > now) { at = now; changed = true; }
     else {
       const gained = Math.floor((now - at) / HEART_MS);
       if (gained > 0) {
-        h = Math.min(HEART_MAX, h + gained);
-        at = h >= HEART_MAX ? 0 : (at + gained * HEART_MS);
+        h = Math.min(hMax, h + gained);
+        at = h >= hMax ? 0 : (at + gained * HEART_MS);
         changed = true;
       }
     }
@@ -2430,7 +2444,7 @@ function syncHearts(doPersist) {
   if (changed && doPersist) {
     persist();
     notifyHeartSchedule(false);
-    if (prevH < HEART_MAX && h >= HEART_MAX && typeof toast === 'function' && !document.hidden) {
+    if (prevH < hMax && h >= hMax && typeof toast === 'function' && !document.hidden) {
       toast('❤️ ハートがまんたんになったよ！いま遊ばなきゃもったいない♪', 3200);
     }
   }
@@ -2438,7 +2452,8 @@ function syncHearts(doPersist) {
 }
 function heartNextSec() {
   syncHearts(false);
-  if (save.hearts >= HEART_MAX || !save.heartAt) return 0;
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  if (save.hearts >= hMax || !save.heartAt) return 0;
   return Math.max(1, Math.ceil((save.heartAt + HEART_MS - Date.now()) / 1000));
 }
 function fmtHeartTime(sec) {
@@ -2448,16 +2463,17 @@ function fmtHeartTime(sec) {
 }
 function grantHearts(addN, fillToMax) {
   syncHearts(false);
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
   const before = save.hearts;
   if (fillToMax) {
-    save.hearts = before < HEART_MAX ? HEART_MAX : Math.min(HEART_CAP, before + 2);
+    save.hearts = before < hMax ? hMax : Math.min(HEART_CAP, before + 2);
   }
   if (addN > 0) save.hearts = Math.min(HEART_CAP, save.hearts + Math.floor(addN));
-  if (save.hearts >= HEART_MAX) save.heartAt = 0;
+  if (save.hearts >= hMax) save.heartAt = 0;
   persist();
   notifyHeartSchedule(false);
   updateHeartUI();
-  return { before, after: save.hearts, delta: save.hearts - before, refilledToMax: !!(fillToMax && before < HEART_MAX) };
+  return { before, after: save.hearts, delta: save.hearts - before, refilledToMax: !!(fillToMax && before < hMax) };
 }
 function updateHeartUI() {
   if (!save || _heartUI.consuming) return;
@@ -2471,15 +2487,16 @@ function updateHeartUI() {
 function renderHeartModal() {
   syncHearts(true);
   const h = save.hearts, sec = heartNextSec(), inf = hasHeartInf();
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
   const iconsEl = $('#heartIcons');
   if (iconsEl) {
     let html = '';
-    for (let i = 0; i < HEART_MAX; i++) {
+    for (let i = 0; i < hMax; i++) {
       const on = inf || i < h;
       html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '">' + heartSvgHtml(on) + '</span>';
     }
     if (inf) html += '<span class="h-extra">♾️</span>';
-    else if (h > HEART_MAX) html += '<span class="h-extra">+' + (h - HEART_MAX) + '</span>';
+    else if (h > hMax) html += '<span class="h-extra">+' + (h - hMax) + '</span>';
     iconsEl.innerHTML = html;
   }
   const titleEl = $('#heartTitle');
@@ -2492,12 +2509,12 @@ function renderHeartModal() {
   if (statEl) {
     if (inf) {
       statEl.innerHTML = '♾️ 使い放題 あと <em>' + heartInfRemainText() + '</em>！ハート消費なしで遊べるよ✨';
-    } else if (h >= HEART_MAX) {
+    } else if (h >= hMax) {
       statEl.innerHTML = 'いま <em>' + h + ' こ</em> まんたん！<br>✨ 回復タイマー停止中 — いま遊ばなきゃもったいないよ♪';
     } else {
       const fullMs = heartFullAtMs();
       const fullMin = fullMs ? Math.max(1, Math.ceil((fullMs - Date.now()) / 60000)) : 0;
-      statEl.innerHTML = 'いま <em>' + h + ' / ' + HEART_MAX + ' こ</em>　｜　つぎの回復まで <em>' + fmtHeartTime(sec) + '</em>' +
+      statEl.innerHTML = 'いま <em>' + h + ' / ' + hMax + ' こ</em>　｜　つぎの回復まで <em>' + fmtHeartTime(sec) + '</em>' +
         (fullMin > 0 ? '<br><small style="color:#9a5876">まんたんまで あと約' + fullMin + '分（' + fmtClockHM(fullMs) + 'ごろ）</small>' : '');
     }
   }
@@ -2511,7 +2528,7 @@ function renderHeartModal() {
   // セクション②：ひと休み＆満タン通知予約ボックス
   const restBox = $('#heartRestBox'), etaEl = $('#heartFullEta'), restDesc = $('#heartRestDesc'), nBtn = $('#bHeartNotify');
   if (restBox) {
-    const showRest = !inf && h < HEART_MAX;
+    const showRest = !inf && h < hMax;
     restBox.style.display = showRest ? '' : 'none';
     if (showRest) {
       const fullMs = heartFullAtMs();
@@ -2587,8 +2604,9 @@ function playHeartConsumeFx(before, after, secAfter, onDone) {
     const r = homeBar.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && r.top >= -8 && r.bottom <= window.innerHeight + 8) useHome = true;
   }
-  const slotIdx = Math.min(HEART_MAX - 1, Math.max(0, before - 1));
-  const secBefore = before >= HEART_MAX ? 0 : secAfter;
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  const slotIdx = Math.min(hMax - 1, Math.max(0, before - 1));
+  const secBefore = before >= hMax ? 0 : secAfter;
   let slotsEl, pillEl, barEl, dotEl, fxBox = null;
   if (useHome) {
     slotsEl = $('#homeHeartSlots'); pillEl = $('#homeHeartPill'); barEl = homeBar; dotEl = $('#homeHeartDot');
@@ -2724,7 +2742,8 @@ function spendHeartForPlay(opts, onOk) {
   if (save.hearts >= 1) {
     const before = save.hearts;
     save.hearts--;
-    if (save.hearts < HEART_MAX && !save.heartAt) save.heartAt = Date.now();
+    const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+    if (save.hearts < hMax && !save.heartAt) save.heartAt = Date.now();
     persist();
     notifyHeartSchedule(false);
     const after = save.hearts, secAfter = heartNextSec();
@@ -2776,7 +2795,8 @@ function spendHeartForPlay(opts, onOk) {
   });
   setInterval(() => {
     if (!save || _heartUI.consuming) return;
-    if (save.hearts < HEART_MAX || hasHeartInf()) updateHeartUI();
+    const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+    if (save.hearts < hMax || hasHeartInf()) updateHeartUI();
   }, 1000);
 })();
 
@@ -2786,7 +2806,8 @@ function updateSubResHud() {
   const cEl = $('#subResCoins'), hEl = $('#subResHearts'), hb = $('#subResHeartBtn');
   if (cEl) cEl.textContent = (save.coins || 0).toLocaleString();
   const h = syncHearts(false), inf = hasHeartInf();
-  if (hEl) hEl.textContent = inf ? '♾️' : (h > HEART_MAX ? (HEART_MAX + '+' + (h - HEART_MAX)) : (h + '/' + HEART_MAX));
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  if (hEl) hEl.textContent = inf ? '♾️' : (h > hMax ? (hMax + '+' + (h - hMax)) : (h + '/' + hMax));
   if (hb) hb.classList.toggle('low', !inf && h <= 1);
 }
 function flyRewardToHud(type, count, originEl) {
@@ -2870,9 +2891,10 @@ function openPrepSheet(cfg, onStart) {
     statsEl.innerHTML = items.map(it => '<div class="prep-stat"><small>' + it[0] + '</small><b>' + it[1] + '</b></div>').join('');
   }
   const h = syncHearts(true);
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
   if (hEl) {
     let html = '';
-    for (let i = 0; i < HEART_MAX; i++) {
+    for (let i = 0; i < hMax; i++) {
       const on = i < h;
       html += '<span class="hb-slot ' + (on ? 'on' : 'off') + '">' + heartSvgHtml(on) + '</span>';
     }
@@ -2965,6 +2987,12 @@ function metaInit(force) {
   save.bingo.card = clamp(Math.floor(save.bingo.card) || 0, 0, BINGO_CARDS.length - 1);
   if (!save.shopBought || typeof save.shopBought !== 'object' || Array.isArray(save.shopBought)) save.shopBought = {};
   save.jewels = Math.max(0, Math.floor(Number(save.jewels) || 0));
+  if (!save.royalPass || typeof save.royalPass !== 'object') save.royalPass = { tier: '', until: 0, joinAt: 0, lastClaimDay: '', months: 0 };
+  if (typeof save.royalPass.tier !== 'string') save.royalPass.tier = '';
+  save.royalPass.until = Math.max(0, Math.floor(Number(save.royalPass.until) || 0));
+  save.royalPass.joinAt = Math.max(0, Math.floor(Number(save.royalPass.joinAt) || 0));
+  if (typeof save.royalPass.lastClaimDay !== 'string') save.royalPass.lastClaimDay = '';
+  save.royalPass.months = Math.max(0, Math.floor(Number(save.royalPass.months) || 0));
   if (!Array.isArray(save.shopReceipts)) save.shopReceipts = [];
   if (!Array.isArray(save.roomArts)) save.roomArts = [];
   save.roomArts = [...new Set(save.roomArts.map(x => Math.floor(Number(x) || 0)).filter(x => x >= 1 && x <= TOTAL && save.cleared[x]))].slice(0, 3);
@@ -3250,8 +3278,13 @@ function claimBingo() {
 function dayKey(off) { const d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function strHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function totalStars() { let n = 0; for (let i = 1; i <= TOTAL; i++) if (save.cleared[i]) n += save.best[i] ? save.best[i].s : 1; return n; }
-function hasUndoSub() { return !!(save && save.undoSubUntil > Date.now()); }
-function undoSubDaysLeft() { return hasUndoSub() ? Math.max(1, Math.ceil((save.undoSubUntil - Date.now()) / 86400000)) : 0; }
+function hasUndoSub() { return !!((save && save.undoSubUntil > Date.now()) || (typeof hasRoyalPass === 'function' && hasRoyalPass())); }
+function undoSubDaysLeft() {
+  if (!hasUndoSub()) return 0;
+  const uLeft = save && save.undoSubUntil > Date.now() ? Math.max(1, Math.ceil((save.undoSubUntil - Date.now()) / 86400000)) : 0;
+  const rLeft = typeof royalPassDaysLeft === 'function' ? royalPassDaysLeft() : 0;
+  return Math.max(uLeft, rLeft);
+}
 function priceOf(k) { return k === 'hint' ? Math.round(PRICE.hint * (1 - perks().hintCut)) : PRICE[k]; }
 function priceLabel(k) {
   const R = G.run;
@@ -5167,6 +5200,7 @@ function renderTitle() {
   if (typeof window.AF_refreshContestUI === 'function') window.AF_refreshContestUI();
   const el = $('#titleInfo');
   if (!el) return;
+  if (!isFirst && typeof claimRoyalPassDaily === 'function') claimRoyalPassDaily(true);
   renderHomePlayBtn();
   renderNextGoal('#homeNextGoal', 'title');
   const dc = $('#homeDailyChip');
@@ -5195,7 +5229,8 @@ function renderTitle() {
     '<button type="button" class="tinfo-btn" data-hub="queen">🎖️ 隊ランク' + plv + '</button>' +
     '<button type="button" class="tinfo-btn" data-hub="queen">👑 Lv.' + lv + '</button>';
   updateHeartUI();
-  if (!isFirst && !hasHeartInf() && save.hearts >= HEART_MAX && Date.now() - _lastFullHeartNudgeAt > 45000) {
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  if (!isFirst && !hasHeartInf() && save.hearts >= hMax && Date.now() - _lastFullHeartNudgeAt > 45000) {
     _lastFullHeartNudgeAt = Date.now();
     const fullLines = [
       '❤️ ハートまんたん！いま遊ばなきゃもったいないよ♪',
@@ -5830,20 +5865,21 @@ function openPartyLvUpModal(opts) {
         : ('💖 ボーナスハート +' + hr.delta + ' ゲット！');
       const badge = '❤️ ' + hr.before + ' → ' + hr.after + ' (+' + hr.delta + ')';
       const showAll = !!opts.replay;
+      const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
       let slotsHtml = '';
-      for (let i = 0; i < HEART_MAX; i++) {
+      for (let i = 0; i < hMax; i++) {
         const on = showAll ? i < hr.after : i < hr.before;
         const refilledCls = showAll && i >= hr.before && i < hr.after ? ' refilled' : '';
         slotsHtml += '<span class="hb-slot ' + (on ? 'on' : 'off') + refilledCls + '" data-lvh="' + i + '">' + heartSvgHtml(on) + '</span>';
       }
-      if (hr.after > HEART_MAX) {
-        slotsHtml += '<span class="lvup-heart-extra" id="lvUpHeartExtra" style="' + (showAll ? '' : 'display:none') + '">+' + (hr.after - HEART_MAX) + '</span>';
+      if (hr.after > hMax) {
+        slotsHtml += '<span class="lvup-heart-extra" id="lvUpHeartExtra" style="' + (showAll ? '' : 'display:none') + '">+' + (hr.after - hMax) + '</span>';
       }
       heartBox.innerHTML =
         '<div class="lvup-heart-top"><span class="lvup-heart-ttl">' + ttl + '</span><span class="lvup-heart-badge">' + badge + '</span></div>' +
         '<div class="lvup-heart-slots" id="lvUpHeartSlots">' + slotsHtml + '</div>';
       _lvUpState.finishHeart = () => {
-        for (let i = hr.before; i < Math.min(HEART_MAX, hr.after); i++) {
+        for (let i = hr.before; i < Math.min(hMax, hr.after); i++) {
           const sl = heartBox.querySelector('.hb-slot[data-lvh="' + i + '"]');
           if (sl && !sl.classList.contains('on')) {
             sl.classList.remove('off');
@@ -5908,7 +5944,8 @@ function openPartyLvUpModal(opts) {
         if (typeof playHeartRefillScreenFx === 'function') playHeartRefillScreenFx(hr);
       }, startDelay);
       _lvUpState.heartTimers.push(fxTid);
-      const maxSlot = Math.min(HEART_MAX, hr.after);
+      const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+      const maxSlot = Math.min(hMax, hr.after);
       let stepIdx = 0;
       for (let i = hr.before; i < maxSlot; i++) {
         const slotIdx = i;
@@ -5923,7 +5960,7 @@ function openPartyLvUpModal(opts) {
         _lvUpState.heartTimers.push(tid);
         stepIdx++;
       }
-      if (hr.after > HEART_MAX) {
+      if (hr.after > hMax) {
         const exTid = setTimeout(() => {
           const ex = $('#lvUpHeartExtra');
           if (ex) ex.style.display = '';
@@ -6649,8 +6686,9 @@ function grantShopPack(packId, receiptId, qty) {
     save.heartInfUntil = baseH + p.heartInfMin * n * 60000;
   }
   if (p.hearts > 0) {
+    const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
     save.hearts = Math.min(HEART_CAP, (save.hearts || 0) + p.hearts * n);
-    if (save.hearts >= HEART_MAX) save.heartAt = 0;
+    if (save.hearts >= hMax) save.heartAt = 0;
   }
   save.shopBought[p.id] = (save.shopBought[p.id] || 0) + n;
   save.shopReceipts.push(rid);
@@ -6704,8 +6742,9 @@ function buyJewelExchange(itemId) {
       save.heartInfUntil = baseH + p.heartInfMin * 60000;
     }
     if (p.hearts > 0) {
+      const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
       save.hearts = Math.min(HEART_CAP, (save.hearts || 0) + p.hearts);
-      if (save.hearts >= HEART_MAX) save.heartAt = 0;
+      if (save.hearts >= hMax) save.heartAt = 0;
     }
     save.shopBought[p.id] = (save.shopBought[p.id] || 0) + 1;
     persist();
@@ -6764,17 +6803,165 @@ function buyShopPack(packId, qty) {
     return;
   }
 }
+function royalPassDaysLeft() {
+  if (typeof hasRoyalPass !== 'function' || !hasRoyalPass() || !save || !save.royalPass) return 0;
+  return Math.max(1, Math.ceil((save.royalPass.until - Date.now()) / 86400000));
+}
+function claimRoyalPassDaily(silent) {
+  if (typeof hasRoyalPass !== 'function' || !hasRoyalPass()) return 0;
+  const p = typeof royalPassPlan === 'function' ? royalPassPlan() : null;
+  if (!p || !(p.dailyJewels > 0)) return 0;
+  const today = typeof dayKey === 'function' ? dayKey() : '';
+  if (!today) return 0;
+  if (!save.royalPass || typeof save.royalPass !== 'object') {
+    save.royalPass = { tier: '', until: 0, joinAt: 0, lastClaimDay: '', months: 0 };
+  }
+  if (save.royalPass.lastClaimDay === today) return 0;
+  save.royalPass.lastClaimDay = today;
+  save.jewels = (save.jewels || 0) + p.dailyJewels;
+  persist();
+  updateCoins(true);
+  if (G.overlay === 'shop') renderShop();
+  if (!silent && typeof toast === 'function') {
+    toast('👑 ロイヤルパス特典：💎ジュエル +' + p.dailyJewels + '個 ゲット！', 3000);
+  } else if (silent && typeof toast === 'function') {
+    setTimeout(() => {
+      if (typeof toast === 'function') toast('👑 ロイヤルパス特典：💎ジュエル +' + p.dailyJewels + '個 受け取ったよ！', 3000);
+    }, 350);
+  }
+  return p.dailyJewels;
+}
+function grantRoyalPass(planId, receiptId) {
+  if (typeof ROYAL_PASS_PLANS === 'undefined') return { ok: false };
+  const p = ROYAL_PASS_PLANS.find(x => x.id === planId);
+  if (!p) return { ok: false };
+  if (!save.shopReceipts) save.shopReceipts = [];
+  const rid = String(receiptId || ('rp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)));
+  if (save.shopReceipts.indexOf(rid) >= 0) return { ok: false, duplicate: true };
+  if (!save.royalPass || typeof save.royalPass !== 'object') {
+    save.royalPass = { tier: '', until: 0, joinAt: 0, lastClaimDay: '', months: 0 };
+  }
+  const now = Date.now();
+  const active = hasRoyalPass();
+  const base = active ? Math.max(now, save.royalPass.until || 0) : now;
+  save.royalPass.tier = p.id;
+  save.royalPass.until = base + (p.days || 30) * 86400000;
+  if (!save.royalPass.joinAt) save.royalPass.joinAt = now;
+  save.royalPass.months = (save.royalPass.months || 0) + 1;
+  if (p.joinJewels > 0) save.jewels = (save.jewels || 0) + p.joinJewels;
+  const today = typeof dayKey === 'function' ? dayKey() : '';
+  if (today && save.royalPass.lastClaimDay !== today && p.dailyJewels > 0) {
+    save.royalPass.lastClaimDay = today;
+    save.jewels = (save.jewels || 0) + p.dailyJewels;
+  }
+  const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+  if (save.hearts < hMax) {
+    save.hearts = hMax;
+    save.heartAt = 0;
+  }
+  if (!save.shopBought || typeof save.shopBought !== 'object') save.shopBought = {};
+  save.shopBought[p.id] = (save.shopBought[p.id] || 0) + 1;
+  save.shopReceipts.push(rid);
+  if (save.shopReceipts.length > 100) save.shopReceipts = save.shopReceipts.slice(-100);
+  persist();
+  notifyHeartSchedule(false);
+  updateHeartUI();
+  updateCoins(true);
+  Sound.fanfare();
+  haptic(20);
+  Fx.burst(innerWidth / 2, innerHeight * 0.35, 110, 420, ['star', 'conf', 'dot']);
+  if (G.overlay === 'shop') renderShop();
+  if (G.overlay === 'colony') renderColony();
+  if (G.overlay === 'skins') renderSkins();
+  updateClearQueenBtn();
+  return { ok: true, plan: p };
+}
+function buyRoyalPass(planId) {
+  if (typeof ROYAL_PASS_PLANS === 'undefined') return;
+  const p = ROYAL_PASS_PLANS.find(x => x.id === planId);
+  if (!p) return;
+  const unitTxt = formatJpyFull(p.priceJpy) + ' / ' + (p.days || 30) + '日';
+  const perksList = [
+    '↶ もどす 30日間 使い放題',
+    '💎 加入ボーナス +' + (p.joinJewels || 0) + '個',
+    '💎 毎日ログイン +' + (p.dailyJewels || 0) + '個',
+    '🪙🍬 クリア報酬 +' + Math.round((p.bonusMul || 0) * 100) + '%',
+    p.heartExtra > 0 ? ('❤️ ハート上限 +' + p.heartExtra + '（最大' + (HEART_MAX + p.heartExtra) + '）') : ''
+  ].filter(Boolean).join(' ／ ');
+  if (save.settings.dev) {
+    confirmSpend({
+      title: '🛠️ テスト加入：' + p.e + ' ' + p.n,
+      desc: '【開発モード専用】実際の月額課金は行われず、開発用セーブデータに30日分のパス特典が付与されます。\n\n価格：' + unitTxt + '\n特典：' + perksList,
+      costText: '月額：' + unitTxt + '（無料テスト）',
+      okLabel: '🧪 テスト加入'
+    }, () => {
+      const rid = 'dev_rp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const r = grantRoyalPass(p.id, rid);
+      if (r.ok) toast('👑 ' + p.n + ' をテスト有効化したよ！（30日間）', 3200);
+    });
+    return;
+  }
+  if (!isLiveShopReady()) {
+    Sound.tap();
+    const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
+    confirmSpend({
+      title: '👑 ' + p.e + ' ' + p.n,
+      desc: '現在月額パスの決済連携を準備中です。本決済が有効になると、ここからご加入いただけるようになります。\n\n予定価格：' + unitTxt + '\n特典：' + perksList + (isOwn ? '\n※ 開発モードONでテスト加入の動きをお試しいただけます。' : ''),
+      costText: '予定月額：' + unitTxt + '（現在準備中）',
+      okLabel: 'とじる',
+      okOnly: true
+    }, () => {});
+    return;
+  }
+}
+function renderRoyalPassSectionHtml() {
+  if (typeof ROYAL_PASS_PLANS === 'undefined') return '';
+  const dev = !!(save && save.settings && save.settings.dev);
+  const active = typeof hasRoyalPass === 'function' && hasRoyalPass();
+  const curTier = typeof royalPassTier === 'function' ? royalPassTier() : '';
+  const leftDays = royalPassDaysLeft();
+  let html = '<div class="shop-sec-h">👑 ロイヤルパス（30日間サブスク・いつでも解約OK）</div>';
+  for (const p of ROYAL_PASS_PLANS) {
+    const isCur = active && curTier === p.id;
+    const chips = [
+      '<span class="shop-chip">↶ もどす♾️ 30日</span>',
+      '<span class="shop-chip">💎 初回 +' + (p.joinJewels || 0) + '</span>',
+      '<span class="shop-chip">💎 毎日 +' + (p.dailyJewels || 0) + '</span>',
+      '<span class="shop-chip">🪙🍬 +' + Math.round((p.bonusMul || 0) * 100) + '%</span>'
+    ];
+    if (p.heartExtra > 0) {
+      chips.push('<span class="shop-chip">❤️ 上限 +' + p.heartExtra + '（最大' + (HEART_MAX + p.heartExtra) + '）</span>');
+    }
+    const priceStr = '¥' + p.priceJpy.toLocaleString();
+    const btnLbl = isCur
+      ? ('👑 加入中<small>残' + leftDays + '日（延長）</small>')
+      : ('<b>' + (dev ? '🧪 ' : '') + priceStr + '</b><small>/ 30日</small>');
+    html +=
+      '<div class="shop-card royal-pass' + (p.vip ? ' vip' : '') + '">' +
+        '<div class="shop-ico">' + p.e + '</div>' +
+        '<div class="shop-mid">' +
+          '<div class="shop-top"><span class="shop-name">' + p.n + '</span><span class="shop-tag">' + (isCur ? '加入中 残' + leftDays + '日' : p.tag) + '</span></div>' +
+          '<div class="shop-items">' + chips.join('') + '</div>' +
+          '<div class="shop-desc">' + p.desc + '</div>' +
+        '</div>' +
+        '<button type="button" class="shop-buy pass-btn' + (isCur ? ' active' : '') + '" data-royal-pass="' + p.id + '">' + btnLbl + '</button>' +
+      '</div>';
+  }
+  return html;
+}
 function renderJewelExchangeHtml(subCat) {
-  if (typeof JEWEL_EXCHANGE === 'undefined') return '';
+  if (typeof JEWEL_EXCHANGE === 'undefined' || subCat === 'j_pass') return '';
   const curJ = save.jewels || 0;
   const groups = (subCat === 'all' || subCat === 'jewel_use')
     ? [['j_heart', '❤️ ハート回復・使い放題'], ['j_undo', '↶ もどす・使い放題パス'], ['j_boost', '🍬 食べ物・🪙 コイン・🎟️ ガチャ券']]
-    : [[subCat, subCat === 'j_heart' ? '❤️ ハート回復・使い放題' : subCat === 'j_undo' ? '↶ もどす・使い放題パス' : '🍬 食べ物・🪙 コイン・🎟️ ガチャ券']];
+    : subCat === 'j_play'
+      ? [['j_heart', '❤️ ハート回復・使い放題'], ['j_undo', '↶ もどす・使い放題パス']]
+      : [[subCat, subCat === 'j_heart' ? '❤️ ハート回復・使い放題' : subCat === 'j_undo' ? '↶ もどす・使い放題パス' : '🍬 食べ物・🪙 コイン・🎟️ ガチャ券']];
   let html = '';
   for (const [gCat, gTitle] of groups) {
     const items = JEWEL_EXCHANGE.filter(x => x.cat === gCat);
     if (!items.length) continue;
-    if (subCat === 'all' || subCat === 'jewel_use') html += '<div class="shop-sec-h">' + gTitle + '</div>';
+    if (subCat === 'all' || subCat === 'jewel_use' || subCat === 'j_play') html += '<div class="shop-sec-h">' + gTitle + '</div>';
     for (const p of items) {
       const boughtOnce = !!(p.once && save.shopBought && save.shopBought[p.id]);
       const short = !boughtOnce && curJ < p.costJ;
@@ -6818,13 +7005,18 @@ function renderShop() {
   });
   const wallet = $('#shopWallet');
   if (wallet) {
+    const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+    const royalBadge = typeof hasRoyalPass === 'function' && hasRoyalPass()
+      ? '<span class="sk-pill royal">👑 ' + (royalPassTier() === 'pass_prem' ? 'プレミアム' : 'ライト') + ' <b>残' + royalPassDaysLeft() + '日</b></span>'
+      : '';
     const heartBadge = hasHeartInf()
       ? '<span class="sk-pill">💖 ハート <b>♾️残' + heartInfRemainText() + '</b></span>'
-      : '<span class="sk-pill">❤️ ハート <b>' + syncHearts(false) + '/' + HEART_MAX + '</b></span>';
+      : '<span class="sk-pill">❤️ ハート <b>' + syncHearts(false) + '/' + hMax + '</b></span>';
     const undoBadge = hasUndoSub()
       ? '<span class="sk-pill">♾️ もどす <b>残' + undoSubDaysLeft() + '日</b></span>'
       : '<span class="sk-pill">↶ もどす <b>' + (save.undoT || 0) + '回</b></span>';
     wallet.innerHTML =
+      royalBadge +
       '<span class="sk-pill jewel">💎 ジュエル <b>' + (save.jewels || 0).toLocaleString() + '</b></span>' +
       heartBadge +
       undoBadge +
@@ -6837,19 +7029,24 @@ function renderShop() {
     if (isCoinShop) {
       banner.className = 'shop-banner live';
       banner.textContent = '🪙 貯めたゲーム内コインで 💡お助け券・🎁きせかえ と交換できます（現金不要）';
-    } else if (cat === 'jewel_use' || cat === 'j_heart' || cat === 'j_undo' || cat === 'j_boost') {
+    } else if (cat === 'j_pass') {
+      banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
+      banner.textContent = dev
+        ? '🛠️ 開発モード中：👑 ロイヤルパス（30日間サブスク）を無料テスト有効化できます'
+        : '👑 月額ロイヤルパスで「もどす使い放題＋毎日💎＋クリア報酬UP」！（いつでも解約OK）';
+    } else if (cat === 'jewel_use' || cat === 'j_play' || cat === 'j_heart' || cat === 'j_undo' || cat === 'j_boost') {
       banner.className = 'shop-banner live';
       banner.textContent = '💎 ジュエルを使って ❤️ハート回復・↶もどす・🍬食べ物・🪙コイン と交換できます！';
     } else {
       const isOwn = typeof window.AF_isVerifiedOwner === 'function' && window.AF_isVerifiedOwner();
       banner.className = 'shop-banner ' + (dev ? 'dev' : isLiveShopReady() ? 'live' : '');
       banner.textContent = dev
-        ? '🛠️ 開発モード中：💎ジュエルパック（最大100万円×10＝1,000万円）を無料テスト購入できます'
+        ? '🛠️ 開発モード中：💎ジュエルパック・👑ロイヤルパスを無料テスト購入できます'
         : isLiveShopReady()
-          ? '✨ 💎ジュエルを購入して、ハート回復・もどすパス・食べ物・コインと交換できます！'
+          ? '✨ 👑ロイヤルパスや💎ジュエルで、ありんこ王国をもっと快適に楽しめます！'
           : (isOwn
-            ? '🛍️ ジュエル購入の決済機能は準備中です（開発モードONでテスト購入可）'
-            : '🛍️ ジュエル購入の決済機能は準備中です（ログイン記念で無償💎も獲得できます）');
+            ? '🛍️ ジュエル・パス購入の決済機能は準備中です（開発モードONでテスト購入可）'
+            : '🛍️ ジュエル・パス購入の決済機能は準備中です（ログイン記念で無償💎も獲得できます）');
     }
   }
   const tabsEl = $('#shopTabs');
@@ -6867,7 +7064,7 @@ function renderShop() {
   if (noteEl) {
     noteEl.innerHTML = isCoinShop
       ? '※ こちらは<b>ゲーム内で貯めたコイン（🪙）</b>を使えるショップです（現金不要）。通常プレイだけでも全アイテム獲得できます。'
-      : '※ <b>💎ジュエル</b>は「💳 💎購入」（現金 ¥）やログイン記念で入手でき、❤️ハート・↶もどす・🍬食べ物・🪙コイン等と交換できます。';
+      : '※ <b>👑 ロイヤルパス</b>は30日間の月額特典（もどす♾️・毎日💎・報酬UP）、<b>💎ジュエル</b>は単発交換に使えます。';
   }
   const listEl = $('#shopList');
   if (!listEl) return;
@@ -6878,7 +7075,10 @@ function renderShop() {
     return;
   }
   let html = '';
-  if (cat !== 'jewel_buy') {
+  if (cat === 'all' || cat === 'j_pass') {
+    html += renderRoyalPassSectionHtml();
+  }
+  if (cat !== 'jewel_buy' && cat !== 'j_pass') {
     html += renderJewelExchangeHtml(cat);
   }
   if (cat === 'all' || cat === 'jewel_buy') {
@@ -6918,7 +7118,7 @@ function renderShop() {
   listEl.innerHTML = html;
   const resetBtn = $('#bShopResetTest');
   if (resetBtn) {
-    const hasBought = dev && save.shopBought && Object.keys(save.shopBought).length > 0;
+    const hasBought = dev && ((save.shopBought && Object.keys(save.shopBought).length > 0) || (typeof hasRoyalPass === 'function' && hasRoyalPass()));
     resetBtn.style.display = hasBought ? 'block' : 'none';
   }
 }
@@ -8684,8 +8884,10 @@ on('#bShopResetTest', () => {
   if (!save.settings.dev) return;
   save.shopBought = {};
   save.shopReceipts = [];
+  save.royalPass = { tier: '', until: 0, joinAt: 0, lastClaimDay: '', months: 0 };
   persist();
   Sound.undo();
+  updateHeartUI();
   renderShop();
   toast('🛠️ テスト用の購入履歴をリセットしたよ');
 });
@@ -8712,6 +8914,12 @@ $('#shopQtyBar')?.addEventListener('click', e => {
   renderShop();
 });
 $('#shopList').addEventListener('click', e => {
+  const rpBtn = e.target.closest('.shop-buy[data-royal-pass]');
+  if (rpBtn && !rpBtn.disabled) {
+    Sound.init();
+    buyRoyalPass(rpBtn.dataset.royalPass);
+    return;
+  }
   const coinBtn = e.target.closest('.shop-buy[data-coin-use]');
   if (coinBtn && !coinBtn.disabled) {
     Sound.init();
@@ -8745,6 +8953,7 @@ function claimDailyReward() {
     save.scanT++;
     if (P.ticket) save.tickets += P.ticket;
     grantHearts(0, true);
+    if (typeof claimRoyalPassDaily === 'function') claimRoyalPassDaily(true);
     persist(); G.dailyP = null;
     Sound.coin(); updateCoins(true);
     Fx.burst(innerWidth / 2, innerHeight * 0.4, 40, 320, ['star', 'dot']);
@@ -9315,7 +9524,8 @@ function onMascotTap() {
   if (bbl) {
     const sk = save.skin && save.skin !== 'none' ? SKINS.find(x => x.k === save.skin) : null;
     let pool = sk ? HERO_CHATS.concat(['「' + sk.n + '」女王さまのお見立てなんだ♪', sk.e + ' おそろいのユニフォームどう？']) : HERO_CHATS.slice();
-    if (!hasHeartInf() && syncHearts(false) >= HEART_MAX) {
+    const hMax = typeof heartMax === 'function' ? heartMax() : HEART_MAX;
+    if (!hasHeartInf() && syncHearts(false) >= hMax) {
       pool = pool.concat(['❤️ ハートまんたん！いま遊ばなきゃもったいないよ♪', '❤️ 回復タイマー止まってるよ！1面あそぼう✨']);
     }
     showHeroBubble(pool[Math.floor(Math.random() * pool.length)], 2400);
