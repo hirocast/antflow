@@ -388,7 +388,7 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 #bBingoClaim{margin-top:4px;height:auto;min-height:48px;padding:8px 10px;font-size:15px;line-height:1.25;animation:bump .75s ease infinite alternate}
 #ov-clear .card{padding:12px 14px}
 #ov-clear .ctitle{font-size:clamp(22px,6.6vw,28px);margin:0;white-space:nowrap}
-#ov-clear .ctitle.af-fullcombo{font-size:clamp(14px,4vw,18px);white-space:normal;line-height:1.15;text-align:left}
+#ov-clear .ctitle.af-fullcombo{font-size:clamp(16px,4.6vw,22px);white-space:nowrap;line-height:1.15;text-align:left}
 #ov-clear .fine{font-size:11px;margin:0}
 #ov-clear p{margin:2px 0}
 #clearName{font-size:14px!important}
@@ -4061,10 +4061,13 @@ function hideOv() {
 }
 function popText(el, text) {
   el.innerHTML = '';
-  [...text].forEach((ch, i) => {
+  let idx = 0;
+  [...text].forEach(ch => {
+    if (ch === '\n') { el.appendChild(document.createElement('br')); return; }
     const s = document.createElement('span');
-    s.textContent = ch; s.style.color = POP[i % POP.length]; s.style.animationDelay = (i * 0.06) + 's';
+    s.textContent = ch; s.style.color = POP[idx % POP.length]; s.style.animationDelay = (idx * 0.06) + 's';
     el.appendChild(s);
+    idx++;
   });
 }
 const thumbCache = new WeakMap();
@@ -4466,7 +4469,7 @@ function showClear() {
   const isFullCombo = totalBlocks > 0 && (R.maxCombo || 0) === totalBlocks;
   const clearTitleEl = $('#clearTitle');
   if (clearTitleEl) clearTitleEl.classList.toggle('af-fullcombo', isFullCombo && !expFinal && !(isRival && t < G.rivalChallenge.targetSec));
-  popText(clearTitleEl, expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (isFullCombo ? 'パーフェクト！フルコンボクリア！' : 'クリア！')));
+  popText(clearTitleEl, expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (isFullCombo ? 'パーフェクト！\nフルコンボクリア！' : 'クリア！')));
   $('#clearLv').textContent = isCustom
     ? 'オリジナルステージ'
     : isDaily
