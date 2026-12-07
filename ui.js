@@ -4469,7 +4469,7 @@ function showClear() {
   const isFullCombo = totalBlocks > 0 && (R.maxCombo || 0) === totalBlocks;
   const clearTitleEl = $('#clearTitle');
   if (clearTitleEl) clearTitleEl.classList.toggle('af-fullcombo', isFullCombo && !expFinal && !(isRival && t < G.rivalChallenge.targetSec));
-  popText(clearTitleEl, expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (isFullCombo ? 'パーフェクト！\nフルコンボクリア！' : 'クリア！')));
+  popText(clearTitleEl, expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (isFullCombo ? 'フルコンボクリア！' : 'クリア！')));
   $('#clearLv').textContent = isCustom
     ? 'オリジナルステージ'
     : isDaily
