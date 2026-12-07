@@ -388,6 +388,7 @@ body.fever #stage::after{content:'';position:absolute;top:0;left:0;right:0;botto
 #bBingoClaim{margin-top:4px;height:auto;min-height:48px;padding:8px 10px;font-size:15px;line-height:1.25;animation:bump .75s ease infinite alternate}
 #ov-clear .card{padding:12px 14px}
 #ov-clear .ctitle{font-size:clamp(22px,6.6vw,28px);margin:0;white-space:nowrap}
+#ov-clear .ctitle.af-fullcombo{font-size:clamp(14px,4vw,18px);white-space:normal;line-height:1.15;text-align:left}
 #ov-clear .fine{font-size:11px;margin:0}
 #ov-clear p{margin:2px 0}
 #clearName{font-size:14px!important}
@@ -4461,7 +4462,11 @@ function showClear() {
   if (ovClearEl) ovClearEl.classList.toggle('early-focus', earlyFocus);
   if (typeof window._closeClearPanels === 'function') window._closeClearPanels();
   Sound.fanfare(); haptic(30); Sound.duck(1.25);
-  popText($('#clearTitle'), expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (st === 3 ? 'パーフェクト！' : 'クリア！')));
+  const totalBlocks = (G.level && G.level.total) || 0;
+  const isFullCombo = totalBlocks > 0 && (R.maxCombo || 0) === totalBlocks;
+  const clearTitleEl = $('#clearTitle');
+  if (clearTitleEl) clearTitleEl.classList.toggle('af-fullcombo', isFullCombo && !expFinal && !(isRival && t < G.rivalChallenge.targetSec));
+  popText(clearTitleEl, expFinal ? '遠征 制覇！！' : (isRival && t < G.rivalChallenge.targetSec ? '挑戦状 勝利！' : (isFullCombo ? 'パーフェクト！フルコンボクリア！' : 'クリア！')));
   $('#clearLv').textContent = isCustom
     ? 'オリジナルステージ'
     : isDaily

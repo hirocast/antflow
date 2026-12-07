@@ -1040,7 +1040,8 @@
       if (typeof showOv !== 'function') return;
       const tok = typeof G !== 'undefined' ? ++G.clearTok : 1;
       if (typeof popText === 'function' && qs('#clearTitle')) {
-        popText(qs('#clearTitle'), st === 3 ? 'パーフェクト！' : 'クリア！');
+        qs('#clearTitle').classList.remove('af-fullcombo');
+        popText(qs('#clearTitle'), 'クリア！');
       }
       if (qs('#clearLv')) qs('#clearLv').textContent = '✨ 演出プレビュー（★' + st + '）';
       if (qs('#clearName')) qs('#clearName').textContent = '「いちご」がかんせい！';
