@@ -1,5 +1,5 @@
 // File: worker/index.js
-// Cloudflare Workers: アントフロー 無登録1タップ投稿中継API
+// Cloudflare Workers: ありんこ王国 無登録1タップ投稿中継API
 
 const REPO_OWNER = 'hirocast';
 const REPO_NAME = 'antflow';
@@ -2191,7 +2191,7 @@ function cleanPushUrl(v) {
 }
 
 function parsePushPayload(body) {
-  const title = cleanPushText(body.title, 80) || '🐜 アントフロー';
+  const title = cleanPushText(body.title, 80) || '🐜 ありんこ王国';
   const msg = cleanPushText(body.body, 220) || 'イベントや新ステージのお知らせが届いたよ！';
   const rawTag = String(body.tag || '').trim();
   const tag = /^[A-Za-z0-9_.-]{1,48}$/.test(rawTag) ? rawTag : 'antflow-news';
@@ -2500,7 +2500,7 @@ async function handlePushTest(request, env, cors) {
   }
   await rlSet(env, rlKey, 15);
   const payload = {
-    title: '🐜 アントフロー テスト通知',
+    title: '🐜 ありんこ王国 テスト通知',
     body: '通知がばっちり届いてるよ！イベントや新ステージもお知らせするね♪',
     url: './',
     tag: 'antflow-test',

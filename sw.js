@@ -1,5 +1,5 @@
 // File: sw.js
-// アントフロー 通知専用 Service Worker（fetch キャッシュは行わず、既存の更新検知をそのまま維持する）
+// ありんこ王国 通知専用 Service Worker（fetch キャッシュは行わず、既存の更新検知をそのまま維持する）
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

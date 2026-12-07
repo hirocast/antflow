@@ -2517,7 +2517,7 @@ function drawSingerCostume(g, u, key, t, singing) {
     g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#f43f5e'; ell(g, 0.46 * u, -0.82 * u, 0.065 * u, 0.065 * u); g.fill();
   } else if (key === 'home') {
-    // ホーム画面（ようこそアントフロー）：スカイブルー×ゴールドの歓迎バンドリーダー衣装＋指揮者キャップ
+    // ホーム画面（ようこそありんこ王国）：スカイブルー×ゴールドの歓迎バンドリーダー衣装＋指揮者キャップ
     g.fillStyle = '#0ea5e9'; g.strokeStyle = '#0369a1'; g.lineWidth = lw;
     g.beginPath();
     g.moveTo(-0.88 * u, 0.04 * u); g.quadraticCurveTo(-0.22 * u, -0.14 * u, 0.28 * u, 0.02 * u);
