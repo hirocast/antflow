@@ -4416,6 +4416,9 @@ function showClear() {
       fedFood = Math.max(0, fedFood - save.food);
     }
     if (save.qlv > qBeforeLv) {
+      const qUpJ = save.qlv - qBeforeLv;
+      save.jewels = (save.jewels || 0) + qUpJ;
+      qGains.push('💎 ジュエル +' + qUpJ + '個');
       ROOMS.forEach(r => { if (r[0] > qBeforeLv && r[0] <= save.qlv) qGains.push(r[1] + r[2]); });
       Q_PERKS.forEach(p => { if (p[0] > qBeforeLv && p[0] <= save.qlv) qGains.push(p[1]); });
       if (typeof QUEEN_STORY_LVS !== 'undefined') {
@@ -5882,6 +5885,10 @@ function openPartyLvUpModal(opts) {
   }
 
   const allLogLines = diff.logLines.slice();
+  if (qAfter > qBefore) {
+    const qUpJ = qAfter - qBefore;
+    allLogLines.unshift({ kind: 'jewel', html: '💎 女王LvUPボーナス：<b>ジュエル +' + qUpJ + '個</b>', pill: '💎+' + qUpJ });
+  }
   const logEl = $('#lvUpLog');
   logEl.style.display = allLogLines.length ? '' : 'none';
   logEl.innerHTML = allLogLines.map(ln =>
@@ -6064,6 +6071,7 @@ function doFeed(all) {
   save.qexp += amt; save.food -= amt;
   while (save.qlv < Q_MAX && save.qexp >= qNeed(save.qlv)) { save.qexp -= qNeed(save.qlv); save.qlv++; }
   if (save.qlv >= Q_MAX) save.qexp = 0;
+  if (save.qlv > before) save.jewels = (save.jewels || 0) + (save.qlv - before);
   persist();
   G.qBounce = 1; bounceQueenStage(); Sound.albumIn(); haptic(15);
   const newStoryLvs = [];
