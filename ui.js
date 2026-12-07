@@ -4448,9 +4448,9 @@ function showClear() {
   const ts = totalStars();
   while (Math.floor(ts / 10) > save.road) {
     save.road++;
-    const tk = save.road % 3 === 0;
-    if (tk) save.tickets++;
-    lines.push(['⭐ スターロード ' + save.road * 10 + '★' + (tk ? '（🎟️+1）' : ''), 100]);
+    const sr = starRoadReward(save.road);
+    if (sr.tk) save.tickets++;
+    lines.push(['⭐ スターロード ' + save.road * 10 + '★' + (sr.tk ? '（🎟️+1）' : ''), sr.coins]);
   }
   const total = lines.reduce((a, l) => a + l[1], 0);
   const LINE_ORDER = ['クリア', 'はじめてのクリア', 'タイム', 'はじめての★★★', '🏆', '⚔️', '👑', '⚡', '🔥', '🧠', '🪙', 'もどす', 'さいだい', 'フィーバー', '金の', 'ナイス', '⭐', '女王'];
@@ -5119,8 +5119,8 @@ function pickNextGoal() {
   const starNeed = (save.road + 1) * 10 - ts;
   if (starNeed > 0 && starNeed <= 3) {
     const curS = ts - save.road * 10;
-    const nextTk = (save.road + 1) % 3 === 0;
-    return { ico: '⭐', left: 'スターロードまで あと' + starNeed + '★！', right: nextTk ? '🪙100＋🎟️' : '🪙100', pct: Math.round(curS / 10 * 100), go: 'mis' };
+    const sr = starRoadReward(save.road + 1);
+    return { ico: '⭐', left: 'スターロードまで あと' + starNeed + '★！', right: '🪙' + sr.coins + (sr.tk ? '＋🎟️' : ''), pct: Math.round(curS / 10 * 100), go: 'mis' };
   }
   if (bestMis) {
     return { ico: '📋', left: bestMis.d.t + '（あと' + bestMis.rem + '）', right: '🪙' + bestMis.d.r, pct: Math.round(bestMis.pct * 100), go: 'mis' };
@@ -6327,9 +6327,15 @@ function renderMissions() {
       '<div class="abar"><i style="width:' + (100 * p / d.n) + '%"></i></div><small>' + p + ' / ' + d.n + '</small></div>';
   }).join('');
   $('#misBonus').textContent = '3つぜんぶ達成で 🪙500＋🎟️1' + (save.mis.bonus ? '（うけとりずみ！）' : '') + '　ミッションは毎日かわるよ';
-  const ts = totalStars(), base = save.road * 10, nxt = base + 10;
-  $('#roadBox').innerHTML = '<p>いまの★ <b>' + ts + '</b> こ ／ つぎのごほうび ' + nxt + '★（🪙100' + ((save.road + 1) % 3 === 0 ? '＋🎟️' : '') + '）</p>' +
+  const ts = totalStars(), base = save.road * 10, nxt = base + 10, sr = starRoadReward(save.road + 1);
+  $('#roadBox').innerHTML = '<p>いまの★ <b>' + ts + '</b> こ ／ つぎのごほうび ' + nxt + '★（🪙' + sr.coins + (sr.tk ? '＋🎟️' : '') + '）</p>' +
     '<div class="abar"><i style="width:' + clamp(100 * (ts - base) / 10, 0, 100) + '%"></i></div><p class="fine">ステージごとの最高★の合計</p>';
+}
+function starRoadReward(step) {
+  const s = Math.max(1, step | 0);
+  const tk = s % 3 === 0;
+  const coins = Math.min(1500, 500 + Math.floor((s - 1) / 3) * 100) + (tk ? 300 : 0);
+  return { coins, tk };
 }
 function openSkins(from) { G.metaFrom = from; G.skPrev = null; renderSkins(); showOv('skins'); }
 function renderSkins() {
