@@ -3679,10 +3679,10 @@ function applyLevel(id, L) {
   G.gold = pickGold(L);
   if (posOf(id) !== 1) G.firstSim = false;
   if (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && !isExp) { save.level = id; persist(); }
-  layout(); resetVisual();
   G.royalReq = (!L.custom && !G.firstSim && !G.dailyChallenge && !isRival && !isExp && typeof makeRoyalRequest === 'function')
     ? makeRoyalRequest(id, L, G.rc)
     : null;
+  layout(); resetVisual();
   G.clearShown = false; G.loading = false;
   G.oneColNotified = false; G.oneColT = 0; G.lpNotified = false; G.almostNotified = false; G.lastTapT = G.rt;
   if (typeof hideMicroGuide === 'function') hideMicroGuide(true);
