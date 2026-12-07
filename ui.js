@@ -3420,7 +3420,7 @@ function misAdd(k, v, out) {
   }
   if (!save.mis.bonus && save.mis.list.length && save.mis.list.every(m => m.done)) {
     save.mis.bonus = 1; save.tickets++;
-    lines.push(['📋 ミッションぜんぶ達成！（🎟️+1）', 100]);
+    lines.push(['📋 ミッションぜんぶ達成！（🎟️+1）', 500]);
   }
   if (out) out.push(...lines);
   else if (lines.length) {
@@ -6326,7 +6326,7 @@ function renderMissions() {
     return '<div class="mis' + (m.done ? ' done' : '') + '"><p><span>' + (m.done ? '✅ ' : '') + d.t + '</span><b>🪙' + d.r + '</b></p>' +
       '<div class="abar"><i style="width:' + (100 * p / d.n) + '%"></i></div><small>' + p + ' / ' + d.n + '</small></div>';
   }).join('');
-  $('#misBonus').textContent = '3つぜんぶ達成で 🪙100＋🎟️1' + (save.mis.bonus ? '（うけとりずみ！）' : '') + '　ミッションは毎日かわるよ';
+  $('#misBonus').textContent = '3つぜんぶ達成で 🪙500＋🎟️1' + (save.mis.bonus ? '（うけとりずみ！）' : '') + '　ミッションは毎日かわるよ';
   const ts = totalStars(), base = save.road * 10, nxt = base + 10;
   $('#roadBox').innerHTML = '<p>いまの★ <b>' + ts + '</b> こ ／ つぎのごほうび ' + nxt + '★（🪙100' + ((save.road + 1) % 3 === 0 ? '＋🎟️' : '') + '）</p>' +
     '<div class="abar"><i style="width:' + clamp(100 * (ts - base) / 10, 0, 100) + '%"></i></div><p class="fine">ステージごとの最高★の合計</p>';
@@ -7992,7 +7992,7 @@ const LESSONS = {
     { delay: 0.3, at: '#bFeed', queen: true, t: '<b>🍬ごはんをあげよう！</b><br>Lvアップで便利な特技がふえるわ' }
   ] },
   missions: { ov: 'missions', steps: () => [
-    { delay: 0.25, at: '#misList', t: '<b>📋 毎日3つの目標！</b><br>ぜんぶ達成で<b>🪙100＋🎟️ガチャ券</b>' }
+    { delay: 0.25, at: '#misList', t: '<b>📋 毎日3つの目標！</b><br>ぜんぶ達成で<b>🪙500＋🎟️ガチャ券</b>' }
   ] },
   skins: { ov: 'skins', steps: () => [
     { delay: 0.25, at: '#skGrid', t: '<b>🎀 見た目＋特技つき！</b><br>おたからばこで新しいアリを集めよう' }
