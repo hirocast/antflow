@@ -423,8 +423,10 @@ const SIDE_MIN = 1.08;
 const q4 = v => Math.floor(v * 4) / 4;
 // 箱の大きさ h のトレイに最低限必要な高さ（手前の箱＋うしろに4つ重ねて計5つ見せる）
 const trayNeed = h => Math.round(h * 2.18 + 22);
-// 画面下部のトースト専用ゾーンの高さ（ステージブロックや待機箱に被らない余白）
-const TOAST_ZONE_H = 40;
+// 盤面の上（おねだりリボンの下）に確保する1行分のトースト専用ゾーンの高さ
+const TOAST_ZONE_H = 38;
+// 画面下部（フッターの無料・コインバッジ分）の最小マージン
+const TRAY_BOT_PAD = 12;
 // 盤面の上に表示するリボン（おねだり・挑戦状・特別ルール・遠征）の確保高さ
 function stageRibbonHeight() {
   if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) return 34;
@@ -435,24 +437,24 @@ function stageRibbonHeight() {
 }
 // スロットの大きさ s の列に必要な高さ（箱からのぞくアリの頭もふくむ）
 const rowNeed = s => Math.round(s * 1.4 + 8);
-// たて長：上から「（リボン）」「絵」「スロット＋巣穴（横ならび）」「シンガー」「トレイ」（上へ寄せてトレイをできるだけ広くする）
+// たて長：上から「（リボン）」「トースト帯」「絵」「スロット＋巣穴（横ならび）」「シンガー」「トレイ」
 function planTall(W, H, n) {
   const fp = framePad, cw = Math.min((CW - 16) / n, 120), g = clamp(CW * 0.02, 4, 10);
   const sMax = clamp((CW - 24 - g * 5) / (SLOT_COUNT + 2.2), 24, 62);
   const singerGap = clamp(CH * 0.045, 26, 34);
-  const ribH = stageRibbonHeight();
+  const ribH = stageRibbonHeight(), topZone = ribH + TOAST_ZONE_H;
   let h = clamp(Math.min(cw * 0.62, CH * 0.085), 32, 58), s = clamp(Math.min(sMax, CH * 0.078), 24, sMax);
   let trayH = trayNeed(h), rowH = rowNeed(s);
-  const avail = CH - trayH - rowH - singerGap - 8 - TOAST_ZONE_H - ribH;
+  const avail = CH - trayH - rowH - singerGap - TRAY_BOT_PAD - topZone;
   const raw = Math.min((CW - 4 - fp * 2) / (W + 2), (avail - fp * 2) / (H + 2));
   const c = clamp(q4(raw), 3, 46), frameW = (W + 2) * c + fp * 2, frameH = (H + 2) * c + fp * 2;
-  // 余った高さはスロット幅に少しだけ使い、残りはすべてトレイ（奥の箱表示）にまわす
+  // 余った高さはスロット幅に少しだけ使い、残りはすべてトレイにまわす
   let spare = avail - frameH;
   if (spare > 0) {
     const s2 = clamp(s + spare * 0.4 / 1.4, s, Math.max(s, sMax));
     s = s2; rowH = rowNeed(s);
   }
-  const top = 2 + ribH, rowTop = top + frameH + 6;
+  const top = 2 + topZone, rowTop = top + frameH + 6;
   const slotY = rowTop + s * 0.74 + 4, slotBot = slotY + s * 0.64;
   const nr = s * 0.5, nestW = nr * 4.4, slotsW = s * SLOT_COUNT + g * (SLOT_COUNT - 1), left = (CW - slotsW - g - nestW) / 2;
   return {
@@ -460,29 +462,29 @@ function planTall(W, H, n) {
     ox: (CW - frameW) / 2 + fp + c, oy: top + fp + c,
     slotCX: left + slotsW / 2, slotY,
     nestRoom: nr, nestX: left + slotsW + g + nestW / 2, nestY: rowTop + rowH / 2 + nr * 0.1,
-    trayTop: Math.min(CH - trayH - TOAST_ZONE_H, slotBot + singerGap), trayCX: CW / 2, panelL: 8, panelR: CW - 8
+    trayTop: Math.min(CH - trayH - TRAY_BOT_PAD, slotBot + singerGap), trayCX: CW / 2, panelL: 8, panelR: CW - 8
   };
 }
-// 横長：左に絵、右の操作エリアに 巣穴 → スロット → シンガー → トレイ（上へ寄せてトレイを広く）
+// 横長：左に絵（上にリボン＋トースト帯）、右の操作エリアに 巣穴 → スロット → シンガー → トレイ
 function planWide(W, H, n) {
   if (CW < CH * 1.1 || CW < 460) return null;
   const fp = framePad, pw = clamp(CW * 0.34, 240, 440), pl = CW - pw;
   const cw = Math.min((pw - 16) / n, 120), g = clamp(pw * 0.025, 4, 12);
   const singerGap = clamp(CH * 0.06, 28, 38);
-  const ribH = stageRibbonHeight();
+  const ribH = stageRibbonHeight(), topZone = ribH + TOAST_ZONE_H;
   const h = clamp(Math.min(cw * 0.62, CH * 0.12), 30, 58);
   const s = clamp(Math.min((pw - 24 - g * (SLOT_COUNT - 1)) / SLOT_COUNT, CH * 0.10), 24, 62);
-  const trayH = trayNeed(h), rowH = rowNeed(s), nr = clamp(Math.min(pw / 5, (CH - trayH - rowH - singerGap - 16 - TOAST_ZONE_H) / 2.6), 10, 40);
-  const raw = Math.min((pl - 12 - fp * 2) / (W + 2), (CH - 12 - fp * 2 - ribH) / (H + 2));
+  const trayH = trayNeed(h), rowH = rowNeed(s), nr = clamp(Math.min(pw / 5, (CH - trayH - rowH - singerGap - 16 - TRAY_BOT_PAD) / 2.6), 10, 40);
+  const raw = Math.min((pl - 12 - fp * 2) / (W + 2), (CH - 12 - fp * 2 - topZone) / (H + 2));
   const c = clamp(q4(raw), 3, 46), frameW = (W + 2) * c + fp * 2, frameH = (H + 2) * c + fp * 2;
   const nestY = 6 + nr * 1.4, rowTop = nestY + nr * 1.15 + 6;
   const slotY = rowTop + s * 0.74 + 4, slotBot = slotY + s * 0.64;
   return {
     side: true, raw, c, h, s, g, cw, pw,
-    ox: (pl - frameW) / 2 + fp + c, oy: Math.max(2 + ribH + fp + c, (CH - frameH - 8 + ribH) / 2 + fp + c),
+    ox: (pl - frameW) / 2 + fp + c, oy: Math.max(2 + topZone + fp + c, (CH - frameH - 8 + topZone) / 2 + fp + c),
     slotCX: pl + pw / 2, slotY,
     nestRoom: nr, nestX: pl + pw / 2, nestY,
-    trayTop: Math.min(CH - trayH - TOAST_ZONE_H, slotBot + singerGap), trayCX: pl + pw / 2, panelL: pl + 2, panelR: CW - 8
+    trayTop: Math.min(CH - trayH - TRAY_BOT_PAD, slotBot + singerGap), trayCX: pl + pw / 2, panelL: pl + 2, panelR: CW - 8
   };
 }
 function layout() {
@@ -506,6 +508,11 @@ function layout() {
   // 横ならびのときは、下のボタンを右の操作エリアの下に寄せる（高さは変えないので、レイアウトが行ったり来たりしない）
   document.body.classList.toggle('wide', boardSide);
   document.body.style.setProperty('--pw', P.pw + 'px');
+  const boardTop = oy - cs - framePad;
+  const toastY = Math.round(r.top + Math.max(16, boardTop - TOAST_ZONE_H / 2 - 4));
+  const toastX = Math.round(r.left + (boardSide ? bcx() : CW / 2));
+  document.documentElement.style.setProperty('--toast-y', toastY + 'px');
+  document.documentElement.style.setProperty('--toast-x', toastX + 'px');
   antCache.clear();
   boxCache.clear();
   numCache.clear();
@@ -1525,7 +1532,7 @@ function drawZz(x, y, sz, g) {
   g.fillStyle = '#8a6244'; g.font = fnt(900, r * 1.1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('z', x, y + bob);
 }
 function renderTrayTo(g, needHc) {
-  const trayBot = CH - TOAST_ZONE_H - 4;
+  const trayBot = CH - TRAY_BOT_PAD;
   const L = panelL, TW = panelR - panelL, gk = trayTop + '|' + trayBot;
   if (!trayGrad || trayGradKey !== gk) {
     trayGradKey = gk;
@@ -2894,7 +2901,7 @@ function drawStageRibbons() {
   const mx = bcx();
   const ribH = stageRibbonHeight();
   const boardTop = oy - cs - framePad;
-  const topY = ribH > 0 ? Math.max(3, boardTop - ribH + 2) : (oy >= 34 ? Math.max(4, oy - 28) : 6);
+  const topY = ribH > 0 ? Math.max(2, boardTop - TOAST_ZONE_H - ribH) : 4;
   ctx.save();
   // 1) 挑戦状ゴースト対戦バー
   if (G.rivalChallenge && G.rivalChallenge.levelId === G.levelId) {
