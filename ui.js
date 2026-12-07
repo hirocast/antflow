@@ -7176,14 +7176,16 @@ function updateTimer() {
   }
 }
 const tipState = { msg: '', timer: 0, lockUntil: 0, deferTimer: 0, bound: false };
-// プレイ中のトースト・マイクロガイド・ヒントは同時に1つだけ表示（2重重なりを防止）
+// プレイ中のトースト・マイクロガイド・ヒント・コーチは同時に1つだけ表示（2重重なりを防止）
 function syncToastSlot() {
-  const tEl = $('#toast'), tipEl = $('#tip');
+  const tEl = $('#toast'), tipEl = $('#tip'), coachEl = $('#afCoach');
   const mgEl = (typeof _mgState !== 'undefined' && _mgState) ? _mgState.el : null;
   const mgActive = !!(typeof _mgState !== 'undefined' && _mgState && _mgState.active && mgEl && mgEl.classList.contains('on'));
   const toastOn = !!(tEl && tEl.classList.contains('show') && !tEl.classList.contains('ov-top'));
-  if (mgEl) mgEl.classList.toggle('suppressed', toastOn || !!G.overlay || !!G.pendingWin);
-  if (tipEl) tipEl.classList.toggle('suppressed', toastOn || mgActive || !!G.overlay || !!G.pendingWin || !!G.pendingJam || (typeof Tut !== 'undefined' && Tut.blocking && Tut.blocking()));
+  const coachOn = !!(coachEl && !coachEl.hidden && coachEl.classList.contains('is-visible'));
+  if (coachEl) coachEl.classList.toggle('suppressed', toastOn || !!G.overlay || !!G.pendingWin);
+  if (mgEl) mgEl.classList.toggle('suppressed', toastOn || coachOn || !!G.overlay || !!G.pendingWin);
+  if (tipEl) tipEl.classList.toggle('suppressed', toastOn || coachOn || mgActive || !!G.overlay || !!G.pendingWin || !!G.pendingJam || (typeof Tut !== 'undefined' && Tut.blocking && Tut.blocking()));
 }
 function foldTip(fold) {
   const el = $('#tip');

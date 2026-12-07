@@ -19,14 +19,14 @@
   function ensureCoachEl() {
     var el = document.getElementById('afCoach');
     if (el) return el;
-    var stage = document.getElementById('stage');
-    if (!stage) return null;
+    var host = document.body || document.getElementById('stage');
+    if (!host) return null;
     el = document.createElement('div');
     el.id = 'afCoach';
     el.className = 'af-coach';
     el.setAttribute('aria-live', 'polite');
     el.hidden = true;
-    stage.appendChild(el);
+    host.appendChild(el);
     return el;
   }
 
@@ -48,6 +48,7 @@
     el.hidden = false;
     requestAnimationFrame(function () {
       el.classList.add('is-visible');
+      if (typeof syncToastSlot === 'function') syncToastSlot();
     });
     if (durationMs > 0) {
       coachTimer = setTimeout(hideCoach, durationMs);
@@ -60,6 +61,7 @@
     clearTimeout(coachTimer);
     clearTimeout(hideTimer);
     el.classList.remove('is-visible');
+    if (typeof syncToastSlot === 'function') syncToastSlot();
     hideTimer = setTimeout(function () {
       el.hidden = true;
     }, 240);

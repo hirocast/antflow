@@ -421,8 +421,8 @@ let trayGrad = null, trayGradKey = '', trayCacheKey = '', nestCache = null, slot
    両方を計算して、横長のほうが絵が SIDE_MIN 倍以上大きくなるときだけ横長にする */
 const SIDE_MIN = 1.08;
 const q4 = v => Math.floor(v * 4) / 4;
-// 箱の大きさ h のトレイに最低限必要な高さ（手前の箱＋うしろに5つ重ねてのぞかせる）
-const trayNeed = h => Math.round(h * 2.55 + 22);
+// 箱の大きさ h のトレイに最低限必要な高さ（手前の箱＋うしろに4つ重ねて計5つ見せる）
+const trayNeed = h => Math.round(h * 2.18 + 22);
 // スロットの大きさ s の列に必要な高さ（箱からのぞくアリの頭もふくむ）
 const rowNeed = s => Math.round(s * 1.4 + 8);
 // たて長：上から「絵」「スロット＋巣穴（横ならび）」「シンガー」「トレイ」（上へ寄せてトレイをできるだけ広くする）
