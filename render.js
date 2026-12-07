@@ -423,6 +423,8 @@ const SIDE_MIN = 1.08;
 const q4 = v => Math.floor(v * 4) / 4;
 // 箱の大きさ h のトレイに最低限必要な高さ（手前の箱＋うしろに4つ重ねて計5つ見せる）
 const trayNeed = h => Math.round(h * 2.18 + 22);
+// 画面下部のトースト専用ゾーンの高さ（ステージブロックや待機箱に被らない余白）
+const TOAST_ZONE_H = 40;
 // スロットの大きさ s の列に必要な高さ（箱からのぞくアリの頭もふくむ）
 const rowNeed = s => Math.round(s * 1.4 + 8);
 // たて長：上から「絵」「スロット＋巣穴（横ならび）」「シンガー」「トレイ」（上へ寄せてトレイをできるだけ広くする）
@@ -432,7 +434,7 @@ function planTall(W, H, n) {
   const singerGap = clamp(CH * 0.045, 26, 34);
   let h = clamp(Math.min(cw * 0.62, CH * 0.085), 32, 58), s = clamp(Math.min(sMax, CH * 0.078), 24, sMax);
   let trayH = trayNeed(h), rowH = rowNeed(s);
-  const avail = CH - trayH - rowH - singerGap - 8;
+  const avail = CH - trayH - rowH - singerGap - 8 - TOAST_ZONE_H;
   const raw = Math.min((CW - 4 - fp * 2) / (W + 2), (avail - fp * 2) / (H + 2));
   const c = clamp(q4(raw), 3, 46), frameW = (W + 2) * c + fp * 2, frameH = (H + 2) * c + fp * 2;
   // 余った高さはスロット幅に少しだけ使い、残りはすべてトレイ（奥の箱表示）にまわす
@@ -449,7 +451,7 @@ function planTall(W, H, n) {
     ox: (CW - frameW) / 2 + fp + c, oy: top + fp + c,
     slotCX: left + slotsW / 2, slotY,
     nestRoom: nr, nestX: left + slotsW + g + nestW / 2, nestY: rowTop + rowH / 2 + nr * 0.1,
-    trayTop: Math.min(CH - trayH, slotBot + singerGap), trayCX: CW / 2, panelL: 8, panelR: CW - 8
+    trayTop: Math.min(CH - trayH - TOAST_ZONE_H, slotBot + singerGap), trayCX: CW / 2, panelL: 8, panelR: CW - 8
   };
 }
 // 横長：左に絵、右の操作エリアに 巣穴 → スロット → シンガー → トレイ（上へ寄せてトレイを広く）
@@ -460,7 +462,7 @@ function planWide(W, H, n) {
   const singerGap = clamp(CH * 0.06, 28, 38);
   const h = clamp(Math.min(cw * 0.62, CH * 0.12), 30, 58);
   const s = clamp(Math.min((pw - 24 - g * (SLOT_COUNT - 1)) / SLOT_COUNT, CH * 0.10), 24, 62);
-  const trayH = trayNeed(h), rowH = rowNeed(s), nr = clamp(Math.min(pw / 5, (CH - trayH - rowH - singerGap - 16) / 2.6), 10, 40);
+  const trayH = trayNeed(h), rowH = rowNeed(s), nr = clamp(Math.min(pw / 5, (CH - trayH - rowH - singerGap - 16 - TOAST_ZONE_H) / 2.6), 10, 40);
   const raw = Math.min((pl - 12 - fp * 2) / (W + 2), (CH - 12 - fp * 2) / (H + 2));
   const c = clamp(q4(raw), 3, 46), frameW = (W + 2) * c + fp * 2, frameH = (H + 2) * c + fp * 2;
   const nestY = 6 + nr * 1.4, rowTop = nestY + nr * 1.15 + 6;
@@ -470,7 +472,7 @@ function planWide(W, H, n) {
     ox: (pl - frameW) / 2 + fp + c, oy: (CH - frameH - 8) / 2 + fp + c,
     slotCX: pl + pw / 2, slotY,
     nestRoom: nr, nestX: pl + pw / 2, nestY,
-    trayTop: Math.min(CH - trayH, slotBot + singerGap), trayCX: pl + pw / 2, panelL: pl + 2, panelR: CW - 8
+    trayTop: Math.min(CH - trayH - TOAST_ZONE_H, slotBot + singerGap), trayCX: pl + pw / 2, panelL: pl + 2, panelR: CW - 8
   };
 }
 function layout() {
@@ -1513,13 +1515,14 @@ function drawZz(x, y, sz, g) {
   g.fillStyle = '#8a6244'; g.font = fnt(900, r * 1.1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('z', x, y + bob);
 }
 function renderTrayTo(g, needHc) {
-  const L = panelL, TW = panelR - panelL, gk = trayTop + '|' + CH;
+  const trayBot = CH - TOAST_ZONE_H - 4;
+  const L = panelL, TW = panelR - panelL, gk = trayTop + '|' + trayBot;
   if (!trayGrad || trayGradKey !== gk) {
     trayGradKey = gk;
-    trayGrad = ctx.createLinearGradient(0, trayTop, 0, CH);
+    trayGrad = ctx.createLinearGradient(0, trayTop, 0, trayBot);
     trayGrad.addColorStop(0, '#fff5dc'); trayGrad.addColorStop(0.55, '#fae0ad'); trayGrad.addColorStop(1, '#efc27c');
   }
-  const th = CH - trayTop - 8;
+  const th = trayBot - trayTop;
   g.fillStyle = 'rgba(92,52,22,.24)'; roundRect(g, L, trayTop + 5, TW, th + 2, 22); g.fill();
   g.fillStyle = trayGrad; roundRect(g, L, trayTop, TW, th, 22); g.fill();
   g.strokeStyle = '#b97a38'; g.lineWidth = 2.6; g.stroke();
@@ -1530,7 +1533,7 @@ function renderTrayTo(g, needHc) {
   ell(g, L + 12, trayTop + 3, 7.5, 3.8, -0.45); g.fill();
   ell(g, L + TW - 12, trayTop + 3, 7.5, 3.8, 0.45); g.fill();
   let maxShow = 1;
-  while (maxShow < TRAY_MAX && trayHeadY + (TY[maxShow] + 0.41 * TSC[maxShow]) * headSize <= CH - 12) maxShow++;
+  while (maxShow < TRAY_MAX && trayHeadY + (TY[maxShow] + 0.41 * TSC[maxShow]) * headSize <= trayBot - 4) maxShow++;
   for (let j = 0; j < G.s.cols.length; j++) {
     const col = G.s.cols[j], h = G.s.heads[j], rest = col.length - h;
     let x = trayX(j);
