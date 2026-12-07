@@ -14,11 +14,11 @@
     '#616161', '#1de9b6', '#f48fb1', '#a1887f', '#90caf9', '#fff59d'
   ];
   const ITEMS = [
-    { id: 'multi',  mark: '+2球', name: 'マルチボール',     color: '#7ddcff', weight: 35 },
-    { id: 'wide',   mark: '幅',   name: 'ワイドバー',       color: '#a8ed9c', weight: 27 },
-    { id: 'bomb',   mark: '爆',   name: 'ボム弾（周囲破壊）', color: '#ff9e6d', weight: 16 },
-    { id: 'shield', mark: '盾',   name: 'バリア（1回防御）',  color: '#b8a6ff', weight: 12 },
-    { id: 'bonus',  mark: '+100', name: 'ボーナス +100点',  color: '#ffb7e1', weight: 10 }
+    { id: 'multi',  mark: '+2球', name: 'マルチボール',     color: '#7ddcff', weight: 60 },
+    { id: 'wide',   mark: '幅',   name: 'ワイドバー',       color: '#a8ed9c', weight: 15 },
+    { id: 'bomb',   mark: '爆',   name: 'ボム弾（周囲破壊）', color: '#ff9e6d', weight: 11 },
+    { id: 'shield', mark: '盾',   name: 'バリア（1回防御）',  color: '#b8a6ff', weight: 8 },
+    { id: 'bonus',  mark: '+100', name: 'ボーナス +100点',  color: '#ffb7e1', weight: 6 }
   ];
 
   const CSS = `
@@ -589,9 +589,10 @@
 
     function drop(cell) {
       dryHits++;
-      if (items.length >= 4 || clock - lastDrop < 0.25 ||
-          (dryHits < 13 && Math.random() >= 0.11)) return;
-      let roll = Math.random() * 100;
+      if (items.length >= 6 || clock - lastDrop < 0.15 ||
+          (dryHits < 9 && Math.random() >= 0.16)) return;
+      const totalWeight = ITEMS.reduce((sum, item) => sum + item.weight, 0);
+      let roll = Math.random() * totalWeight;
       let def = ITEMS[ITEMS.length - 1];
       for (const item of ITEMS) {
         roll -= item.weight;
