@@ -847,21 +847,69 @@ function pickCube(a) {
   }
 }
 const NEST_CHEERS = [
-  'わーい！🎉', 'やったー！✨', 'おかえりー！', 'ばんざーい！🎊',
-  'おめでとー！👑', 'すごいすごい！', 'かんせいー！', 'やったねっす！', 'サイコー！✨'
+  '今日はパーティだー！🎉', 'ごちそうだー！🍰', 'うたえや おどれや！🎵', 'おまつりの はじまりだー！🎊',
+  'かんぱーい！🥂', 'みんなで おいわいだー！🎂', 'パレードだー！🎺', 'はくしゅ かっさいー！👏',
+  'わーい！🎉', 'やったー！✨', 'ばんざーい！🎊', 'おめでとー！👑',
+  'おかえりー！', 'おかえりなさいっす！', 'さいごの キャンディだー！🍬', 'ついに かんせいー！✨',
+  'だいせいこう！🌟', 'みんな ありがとうー！', 'すごい すごいー！', 'さすが ありんこ隊！',
+  'やったねっす！', 'サイコー！🎊', 'じょおうさまも おおよろこび！👑', 'あま〜い！しあわせー！🍭',
+  'おうこく いちばんの ヒーロー！', 'キラキラ いっぱい！✨', 'すあなが にぎやかだー！', 'ちょう たのしいー！',
+  'きょうは とくべつな ひ！🌟', 'やったぜ ありんこおうこく！', 'おつかれさまー！💐', 'つぎも がんばろうね！'
 ];
+let _nestCheerBag = [];
+function nextNestCheer() {
+  if (!_nestCheerBag.length) {
+    _nestCheerBag = NEST_CHEERS.slice();
+    for (let i = _nestCheerBag.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = _nestCheerBag[i]; _nestCheerBag[i] = _nestCheerBag[j]; _nestCheerBag[j] = tmp;
+    }
+  }
+  return _nestCheerBag.pop();
+}
 function spawnNestCheer(count = 1) {
+  const boardW = G.s ? G.s.W * cs : CW * 0.7;
+  const boardH = G.s ? G.s.H * cs : CH * 0.5;
+  const minX = Math.max(58, Math.min(ox + 20, CW * 0.14));
+  const maxX = Math.min(CW - 58, Math.max(ox + boardW - 20, CW * 0.86));
+  const minY = Math.max(48, oy + boardH * 0.14);
+  const maxY = Math.min(CH - 26, Math.max(oy + boardH * 0.92, nestY - nestR * 0.35));
+  const spanX = Math.max(40, maxX - minX);
+  const spanY = Math.max(60, maxY - minY);
+  const normX = Math.max(105, CW * 0.26);
+  const normY = 44;
   for (let i = 0; i < count; i++) {
-    if (G.bubbles.length >= 7) break;
+    if (G.bubbles.length >= 8) break;
+    const cands = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const fx = (c + 0.15 + Math.random() * 0.7) / 3;
+        const fy = (r + 0.15 + Math.random() * 0.7) / 3;
+        cands.push({ x: minX + fx * spanX, y: minY + fy * spanY });
+      }
+    }
+    cands.push({
+      x: clamp(nestX + (Math.random() - 0.5) * Math.max(nestR * 3.2, spanX * 0.45), minX, maxX),
+      y: clamp(nestY - nestR * (0.55 + Math.random() * 0.55), minY, maxY)
+    });
+    const scored = cands.map(p => {
+      let minD = 999;
+      for (let j = 0; j < G.bubbles.length; j++) {
+        const b = G.bubbles[j];
+        const bk = b.t / b.life;
+        const bw = b.pos ? { x: b.pos.x, y: b.pos.y - bk * (b.pos.rise || 22) } : toW(b.a.x, b.a.y);
+        const d = Math.hypot((p.x - bw.x) / normX, (p.y - bw.y) / normY);
+        if (d < minD) minD = d;
+      }
+      return { p, d: minD };
+    });
+    scored.sort((a, b) => b.d - a.d);
+    const chosen = scored[Math.random() < 0.7 ? 0 : Math.min(1, scored.length - 1)].p;
     G.bubbles.push({
-      pos: {
-        x: nestX + (Math.random() - 0.5) * nestR * 2.3,
-        y: nestY - nestR * (0.65 + Math.random() * 0.55),
-        rise: 26 + Math.random() * 20
-      },
-      text: pick(NEST_CHEERS),
+      pos: { x: chosen.x, y: chosen.y, rise: 18 + Math.random() * 14 },
+      text: nextNestCheer(),
       t: 0,
-      life: 1.45 + Math.random() * 0.45,
+      life: 1.55 + Math.random() * 0.45,
       special: true
     });
   }
@@ -1825,16 +1873,19 @@ function drawFxLocal() {
     const sc = b.t < 0.15 ? easeOutBack(b.t / 0.15) : 1;
     const bw = Math.min(CW - 12, ctx.measureText(b.text).width + fsB * 1.25), bh = fsB * 1.7, by = -bh - fsB * 0.45;
     const cx = CW > bw + 12 ? clamp(w.x, 6 + bw / 2, CW - 6 - bw / 2) : CW / 2;
-    let yy = clamp(b.pos ? w.y : (w.y - antU * 1.9), 6 - by, Math.max(6 - by, CH - 8));
-    for (let tries = 0; tries < 4; tries++) {
+    const minYY = 6 - by, maxYY = Math.max(minYY, CH - 8);
+    let yy = clamp(b.pos ? w.y : (w.y - antU * 1.9), minYY, maxYY);
+    for (let tries = 0; tries < 8; tries++) {
       const l = cx - bw / 2, r = cx + bw / 2, t = yy + by, bot = t + bh;
-      const hit = placed.find(p => l < p.r + 4 && r > p.l - 4 && t < p.b + 4 && bot > p.t - 4);
+      const hit = placed.find(p => l < p.r + 6 && r > p.l - 6 && t < p.b + 6 && bot > p.t - 6);
       if (!hit) break;
-      yy = Math.max(6 - by, hit.t - (by + bh) - 5);
+      const upY = hit.t - (by + bh) - 6;
+      if (upY >= minYY) yy = upY;
+      else yy = Math.min(maxYY, hit.b - by + 6);
     }
-    const topY = Math.max(yy, 6 - by) + by;
+    const topY = Math.max(yy, minYY) + by;
     placed.push({ l: cx - bw / 2, r: cx + bw / 2, t: topY, b: topY + bh });
-    paintBubble(ctx, w.x, yy, b.text, fsB, sc, k > 0.8 ? (1 - k) / 0.2 : 1, b.special);
+    paintBubble(ctx, cx, yy, b.text, fsB, sc, k > 0.8 ? (1 - k) / 0.2 : 1, b.special);
   }
 }
 function drawPopups() {
