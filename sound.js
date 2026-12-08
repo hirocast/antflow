@@ -16,7 +16,7 @@ const Sound = {
         const c = this.ctx = new AC();
         this.master = c.createGain(); this.master.gain.value = 0.88;
         const comp = c.createDynamicsCompressor();
-        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.2; comp.attack.value = 0.005; comp.release.value = 0.22;
+        comp.threshold.value = -9; comp.knee.value = 14; comp.ratio.value = 2.2; comp.attack.value = 0.006; comp.release.value = 0.12;
         this.master.connect(comp); comp.connect(c.destination);
         // 温かく奥行きのあるホール残響（プリディレイ＋高域減衰付き。モバイルでは軽量長さに自動調整）
         const liteAudio = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -37,7 +37,7 @@ const Sound = {
         this.buildBgmBus();
         this.applyVol(true);
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state !== 'running') this.ctx.resume();
       const inBgmMaker = typeof G !== 'undefined' && (G.overlay === 'bgm' || G.overlay === 'bgm-gal' || G.overlay === 'bgm-builtin' || G.overlay === 'bgm-posthelp' || G.overlay === 'jukebox');
       if (save.settings.bgm && !inBgmMaker) this.startBgm();
     } catch (e) { /* 音声非対応 */ }
@@ -597,13 +597,54 @@ const Sound = {
       if (!this.walkTimer) this.walkTimer = setTimeout(() => { this.walkTimer = null; if (this.walkV === 0) this.stopWalk(); }, 1200);
     }
   },
-  muffle(on) { if (this.musF && this.ctx) this.musF.frequency.setTargetAtTime(on ? 600 : this.MUS_LP, this.ctx.currentTime, 0.2); },
-  // クリア演出中はBGMを小さくし、sec秒後に元へ戻す
+  muffle(on) {
+    if (!this.musF || !this.ctx) return;
+    const f = this.musF.frequency, t = this.ctx.currentTime;
+    try {
+      f.cancelScheduledValues(t);
+      f.setValueAtTime(f.value, t);
+      f.setTargetAtTime(on ? 600 : this.MUS_LP, t, 0.16);
+    } catch (e) { f.value = on ? 600 : this.MUS_LP; }
+  },
+  // クリア演出中はBGMを小さくし、sec秒後に元へ戻す（iOS WebKit で低いまま張り付かないようタイマー併用）
+  _duckTimer: null,
+  _duckUntil: 0,
   duck(sec) {
-    if (!this.musDuck) return;
+    if (!this.musDuck || !this.ctx) return;
     const g = this.musDuck.gain, t = this.ctx.currentTime;
-    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
-    g.setTargetAtTime(0.18, t, 0.06); g.setTargetAtTime(1, t + sec, 0.5);
+    const dur = Math.max(0.2, Number(sec) || 1.2);
+    this._duckUntil = Date.now() + dur * 1000;
+    if (this._duckTimer) { clearTimeout(this._duckTimer); this._duckTimer = null; }
+    try {
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(Math.max(0.18, Math.min(1, g.value || 1)), t);
+      g.linearRampToValueAtTime(0.22, t + 0.1);
+      g.setValueAtTime(0.22, t + dur);
+      g.linearRampToValueAtTime(1, t + dur + 0.55);
+    } catch (e) { g.value = 1; }
+    this._duckTimer = setTimeout(() => { this._duckTimer = null; this.unduck(false); }, Math.round((dur + 0.65) * 1000));
+  },
+  unduck(now) {
+    if (this._duckTimer) { clearTimeout(this._duckTimer); this._duckTimer = null; }
+    this._duckUntil = 0;
+    if (!this.musDuck || !this.ctx) return;
+    const g = this.musDuck.gain, t = this.ctx.currentTime;
+    try {
+      g.cancelScheduledValues(t);
+      if (now) { g.setValueAtTime(1, t); }
+      else {
+        g.setValueAtTime(Math.max(0.18, Math.min(1, g.value || 1)), t);
+        g.linearRampToValueAtTime(1, t + 0.18);
+      }
+    } catch (e) { g.value = 1; }
+  },
+  restoreAudio() {
+    if (!this.ctx) return;
+    try {
+      if (this.ctx.state !== 'running') this.ctx.resume();
+    } catch (e) { /* ignore */ }
+    if (!this._duckUntil || Date.now() >= this._duckUntil) this.unduck(true);
+    this.applyVol(true);
   },
   bgmKey: 'samba',
   sceneKey: 'home',
@@ -615,7 +656,9 @@ const Sound = {
     this.jukeboxActive = true;
     this.init();
     if (!this.ctx) return;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume();
+    this.unduck(true);
+    this.muffle(false);
     this.feverOn = false;
     this.sceneKey = key || 'samba';
     this._playingKey = this.sceneKey;
@@ -640,6 +683,7 @@ const Sound = {
   setScene(key) {
     const next = key || null;
     this.sceneKey = next;
+    if (next !== 'result') this.unduck(false);
     const ef = this.activeKey();
     if (this._playingKey !== ef) {
       this._playingKey = ef;

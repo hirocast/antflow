@@ -3998,6 +3998,8 @@ function abandonRunOnHome() {
   }
   if (typeof hideMicroGuide === 'function') hideMicroGuide(true);
   if (typeof Sound !== 'undefined' && Sound.walk) Sound.walk(0);
+  if (typeof Sound !== 'undefined' && Sound.muffle) Sound.muffle(false);
+  if (typeof Sound !== 'undefined' && Sound.unduck) Sound.unduck(false);
 }
 function showOv(name) {
   resetRootScroll();
@@ -4051,6 +4053,7 @@ function hideOv() {
   collapseHomeHist();
   G.overlay = null;
   if (window.AF_FX && window.AF_FX.stopHeroAmbient) window.AF_FX.stopHeroAmbient();
+  if (typeof Sound.muffle === 'function') Sound.muffle(false);
   if (typeof Sound.setScene === 'function') Sound.setScene(G.triumphOn ? 'triumph' : null);
   if (G.level) G.bgmBanner = save.settings.bgm !== false ? { title: Sound.bgmTitle(), t0: null } : null;
   pushCrumb('play' + (G.level ? '(Lv.' + posOf(G.levelId) + (G.level.custom ? '/自作' : '') + ')' : ''));
@@ -9547,7 +9550,11 @@ if ($('#mascot')) $('#mascot').addEventListener('click', onMascotTap);
 if ($('#afHeroAnt')) $('#afHeroAnt').addEventListener('click', onMascotTap);
 document.addEventListener('visibilitychange', () => {
   lastT = performance.now();
-  if (Sound.ctx) { if (document.hidden) Sound.ctx.suspend(); else Sound.ctx.resume(); }
+  if (Sound.ctx) {
+    if (document.hidden) Sound.ctx.suspend();
+    else if (typeof Sound.restoreAudio === 'function') Sound.restoreAudio();
+    else Sound.ctx.resume();
+  }
   if (document.hidden) {
     notifyHeartSchedule(true);
   } else {
