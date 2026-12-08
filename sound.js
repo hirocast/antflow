@@ -14,12 +14,24 @@ const Sound = {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         const c = this.ctx = new AC();
-        this.master = c.createGain(); this.master.gain.value = 0.88;
-        const comp = c.createDynamicsCompressor();
-        comp.threshold.value = -9; comp.knee.value = 14; comp.ratio.value = 2.2; comp.attack.value = 0.006; comp.release.value = 0.12;
-        this.master.connect(comp); comp.connect(c.destination);
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        this.master = c.createGain(); this.master.gain.value = isMobile ? 0.68 : 0.78;
+        // iPhone等の小型スピーカー保護リミッター発動を防ぐため超低域を軽くカットし、
+        // DynamicsCompressorNode（WebKitのポンピング／自動メイクアップ原因）の代わりに
+        // ポンピングゼロのソフトリミッターで出力を常に 0dBFS 未満（約 -2.8dBFS 上限）に安定させる
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = isMobile ? 95 : 40; hp.Q.value = 0.5;
+        const limiter = c.createWaveShaper();
+        const cn = 2048, curve = new Float32Array(cn);
+        for (let i = 0; i < cn; i++) {
+          const x = (i * 2) / (cn - 1) - 1;
+          curve[i] = 0.88 * Math.tanh(x * 1.15);
+        }
+        limiter.curve = curve;
+        limiter.oversample = isMobile ? 'none' : '2x';
+        this.master.connect(hp); hp.connect(limiter); limiter.connect(c.destination);
         // 温かく奥行きのあるホール残響（プリディレイ＋高域減衰付き。モバイルでは軽量長さに自動調整）
-        const liteAudio = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const liteAudio = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || isMobile;
         this.verb = c.createConvolver(); this.verb.buffer = this.impulse(liteAudio ? 0.85 : 2.1, 2.8);
         const wet = c.createGain(); wet.gain.value = 0.22;
         this.verb.connect(wet); wet.connect(this.master);
@@ -319,22 +331,21 @@ const Sound = {
   // 最後のブロック（キャンディ）を取った瞬間の豪華なフィニッシュ効果音
   lastPickGrand() {
     if (!this.ok()) return;
-    const c = this.ctx, t = c.currentTime;
     // 1. 重厚なティンパニ＆シンバルの幕開け
-    this.tone(92, 0.48, { glide: 0.52, vol: 0.36 });
-    this.noise(0, 0.55, 0.055, 480, 'lowpass', 0.7);
-    this.orchCymbal(t + 0.02, 1.35, 0.055, false);
+    this.tone(110, 0.45, { glide: 0.58, vol: 0.28 });
+    this.noise(0, 0.45, 0.045, 520, 'lowpass', 0.7);
+    this.noise(0.02, 1.1, 0.042, 5200, 'highpass', 0.7);
     // 2. 壮大なブラスファンファーレ（タ・タ・ターーン！）
-    [0.02, 0.14].forEach(w => this.brass(392.0, w, 0.1, 0.08));
-    [261.63, 329.63, 392.0, 523.25].forEach(f => this.brass(f, 0.26, 1.25, 0.065));
-    [523.25, 659.25, 783.99, 1046.5].forEach(f => this.brass(f, 0.52, 1.35, 0.045));
+    [0.02, 0.14].forEach(w => this.brass(392.0, w, 0.1, 0.07));
+    [261.63, 329.63, 392.0, 523.25].forEach(f => this.brass(f, 0.26, 1.25, 0.055));
+    [523.25, 659.25, 783.99, 1046.5].forEach(f => this.brass(f, 0.52, 1.35, 0.04));
     // 3. キラキラ上昇するハープ＆マレットの祝福アルペジオ
     [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98].forEach((f, i) => {
-      this.mallet(f, 0.12 + i * 0.055, 0.075);
-      this.bell(f * 1.5, 0.16 + i * 0.055, 0.024, 0.55);
+      this.mallet(f, 0.12 + i * 0.055, 0.068);
+      this.bell(f * 1.5, 0.16 + i * 0.055, 0.022, 0.55);
     });
     // 4. 教会の鐘のような祝福の余韻
-    [523.25, 783.99, 1046.5].forEach((f, i) => this.orchBell(f, t + 0.42 + i * 0.12, 1.6, 0.05));
+    [523.25, 783.99, 1046.5].forEach((f, i) => this.bell(f, 0.42 + i * 0.12, 0.045, 1.55));
   },
   // 巣穴から湧き上がるたくさんのアリたちの喜ぶ声＆拍手
   nestCheer(big) {
@@ -600,11 +611,12 @@ const Sound = {
   muffle(on) {
     if (!this.musF || !this.ctx) return;
     const f = this.musF.frequency, t = this.ctx.currentTime;
+    const target = on ? 600 : this.MUS_LP;
     try {
       f.cancelScheduledValues(t);
-      f.setValueAtTime(f.value, t);
-      f.setTargetAtTime(on ? 600 : this.MUS_LP, t, 0.16);
-    } catch (e) { f.value = on ? 600 : this.MUS_LP; }
+      if (on) f.setTargetAtTime(target, t, 0.16);
+      else { f.setValueAtTime(target, t); f.value = target; }
+    } catch (e) { f.value = target; }
   },
   // クリア演出中はBGMを小さくし、sec秒後に元へ戻す（iOS WebKit で低いまま張り付かないようタイマー併用）
   _duckTimer: null,
@@ -617,12 +629,12 @@ const Sound = {
     if (this._duckTimer) { clearTimeout(this._duckTimer); this._duckTimer = null; }
     try {
       g.cancelScheduledValues(t);
-      g.setValueAtTime(Math.max(0.18, Math.min(1, g.value || 1)), t);
-      g.linearRampToValueAtTime(0.22, t + 0.1);
-      g.setValueAtTime(0.22, t + dur);
-      g.linearRampToValueAtTime(1, t + dur + 0.55);
+      g.setValueAtTime(1, t);
+      g.linearRampToValueAtTime(0.62, t + 0.1);
+      g.setValueAtTime(0.62, t + dur);
+      g.linearRampToValueAtTime(1, t + dur + 0.45);
     } catch (e) { g.value = 1; }
-    this._duckTimer = setTimeout(() => { this._duckTimer = null; this.unduck(false); }, Math.round((dur + 0.65) * 1000));
+    this._duckTimer = setTimeout(() => { this._duckTimer = null; this.unduck(true); }, Math.round((dur + 0.55) * 1000));
   },
   unduck(now) {
     if (this._duckTimer) { clearTimeout(this._duckTimer); this._duckTimer = null; }
@@ -631,11 +643,8 @@ const Sound = {
     const g = this.musDuck.gain, t = this.ctx.currentTime;
     try {
       g.cancelScheduledValues(t);
-      if (now) { g.setValueAtTime(1, t); }
-      else {
-        g.setValueAtTime(Math.max(0.18, Math.min(1, g.value || 1)), t);
-        g.linearRampToValueAtTime(1, t + 0.18);
-      }
+      g.setValueAtTime(1, t);
+      g.value = 1;
     } catch (e) { g.value = 1; }
   },
   restoreAudio() {
