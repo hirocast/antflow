@@ -316,6 +316,59 @@ const Sound = {
     this.noise(0, 0.5, 0.06, 500, 'lowpass', 0.7);
     for (let i = 0; i < 10; i++) this.noise(0.15 + Math.random() * 0.6, 0.03, 0.02 + Math.random() * 0.02, 2000 + Math.random() * 1500, 'bandpass', 2);
   },
+  // 最後のブロック（キャンディ）を取った瞬間の豪華なフィニッシュ効果音
+  lastPickGrand() {
+    if (!this.ok()) return;
+    const c = this.ctx, t = c.currentTime;
+    // 1. 重厚なティンパニ＆シンバルの幕開け
+    this.tone(92, 0.48, { glide: 0.52, vol: 0.36 });
+    this.noise(0, 0.55, 0.055, 480, 'lowpass', 0.7);
+    this.orchCymbal(t + 0.02, 1.35, 0.055, false);
+    // 2. 壮大なブラスファンファーレ（タ・タ・ターーン！）
+    [0.02, 0.14].forEach(w => this.brass(392.0, w, 0.1, 0.08));
+    [261.63, 329.63, 392.0, 523.25].forEach(f => this.brass(f, 0.26, 1.25, 0.065));
+    [523.25, 659.25, 783.99, 1046.5].forEach(f => this.brass(f, 0.52, 1.35, 0.045));
+    // 3. キラキラ上昇するハープ＆マレットの祝福アルペジオ
+    [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98].forEach((f, i) => {
+      this.mallet(f, 0.12 + i * 0.055, 0.075);
+      this.bell(f * 1.5, 0.16 + i * 0.055, 0.024, 0.55);
+    });
+    // 4. 教会の鐘のような祝福の余韻
+    [523.25, 783.99, 1046.5].forEach((f, i) => this.orchBell(f, t + 0.42 + i * 0.12, 1.6, 0.05));
+  },
+  // 巣穴から湧き上がるたくさんのアリたちの喜ぶ声＆拍手
+  nestCheer(big) {
+    if (!this.ok()) return;
+    const c = this.ctx, t = c.currentTime;
+    const count = big ? 7 : 4;
+    // かわいい高音ボイス（わーい！やったー！風のフォルマント上昇音）を重ねて合唱感を作る
+    const baseFreqs = [680, 760, 840, 930, 1020, 1120, 1240];
+    for (let i = 0; i < count; i++) {
+      const delay = i * (big ? 0.045 : 0.06) + Math.random() * 0.035;
+      const f0 = baseFreqs[(i + Math.floor(Math.random() * 3)) % baseFreqs.length] * (0.94 + Math.random() * 0.12);
+      const dur = 0.16 + Math.random() * 0.13;
+      const o = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain();
+      o.type = i % 2 === 0 ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(f0 * 0.88, t + delay);
+      o.frequency.exponentialRampToValueAtTime(f0 * (1.28 + Math.random() * 0.16), t + delay + dur * 0.55);
+      o.frequency.exponentialRampToValueAtTime(f0 * 1.12, t + delay + dur);
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(f0 * 1.8, t + delay);
+      bp.Q.value = 2.6;
+      const v = (big ? 0.055 : 0.042) * (0.85 + Math.random() * 0.3);
+      g.gain.setValueAtTime(0.0001, t + delay);
+      g.gain.exponentialRampToValueAtTime(v, t + delay + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + delay + dur);
+      o.connect(bp); bp.connect(g); g.connect(this.sfx);
+      o.start(t + delay); o.stop(t + delay + dur + 0.03);
+    }
+    // ぱちぱち小さな拍手・クラップ音
+    const claps = big ? 9 : 4;
+    for (let j = 0; j < claps; j++) {
+      const w = 0.04 + j * (big ? 0.065 : 0.09) + Math.random() * 0.04;
+      this.noise(w, 0.032, big ? 0.028 : 0.02, 2200 + Math.random() * 1400, 'bandpass', 1.8);
+    }
+  },
   starPing(i) { if (this.ok()) this.mallet(523.25 * Math.pow(2, [0, 2, 4, 7, 9][i % 5] / 12), 0, 0.1); },
   whoosh() {
     if (!this.ok()) return;
@@ -650,6 +703,7 @@ const Sound = {
   BGM_TITLES: {
     home: 'ようこそありんこ王国',
     result: 'クリア・セレブレーション',
+    triumph: '凱旋のファンファーレ',
     queen: '女王さまのロイヤルワルツ',
     fever: 'フィーバー・カーニバル',
     samba: 'ありんこサンバ',
@@ -1350,6 +1404,16 @@ const Sound = {
       '♪ つぎの ステージへ',
       '♪ しゅっぱつだ〜♪'
     ],
+    triumph: [
+      '♪ さいごの キャンディだ',
+      '♪ みんなで おいわい',
+      '♪ すあなへ おかえり',
+      '♪ バンザイ〜♪',
+      '♪ かがやく パレード',
+      '♪ うたおう はくしゅで',
+      '♪ ありんこ おうこくの',
+      '♪ だいしょうり〜♪'
+    ],
     queen: [
       '♪ じょおう さまの',
       '♪ おへやへ〜',
@@ -1629,6 +1693,27 @@ const Sound = {
         { r: 5, ch: [-3, 0, 5, 9], r2: 2, ch2: [-7, -3, 0, 5], m: [[0, 21, 2], [2, 24, 2], [4, 23, 2], [6, 21, 2], [8, 19, 4], [12, 17, 4]] },
         { r: 0, ch: [-5, 0, 4, 7], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 16, 2], [2, 19, 2], [4, 24, 3], [7, 21, 1], [8, 19, 2], [10, 16, 2], [12, 14, 4]] },
         { r: 0, ch: [-5, 0, 4, 7], m: [[0, 16, 2], [2, 14, 2], [4, 16, 2], [6, 19, 2], [8, 12, 8]] }
+      ]
+    },
+    triumph: {
+      bpm: 112,
+      style: 'orchestra',
+      loops: 1,
+      intro: [
+        // 凱旋ファンファーレ（金管・ティンパニ・弦楽による壮大な幕開け）
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 19, 3], [3, 19, 1], [4, 24, 4], [8, 24, 3], [11, 23, 1], [12, 24, 4]] },
+        { r: 5, ch: [-3, 0, 5, 9], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 26, 3], [3, 24, 1], [4, 23, 4], [8, 24, 4], [12, 28, 4]] }
+      ],
+      bars: [
+        // 巣へ凱旋する堂々たる祝賀行進曲
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 24, 4], [4, 19, 2], [6, 21, 2], [8, 23, 2], [10, 24, 2], [12, 28, 4]] },
+        { r: 7, ch: [-5, -1, 2, 7], r2: 4, ch2: [-5, -1, 4, 7], m: [[0, 26, 4], [4, 24, 2], [6, 23, 2], [8, 24, 4], [12, 19, 4]] },
+        { r: 5, ch: [-3, 0, 5, 9], r2: 0, ch2: [-5, 0, 4, 7], m: [[0, 21, 4], [4, 24, 2], [6, 26, 2], [8, 28, 4], [12, 24, 4]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 26, 3], [3, 24, 1], [4, 23, 4], [8, 26, 8]] },
+        { r: 0, ch: [-5, 0, 4, 7], r2: 9, ch2: [-3, 0, 4, 7], m: [[0, 28, 4], [4, 24, 2], [6, 26, 2], [8, 28, 2], [10, 26, 2], [12, 24, 4]] },
+        { r: 5, ch: [-3, 0, 5, 9], r2: 2, ch2: [-7, -3, 0, 5], m: [[0, 21, 4], [4, 24, 2], [6, 21, 2], [8, 26, 4], [12, 24, 4]] },
+        { r: 0, ch: [-5, 0, 4, 7], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 28, 3], [3, 26, 1], [4, 24, 2], [6, 26, 2], [8, 28, 4], [12, 31, 4]] },
+        { r: 7, ch: [-5, -1, 2, 7], r2: 0, ch2: [-5, 0, 4, 7], m: [[0, 29, 2], [2, 28, 2], [4, 26, 2], [6, 23, 2], [8, 24, 8]] }
       ]
     },
     queen: {

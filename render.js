@@ -396,7 +396,7 @@ const G = {
   // pgrid：アリが向かっている途中のマスも「空き」とみなした盤面（まとめて出発させるための道さがし用）
   pgrid: null, pver: 0, pcache: new Map(), pcacheVer: -1,
   vboxes: [], vslots: [], ants: [], parts: [], bubbles: [], popups: [], trayOff: [],
-  vleft: 0, pendingWin: false, pendingJam: false, jamDismissed: false, endT: 0, clearShown: false, clearTok: 0, nextBusy: false,
+  vleft: 0, pendingWin: false, triumphOn: false, triumphCheerT: 0, triumphPartT: 0, pendingJam: false, jamDismissed: false, endT: 0, clearShown: false, clearTok: 0, nextBusy: false,
   hintCol: -1, preview: null, press: null, shake: null, queued: null, slotFreed: false,
   combo: 0, comboGrace: 0, comboT: -9, slowmo: 0, time: 0, rt: 0, speed: 1, antSpeed: 8,
   nestBounce: 0, slotFlash: 0, jamShake: 0, overlay: 'title', reveal: null, saidOnce: false,
@@ -832,10 +832,38 @@ function pickCube(a) {
     popup(posOf(G.levelId) === 1 ? '✨ もうすぐ完成！' : '✨ あと少し！', bcx(), oy + G.s.H * cs * 0.32, '#ffd23f');
   }
   if (G.vleft === 0 && G.pendingWin) {
-    G.slowmo = 0.18;
+    G.slowmo = 0.24;
     const r = canvas.getBoundingClientRect();
-    Fx.burst(r.left + bcx(), r.top + oy + G.s.H * cs / 2, 60, 420, ['star', 'conf', 'dot']);
-    Sound.boom();
+    Fx.burst(r.left + bcx(), r.top + oy + G.s.H * cs / 2, 72, 460, ['star', 'conf', 'dot']);
+    Fx.burst(r.left + nestX, r.top + nestY, 40, 300, ['star', 'conf', 'dot']);
+    Sound.lastPickGrand();
+    G.triumphOn = true;
+    G.triumphCheerT = 0.35;
+    G.triumphPartT = 0;
+    G.nestBounce = 1.25;
+    Sound.setScene('triumph');
+    spawnNestCheer(2);
+    popup('🎉 ラストキャンディ！', bcx(), oy + G.s.H * cs * 0.36, '#ffd23f', true);
+  }
+}
+const NEST_CHEERS = [
+  'わーい！🎉', 'やったー！✨', 'おかえりー！', 'ばんざーい！🎊',
+  'おめでとー！👑', 'すごいすごい！', 'かんせいー！', 'やったねっす！', 'サイコー！✨'
+];
+function spawnNestCheer(count = 1) {
+  for (let i = 0; i < count; i++) {
+    if (G.bubbles.length >= 7) break;
+    G.bubbles.push({
+      pos: {
+        x: nestX + (Math.random() - 0.5) * nestR * 2.3,
+        y: nestY - nestR * (0.65 + Math.random() * 0.55),
+        rise: 26 + Math.random() * 20
+      },
+      text: pick(NEST_CHEERS),
+      t: 0,
+      life: 1.45 + Math.random() * 0.45,
+      special: true
+    });
   }
 }
 // 帰り道：板の中の道 → 巣穴の真上の門（板の下のふち） → 板の外の巣穴の穴
@@ -868,7 +896,8 @@ function updateAnts(dt, rdt) {
   const smallComboBoost = (activeBox || G.comboGrace > 0) ? Math.min(0.24, Math.floor(G.combo / 15) * 0.03) : 0;
   const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + smallComboBoost + dCombo;
   if (G.clearBoostT > 0) G.clearBoostT = Math.max(0, G.clearBoostT - dt);
-  const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * (G.clearBoostT > 0 ? 1.25 : 1) * (G.allBoxesOut ? 1.65 : 1) * comboMul * dSpd, gap = gapCells();
+  const triumphPace = (G.triumphOn && G.pendingWin) ? 0.78 : (G.allBoxesOut ? 1.65 : 1);
+  const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * (G.clearBoostT > 0 ? 1.25 : 1) * triumphPace * comboMul * dSpd, gap = gapCells();
   _antVbs.length = 0;
   for (let k = 0, len = G.ants.length; k < len; k++) {
     const a = G.ants[k];
@@ -932,10 +961,43 @@ function updateAnts(dt, rdt) {
           for (let q = 0; q < 2; q++) G.parts.push({ x: nestX + (Math.random() - 0.5) * nestR * 1.2, y: nestY - nestR * 0.05, vx: (Math.random() - 0.5) * 90, vy: -60 - Math.random() * 60, life: 0, max: 0.45, col: Math.random() < 0.5 ? '#c98a52' : '#a86a3a', s: Math.max(2.5, nestR * 0.12), star: false });
         }
         maybeSay(a, 'home', 0.03);
+        if (G.triumphOn && G.ants.every(x => x.state === 'enter')) {
+          Sound.nestCheer(true);
+          spawnNestCheer(2);
+          G.nestBounce = 1.3;
+          const r = canvas.getBoundingClientRect();
+          Fx.burst(r.left + nestX, r.top + nestY, 42, 290, ['star', 'conf', 'dot']);
+        }
       }
     }
   }
   const bdt = rdt == null ? dt : rdt;
+  if (G.triumphOn && G.pendingWin && !G.clearShown) {
+    G.triumphCheerT -= bdt;
+    if (G.triumphCheerT <= 0) {
+      G.triumphCheerT = 0.65 + Math.random() * 0.32;
+      Sound.nestCheer(false);
+      spawnNestCheer(1 + (Math.random() < 0.45 ? 1 : 0));
+      G.nestBounce = Math.max(G.nestBounce, 0.78);
+    }
+    G.triumphPartT -= bdt;
+    if (G.triumphPartT <= 0) {
+      G.triumphPartT = 0.11;
+      for (let q = 0; q < 2; q++) {
+        G.parts.push({
+          x: nestX + (Math.random() - 0.5) * nestR * 1.5,
+          y: nestY - nestR * 0.35,
+          vx: (Math.random() - 0.5) * 140,
+          vy: -130 - Math.random() * 120,
+          life: 0,
+          max: 0.65 + Math.random() * 0.35,
+          col: pick(POP),
+          s: Math.max(3, antPx * 0.24),
+          star: q === 0
+        });
+      }
+    }
+  }
   if (hasActiveSlotBox()) {
     if (G.combo > 0) G.comboGrace = 2.0;
   } else if (G.combo > 0) {
@@ -984,7 +1046,7 @@ function updateParts(dt) {
 function checkEnd(rdt) {
   if (G.overlay || G.loading) return;
   if (G.pendingWin) {
-    if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) { G.endT += rdt; if (G.endT > 0.16) showClear(); }
+    if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) { G.endT += rdt; if (G.endT > (G.triumphOn ? 0.45 : 0.16)) showClear(); }
     return;
   }
   if (G.pendingJam && !G.jamDismissed) {
@@ -1758,10 +1820,12 @@ function drawFxLocal() {
   const fsB = clamp(antPx * 0.58, 11, 14), placed = [];
   ctx.font = fnt(800, fsB);
   for (const b of G.bubbles) {
-    const w = toW(b.a.x, b.a.y), k = b.t / b.life, sc = b.t < 0.15 ? easeOutBack(b.t / 0.15) : 1;
+    const k = b.t / b.life;
+    const w = b.pos ? { x: b.pos.x, y: b.pos.y - k * (b.pos.rise || 24) } : toW(b.a.x, b.a.y);
+    const sc = b.t < 0.15 ? easeOutBack(b.t / 0.15) : 1;
     const bw = Math.min(CW - 12, ctx.measureText(b.text).width + fsB * 1.25), bh = fsB * 1.7, by = -bh - fsB * 0.45;
     const cx = CW > bw + 12 ? clamp(w.x, 6 + bw / 2, CW - 6 - bw / 2) : CW / 2;
-    let yy = clamp(w.y - antU * 1.9, 6 - by, Math.max(6 - by, CH - 8));
+    let yy = clamp(b.pos ? w.y : (w.y - antU * 1.9), 6 - by, Math.max(6 - by, CH - 8));
     for (let tries = 0; tries < 4; tries++) {
       const l = cx - bw / 2, r = cx + bw / 2, t = yy + by, bot = t + bh;
       const hit = placed.find(p => l < p.r + 4 && r > p.l - 4 && t < p.b + 4 && bot > p.t - 4);
