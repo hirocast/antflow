@@ -3492,6 +3492,7 @@ function loadLevel(id, opts) {
   if (!(opts && opts.daily)) G.dailyChallenge = null;
   if (!(opts && opts.rival)) G.rivalChallenge = null;
   if (!(opts && opts.exp)) G.expedition = null;
+  if (typeof stopDevDancePreview === 'function') stopDevDancePreview(true);
   G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = false;
   if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
   G.heartPaid = !(opts && opts.boot);
@@ -3730,6 +3731,7 @@ function resetVisual() {
   });
   G.waitIds = new Set([...G.waitIds].filter(id => G.s.boxes.some(b => b.id === id)));
   G.trayOff = new Array(G.s.cols.length).fill(0);
+  if (typeof stopDevDancePreview === 'function') stopDevDancePreview(true);
   G.vleft = G.s.left; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = isJam(G.s); G.jamDismissed = false; G.endT = 0;
   if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
   G.hintCol = -1; G.preview = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0; G.clearBoostT = 0; G.allBoxesOut = false; G.saidOnce = false;
@@ -8578,6 +8580,74 @@ function setAuto(on) {
 }
 function devGo(id) { if (id < 1 || id > TOTAL || G.loading) return; G.reveal = null; hideOv(); loadLevel(id); }
 function devStep(d) { const p = posOf(G.levelId) + d; if (p >= 1 && p <= TOTAL) devGo(idAt(p)); }
+let _devDanceKey = '';
+function syncDevDanceUI() {
+  const bar = $('#devStageBar');
+  if (!bar) return;
+  const sd = G.sambaDance;
+  const k = sd ? ((sd.grand ? 'G' : 'S') + (sd.preview ? 'P' : 'R')) : '';
+  if (_devDanceKey === k) return;
+  _devDanceKey = k;
+  bar.classList.toggle('dancing', !!sd);
+  const bS = $('#bStageDevDanceShort'), bG = $('#bStageDevDanceGrand'), bA = $('#bStageDevAct');
+  if (bS) bS.classList.toggle('on', !!(sd && sd.preview && !sd.grand));
+  if (bG) bG.classList.toggle('on', !!(sd && sd.preview && sd.grand));
+  if (bA) bA.textContent = (sd && sd.grand) ? '⏭ 次の幕' : '⟳ リプレイ';
+}
+function stopDevDancePreview(silent) {
+  const sd = G.sambaDance;
+  if (!sd) { syncDevDanceUI(); return; }
+  const wasPreview = !!sd.preview, prevScene = sd.prevScene;
+  G.sambaDance = null;
+  if (wasPreview && typeof Sound.setScene === 'function') {
+    if (Sound.sceneKey === 'carnival_samba' || Sound.sceneKey === 'triumph') Sound.setScene(prevScene || null);
+  }
+  syncDevDanceUI();
+  if (!silent && wasPreview) toast('ダンスプレビューを終了しました', 1200);
+}
+function devJumpSamba() {
+  if (G.loading) return;
+  const curPos = (G.level && !G.level.custom) ? posOf(G.levelId) : 0;
+  let nextPos = (Math.floor(curPos / 20) + 1) * 20;
+  if (nextPos > TOTAL) nextPos = Math.min(20, TOTAL);
+  devGo(idAt(nextPos));
+  toast('🎪 20面サンバステージ Lv.' + nextPos + ' へ移動しました', 1600);
+}
+function devPreviewDance(isGrand) {
+  if (G.loading) return;
+  const grand = !!isGrand;
+  if (G.sambaDance && G.sambaDance.preview && G.sambaDance.grand === grand) {
+    stopDevDancePreview();
+    return;
+  }
+  if (G.overlay) hideOv();
+  setAuto(false);
+  const prevScene = (G.sambaDance && G.sambaDance.preview) ? G.sambaDance.prevScene : (Sound.sceneKey || null);
+  Sound.init();
+  if (typeof Sound.setScene === 'function') Sound.setScene(grand ? 'carnival_samba' : 'triumph');
+  if (save.settings.bgm !== false && !Sound.bgmTimer && typeof Sound.startBgm === 'function') Sound.startBgm();
+  startSambaDance(grand, { preview: true, prevScene });
+  syncDevDanceUI();
+  toast(grand ? '💃 20面特別ショー(10秒) プレビュー再生' : '🎉 お祝いダンス(3秒) プレビュー再生', 1600);
+}
+function devInstantClear() {
+  if (G.loading || !G.s) return;
+  if (G.overlay) hideOv();
+  setAuto(false);
+  stopDevDancePreview(true);
+  Sound.init();
+  G.s.grid.fill(0); G.s.left = 0;
+  if (G.vgrid) { G.vgrid.fill(0); G.vver++; }
+  if (G.pgrid) { G.pgrid.fill(0); G.pver++; }
+  G.boardDirty = true;
+  G.ants = []; G.vboxes = [];
+  G.vslots = new Array(SLOT_COUNT).fill(null);
+  G.vleft = 0; G.pendingWin = true; G.triumphOn = true; G.clearShown = false; G.sambaDance = null; G.endT = 0; G.hudDirty = true;
+  const isSmb = typeof isSambaStage === 'function' && isSambaStage();
+  if (typeof Sound.setScene === 'function') Sound.setScene(isSmb ? null : 'triumph');
+  if (save.settings.bgm !== false && !Sound.bgmTimer && typeof Sound.startBgm === 'function') Sound.startBgm();
+  toast(isSmb ? '🏁 即クリア（20面10秒ショー → クリア画面）' : '🏁 即クリア（3秒お祝いダンス → クリア画面）', 1800);
+}
 function renderDev() {
   const grid = $('#devGrid'), top = grid.scrollTop;
   grid.innerHTML = '';
@@ -8585,11 +8655,12 @@ function renderDev() {
   for (let pos = 1; pos <= TOTAL; pos++) {
     const id = idAt(pos), art = getArt(id), L = cachedLevel(id), m = L && L.metrics, btn = document.createElement('button');
     if (L) ready++;
-    btn.className = 'dv' + (id === G.levelId ? ' cur' : '');
+    const isSmb = typeof isSambaPos === 'function' && isSambaPos(pos);
+    btn.className = 'dv' + (id === G.levelId ? ' cur' : '') + (isSmb ? ' samba' : '');
     const cv = document.createElement('canvas');
     drawThumb(cv, art, 72, false);
     btn.appendChild(cv);
-    const info = [pos + '. ' + art.name + (save.cleared[id] ? ' ✅' : ''), art.W + '×' + art.H + '（元' + id + '）', L ? '★' + starsAt(pos) + '・箱' + L.cols.reduce((a, c) => a + c.length, 0) + '・★3=' + parTimes(L)[0] + '秒' : '未生成', m && m.naive >= 0 ? '外' + Math.round(m.outer * 100) + '% 工夫' + Math.round(m.mix * 100) + '%' : ''];
+    const info = [pos + '. ' + (isSmb ? '💃' : '') + art.name + (save.cleared[id] ? ' ✅' : ''), art.W + '×' + art.H + '（元' + id + '）', L ? '★' + starsAt(pos) + '・箱' + L.cols.reduce((a, c) => a + c.length, 0) + '・★3=' + parTimes(L)[0] + '秒' : '未生成', m && m.naive >= 0 ? '外' + Math.round(m.outer * 100) + '% 工夫' + Math.round(m.mix * 100) + '%' : ''];
     info.forEach((t, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = t; btn.appendChild(e); });
     btn.addEventListener('click', () => devGo(id));
     grid.appendChild(btn);
@@ -9482,6 +9553,21 @@ on('#bDevClose', back);
 on('#bDevGen', devPregen);
 on('#bDevAuto', () => { const v = !G.auto; setAuto(v); if (v) hideOv(); });
 on('#bStageDevAuto', () => { Sound.init(); Sound.tap(); setAuto(!G.auto); });
+on('#bStageDevSamba', () => { Sound.init(); Sound.tap(); devJumpSamba(); });
+on('#bStageDevDanceShort', () => { Sound.init(); Sound.tap(); devPreviewDance(false); });
+on('#bStageDevDanceGrand', () => { Sound.init(); Sound.tap(); devPreviewDance(true); });
+on('#bStageDevWin', () => { Sound.init(); Sound.tap(); devInstantClear(); });
+on('#bStageDevAct', () => { Sound.init(); Sound.tap(); if (typeof seekSambaAct === 'function') seekSambaAct(); });
+on('#bStageDevStop', () => {
+  Sound.init(); Sound.tap();
+  if (!G.sambaDance) return;
+  if (G.sambaDance.preview) stopDevDancePreview();
+  else { G.sambaDance = null; syncDevDanceUI(); if (G.pendingWin && !G.clearShown) showClear(); }
+});
+on('#bDevSamba', () => { Sound.init(); Sound.tap(); devJumpSamba(); });
+on('#bDevDanceShort', () => { Sound.init(); Sound.tap(); devPreviewDance(false); });
+on('#bDevDanceGrand', () => { Sound.init(); Sound.tap(); devPreviewDance(true); });
+on('#bDevWin', () => { Sound.init(); Sound.tap(); devInstantClear(); });
 on('#bDevFirstRun', () => {
   G.firstSim = true;
   Tut.q = []; Tut.cur = null; Tut.hide(); hideMicroGuide(true);

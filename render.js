@@ -1124,7 +1124,15 @@ function updateParts(dt) {
   for (let i = G.popups.length - 1; i >= 0; i--) { const p = G.popups[i]; p.t += dt; if (p.t >= p.life) G.popups.splice(i, 1); }
 }
 function checkEnd(rdt) {
+  if (typeof syncDevDanceUI === 'function') syncDevDanceUI();
   if (G.overlay || G.loading) return;
+  if (G.sambaDance && G.sambaDance.preview) {
+    updateSambaDance(rdt);
+    if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) {
+      if (typeof stopDevDancePreview === 'function') stopDevDancePreview(); else G.sambaDance = null;
+    }
+    return;
+  }
   if (G.pendingWin) {
     if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) {
       const isGrand = typeof isSambaStage === 'function' && isSambaStage();
@@ -3248,8 +3256,9 @@ const SAMBA_ACTS = [
   '💫 第3幕：輪踊りサークル＆リーダーソロ！',
   '🎆 フィナーレ：V字大ジャンプ祝砲！'
 ];
-function startSambaDance(isGrand) {
+function startSambaDance(isGrand, opts) {
   const grand = !!isGrand;
+  const o = opts || {};
   const cx = bcx();
   const boardBot = G.s ? (oy + G.s.H * cs) : (CH * 0.55);
   const cy = clamp(oy + (G.s ? G.s.H * cs * 0.54 : CH * 0.25), oy + 52, Math.min(boardBot - 16, slotY - slotSize * 0.92));
@@ -3277,6 +3286,7 @@ function startSambaDance(isGrand) {
   }
   G.sambaDance = {
     t: 0, dur: grand ? 10.2 : 3.4, grand,
+    preview: !!o.preview, prevScene: o.prevScene !== undefined ? o.prevScene : null,
     cues: {}, nextPartT: 0, cx, cy, span, ants
   };
   G.nestBounce = 1.45;
@@ -3617,6 +3627,28 @@ function drawSambaDance() {
     g.fillText(lbl, sd.cx, by + bh / 2 + 0.5, bw - 14);
   }
   g.restore();
+}
+function seekSambaAct() {
+  const sd = G.sambaDance;
+  if (!sd) return;
+  if (!sd.grand) {
+    const wasPreview = sd.preview, prevScene = sd.prevScene;
+    startSambaDance(false, { preview: wasPreview, prevScene });
+    return;
+  }
+  const marks = [0, 2.55, 5.25, 7.85];
+  let nextIdx = marks.findIndex(m => m > sd.t + 0.15);
+  if (nextIdx < 0) {
+    const wasPreview = sd.preview, prevScene = sd.prevScene;
+    startSambaDance(true, { preview: wasPreview, prevScene });
+    return;
+  }
+  const target = marks[nextIdx];
+  sd.t = target;
+  sd.cues = {};
+  const cueAt = { act1_mid: 1.3, act2_wave: 2.55, act2_cross: 3.9, act3_circle: 5.25, act3_solo: 6.55, act4_vform: 7.85, act4_finale: 9.05 };
+  for (const k in cueAt) { if (cueAt[k] < target - 0.01) sd.cues[k] = true; }
+  updateSambaDance(0);
 }
 function draw() {
   if (G.boardDirty) renderBoard();

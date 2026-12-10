@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=20261210b">
+<link rel="stylesheet" href="style.css?v=20261210c">
 <link rel="stylesheet" href="onboarding_ux.css?v=20261208b">
 </head>
 <body>
@@ -39,7 +39,7 @@
     <button class="ib" id="bAlbum" aria-label="アルバム">📒<em class="badge is-zero" id="albumBadge">0</em></button>
     <button class="ib" id="bSet" aria-label="設定">⚙️</button>
   </header>
-  <div class="dev-stage-bar dev-only" id="devStageBar"><button type="button" id="bStageDevAuto">▶ 自動解答</button></div>
+  <div class="dev-stage-bar dev-only" id="devStageBar"><button type="button" id="bStageDevAuto">▶ 自動解答</button><button type="button" id="bStageDevSamba" class="dev-samba">🎪 20面</button><button type="button" id="bStageDevDanceShort">🎉 3秒</button><button type="button" id="bStageDevDanceGrand" class="dev-samba">💃 10秒</button><button type="button" id="bStageDevWin">🏁 即クリア</button><button type="button" id="bStageDevAct" class="is-live">⏭ 次の幕</button><button type="button" id="bStageDevStop" class="is-live dev-stop">■ 終了</button></div>
   <div id="stage"><canvas id="game"></canvas><div id="tip"></div><div id="toast"></div></div>
   <footer>
     <button class="fb" id="bUndo"><span>↶</span><small>もどす</small></button>
@@ -147,6 +147,7 @@
   <h2>🛠️ 全ステージ一覧</h2>
   <p id="devSum" class="fine"></p>
   <div class="devbar"><button id="bDevGen">全ステージ事前生成</button><button id="bDevAuto">▶ 自動解答</button><button id="bDevFirstRun">🌱 初回起動テスト</button></div>
+  <div class="devbar devbar-fx"><button id="bDevSamba">🎪 20面へ</button><button id="bDevDanceShort">🎉 3秒ダンス</button><button id="bDevDanceGrand">💃 10秒ショー</button><button id="bDevWin">🏁 即クリア</button></div>
   <div id="devGrid" class="dgrid"></div>
   <p class="fine">外＝外側の色だけで解ける割合／工夫＝届かない箱も混ぜて解ける割合</p>
   <div class="devbar"><button id="bDevClear">生成キャッシュ削除</button></div>
@@ -155,27 +156,27 @@
 
 <canvas id="fx"></canvas>
 
-<script src="boot.js?v=20261210b"></script>
-<script src="base.js?v=20261210b"></script>
-<script src="arts.js?v=20261210b"></script>
-<script src="raster.js?v=20261210b"></script>
-<script src="logic.js?v=20261210b"></script>
-<script src="sound.js?v=20261210b"></script>
-<script src="render.js?v=20261210b"></script>
-<script src="ui.js?v=20261210b"></script>
-<script src="cinema_fx.js?v=20261210b"></script>
-<script src="maker.js?v=20261210b"></script>
-<script src="ranking.js?v=20261210b"></script>
-<script src="bgm_maker.js?v=20261210b"></script>
-<script src="jukebox.js?v=20261210b"></script>
-<script src="minigame_tsum.js?v=20261210b"></script>
-<script src="minigame_drop.js?v=20261210b"></script>
-<script src="minigame_drop2.js?v=20261210b"></script>
-<script src="minigame_tsum2.js?v=20261210b"></script>
-<script src="minigame_snipe.js?v=20261210b"></script>
-<script src="minigame_bounce.js?v=20261210b"></script>
-<script src="push_notify.js?v=20261210b"></script>
-<script src="onboarding_ux.js?v=20261210b"></script>
-<script src="boot_check.js?v=20261210b"></script>
+<script src="boot.js?v=20261210c"></script>
+<script src="base.js?v=20261210c"></script>
+<script src="arts.js?v=20261210c"></script>
+<script src="raster.js?v=20261210c"></script>
+<script src="logic.js?v=20261210c"></script>
+<script src="sound.js?v=20261210c"></script>
+<script src="render.js?v=20261210c"></script>
+<script src="ui.js?v=20261210c"></script>
+<script src="cinema_fx.js?v=20261210c"></script>
+<script src="maker.js?v=20261210c"></script>
+<script src="ranking.js?v=20261210c"></script>
+<script src="bgm_maker.js?v=20261210c"></script>
+<script src="jukebox.js?v=20261210c"></script>
+<script src="minigame_tsum.js?v=20261210c"></script>
+<script src="minigame_drop.js?v=20261210c"></script>
+<script src="minigame_drop2.js?v=20261210c"></script>
+<script src="minigame_tsum2.js?v=20261210c"></script>
+<script src="minigame_snipe.js?v=20261210c"></script>
+<script src="minigame_bounce.js?v=20261210c"></script>
+<script src="push_notify.js?v=20261210c"></script>
+<script src="onboarding_ux.js?v=20261210c"></script>
+<script src="boot_check.js?v=20261210c"></script>
 </body>
 </html>
