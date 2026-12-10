@@ -72,6 +72,13 @@ const posOf = id => ORDER.indexOf(id) + 1;
 const idAt = pos => ORDER[clamp(pos, 1, ORDER.length) - 1];
 // むずかしさ：遊ぶ順番で決める（1〜5）。クリアの★（タイム）とは別もの
 const starsAt = pos => pos <= 2 ? 1 : pos <= 8 ? 2 : pos <= 15 ? 3 : pos <= 22 ? 4 : 5;
+const isSambaPos = pos => pos > 0 && pos % 20 === 0;
+function isSambaStage() {
+  if (typeof G === 'undefined' || !G || !G.level) return false;
+  if (G.level.name === 'サンバカーニバル') return true;
+  if (G.level.custom) return false;
+  return isSambaPos(posOf(G.levelId || G.level.id));
+}
 
 /* ================= アリさんのセリフ =================
    TALK：場面ごとの共通セリフ ／ TALK_COLOR：色名入り ／ TALK_THEME：絵のジャンル別

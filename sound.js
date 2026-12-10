@@ -660,7 +660,7 @@ const Sound = {
   feverOn: false,
   jukeboxActive: false,
   _playingKey: 'home',
-  activeKey() { return this.sceneKey || (this.feverOn ? 'fever' : null) || this.bgmKey; },
+  activeKey() { return this.sceneKey || (this.feverOn ? (this.bgmKey === 'carnival_samba' ? 'carnival_samba' : 'fever') : null) || this.bgmKey; },
   playJukebox(key) {
     this.jukeboxActive = true;
     this.init();
@@ -709,9 +709,10 @@ const Sound = {
       this.resetBgm();
     }
   },
-  setBgm(name, theme) {
+  setBgm(name, theme, pos) {
     let k = 'samba';
-    if (name === 'チューリップ') k = 'tulip';
+    if (name === 'サンバカーニバル' || (typeof isSambaPos === 'function' && isSambaPos(pos))) k = 'carnival_samba';
+    else if (name === 'チューリップ') k = 'tulip';
     else if (name === 'かたつむり') k = 'katatsumuri';
     else if (name === 'さくら') k = 'sakura';
     else if (name === 'ドーナツ' || name === 'あひる') k = 'alps';
@@ -761,6 +762,7 @@ const Sound = {
     fever: 'フィーバー・カーニバル',
     samba: 'ありんこサンバ',
     samba_orch: 'ありんこサンバ（荘厳オーケストラ）',
+    carnival_samba: '情熱のサンバ・カーニバル',
     tulip: 'チューリップ',
     katatsumuri: 'かたつむり',
     sakura: 'さくらさくら',
@@ -1582,6 +1584,12 @@ const Sound = {
       '♪ たいこが とどろく', '♪ じょおう のもとへ',
       '♪ ひかりの パレード', '♪ バンザイ〜♪'
     ],
+    carnival_samba: [
+      '♪ オレ！ ありんこ', '♪ サンバ おどろう',
+      '♪ なないろ パレード', '♪ マラカス シャカシャカ',
+      '♪ きんいろ いしょう', '♪ ステップ かるやか',
+      '♪ みんなが しゅやく', '♪ オレ！ カーニバル'
+    ],
     fujinoyama: [
       '♪ あたまを くもの', '♪ うえに だし〜',
       '♪ しほうの やまを', '♪ みおろして〜',
@@ -1786,6 +1794,24 @@ const Sound = {
         { r: 0, ch: [-5, 0, 4, 7], r2: 9, ch2: [-3, 0, 4, 9], m: [[0, 26, 4], [4, 24, 4], [8, 21, 4]] },
         { r: 2, ch: [-3, 0, 2, 6], m: [[0, 23, 4], [4, 21, 2], [6, 19, 2], [8, 18, 2], [10, 21, 2]] },
         { r: 7, ch: [-5, -1, 2, 7], m: [[0, 19, 4], [4, 14, 4], [8, 19, 4]] }
+      ]
+    },
+    carnival_samba: {
+      bpm: 130,
+      style: 'fever',
+      intro: [
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 19, 2], [2, 24, 2], [4, 28, 3], [7, 26, 1], [8, 24, 2], [10, 28, 2], [12, 31, 4]] },
+        { r: 5, ch: [-3, 0, 5, 9], r2: 0, ch2: [-5, 0, 4, 7], m: [[0, 29, 2], [2, 28, 2], [4, 26, 2], [6, 24, 2], [8, 23, 2], [10, 26, 2], [12, 24, 4]] }
+      ],
+      bars: [
+        { r: 0, ch: [-5, 0, 4, 7], m: [[0, 24, 2], [2, 24, 2], [4, 28, 3], [7, 26, 1], [8, 24, 2], [10, 28, 2], [12, 31, 4]] },
+        { r: 5, ch: [-3, 0, 5, 9], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 29, 2], [2, 28, 2], [4, 26, 3], [7, 24, 1], [8, 23, 2], [10, 24, 2], [12, 26, 4]] },
+        { r: 4, ch: [-5, -1, 2, 7], r2: 9, ch2: [-3, 0, 4, 7], m: [[0, 28, 2], [2, 26, 2], [4, 24, 3], [7, 23, 1], [8, 21, 2], [10, 24, 2], [12, 28, 4]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 26, 2], [2, 24, 2], [4, 21, 3], [7, 19, 1], [8, 23, 2], [10, 24, 2], [12, 26, 4]] },
+        { r: 0, ch: [-5, 0, 4, 7], r2: 5, ch2: [-3, 0, 5, 9], m: [[0, 24, 2], [2, 28, 2], [4, 31, 3], [7, 28, 1], [8, 29, 2], [10, 31, 2], [12, 33, 4]] },
+        { r: 4, ch: [-5, -1, 2, 7], r2: 9, ch2: [-3, 0, 4, 7], m: [[0, 31, 2], [2, 29, 2], [4, 28, 3], [7, 26, 1], [8, 24, 2], [10, 26, 2], [12, 28, 4]] },
+        { r: 2, ch: [-7, -3, 0, 5], r2: 7, ch2: [-5, -1, 2, 7], m: [[0, 29, 2], [2, 26, 2], [4, 24, 3], [7, 21, 1], [8, 23, 2], [10, 26, 2], [12, 29, 4]] },
+        { r: 7, ch: [-5, -1, 2, 7], r2: 0, ch2: [-5, 0, 4, 7], m: [[0, 28, 2], [2, 26, 2], [4, 23, 2], [6, 26, 2], [8, 24, 4], [12, 24, 4]] }
       ]
     },
     fever: {
@@ -2804,6 +2830,10 @@ const Sound = {
       if (ex) {
         this.accompEx(style, C, st, w, s16, sec, bar, ex.bars.length, bSteps, inIntro, B.r2 != null);
         this.obligatoStep(style, C, B, st, bSteps, w, s16, sec);
+        if (curKey === 'carnival_samba' && !inIntro && (bar === 3 || bar === 7)) {
+          const whDur = (st === 0 || st === 4) ? s16 * 2.0 : (st === 8 || st === 10) ? s16 * 0.75 : st === 12 ? s16 * 2.8 : 0;
+          if (whDur > 0) this.whistle(w, whDur);
+        }
       } else {
         this.perc(st, w, { fill: bar === 7 && st >= 12, ago: sec > 0, clap: sec === 2 });
         this.bassStep(C, st, w, s16);

@@ -3492,7 +3492,7 @@ function loadLevel(id, opts) {
   if (!(opts && opts.daily)) G.dailyChallenge = null;
   if (!(opts && opts.rival)) G.rivalChallenge = null;
   if (!(opts && opts.exp)) G.expedition = null;
-  G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.triumphOn = false; G.pendingJam = false;
+  G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = false;
   if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
   G.heartPaid = !(opts && opts.boot);
   const tok = ++G.loadTok;
@@ -3702,7 +3702,7 @@ function applyLevel(id, L) {
             : '🔥 ' + G.streak + '連続! FEVER+' + pctStr;
     popup(msg, bcx(), oy + L.H * cs * 0.38, '#ffd23f');
   }
-  Sound.setBgm(L.name, L.theme);
+  Sound.setBgm(L.name, L.theme, L.custom ? 0 : posOf(id));
   if (!G.overlay) G.bgmBanner = save.settings.bgm !== false ? { title: Sound.bgmTitle(), t0: null } : null;
   if (!L.custom) Tut.levelStart(id);
   updateTip(); refreshPrices(); updateStageTalkHud();
@@ -3730,7 +3730,7 @@ function resetVisual() {
   });
   G.waitIds = new Set([...G.waitIds].filter(id => G.s.boxes.some(b => b.id === id)));
   G.trayOff = new Array(G.s.cols.length).fill(0);
-  G.vleft = G.s.left; G.pendingWin = false; G.triumphOn = false; G.pendingJam = isJam(G.s); G.jamDismissed = false; G.endT = 0;
+  G.vleft = G.s.left; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = isJam(G.s); G.jamDismissed = false; G.endT = 0;
   if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
   G.hintCol = -1; G.preview = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0; G.clearBoostT = 0; G.allBoxesOut = false; G.saidOnce = false;
   G.rc = reachableCounts(G.s);
@@ -3991,7 +3991,7 @@ function abandonRunOnHome() {
     G.ants = []; G.parts = []; G.bubbles = []; G.popups = []; G.parades = []; G.storedCandies = [];
     G.assignFlashes = []; G.skillFx = []; G.skillBanner = null;
     G.queued = null; G.auto = false; G.autoPath = null;
-    G.pendingWin = false; G.triumphOn = false; G.pendingJam = false; G.jamDismissed = false;
+    G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = false; G.jamDismissed = false;
     if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
     G.skill = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0;
     endFever();
@@ -4054,7 +4054,7 @@ function hideOv() {
   G.overlay = null;
   if (window.AF_FX && window.AF_FX.stopHeroAmbient) window.AF_FX.stopHeroAmbient();
   if (typeof Sound.muffle === 'function') Sound.muffle(false);
-  if (typeof Sound.setScene === 'function') Sound.setScene(G.triumphOn ? 'triumph' : null);
+  if (typeof Sound.setScene === 'function') Sound.setScene(G.triumphOn && !(typeof isSambaStage === 'function' && isSambaStage()) ? 'triumph' : null);
   if (G.level) G.bgmBanner = save.settings.bgm !== false ? { title: Sound.bgmTitle(), t0: null } : null;
   pushCrumb('play' + (G.level ? '(Lv.' + posOf(G.levelId) + (G.level.custom ? '/自作' : '') + ')' : ''));
   document.querySelectorAll('.ov').forEach(o => {
@@ -4325,7 +4325,7 @@ function showClear() {
   const dRule = isDaily ? G.dailyChallenge.rule : null;
   const pos = isCustom ? 1 : posOf(id), first = !isCustom && !isDaily && !isRival && !isExp && !save.cleared[id], tok = ++G.clearTok, P = G.perk;
   const R = G.run || { time: 0, candies: 0, food: 0, maxCombo: 0, maxChain: 0, chainCoins: 0, chainCount: 0, fevers: 0, fcoin: 0, gold: 0, nice: 0, undos: 0, hints: 0 };
-  G.clearShown = true; G.nextBusy = false; G.scanId = 0; refreshPrices();
+  G.clearShown = true; G.sambaDance = null; G.nextBusy = false; G.scanId = 0; refreshPrices();
   endFever();
   if (!isCustom && !isDaily && !isRival && !isExp && !G.firstSim) save.feverG = clamp(G.fever.g || 0, 0, 0.85);
   G.streak = (G.streak || 0) + 1;

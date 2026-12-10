@@ -396,7 +396,7 @@ const G = {
   // pgrid：アリが向かっている途中のマスも「空き」とみなした盤面（まとめて出発させるための道さがし用）
   pgrid: null, pver: 0, pcache: new Map(), pcacheVer: -1,
   vboxes: [], vslots: [], ants: [], parts: [], bubbles: [], popups: [], trayOff: [],
-  vleft: 0, pendingWin: false, triumphOn: false, triumphCheerT: 0, triumphPartT: 0, pendingJam: false, jamDismissed: false, endT: 0, clearShown: false, clearTok: 0, nextBusy: false,
+  vleft: 0, pendingWin: false, triumphOn: false, triumphCheerT: 0, triumphPartT: 0, sambaDance: null, sambaNoteT: 0, pendingJam: false, jamDismissed: false, endT: 0, clearShown: false, clearTok: 0, nextBusy: false,
   hintCol: -1, preview: null, press: null, shake: null, queued: null, slotFreed: false,
   combo: 0, comboGrace: 0, comboT: -9, slowmo: 0, time: 0, rt: 0, speed: 1, antSpeed: 8,
   nestBounce: 0, slotFlash: 0, jamShake: 0, overlay: 'title', reveal: null, saidOnce: false,
@@ -841,9 +841,10 @@ function pickCube(a) {
     G.triumphCheerT = 0.35;
     G.triumphPartT = 0;
     G.nestBounce = 1.25;
-    Sound.setScene('triumph');
+    const isSamba = typeof isSambaStage === 'function' && isSambaStage();
+    if (!isSamba) Sound.setScene('triumph');
     spawnNestCheer(2);
-    popup('🎉 ラストキャンディ！', bcx(), oy + G.s.H * cs * 0.36, '#ffd23f', true);
+    popup(isSamba ? '💃 サンバ・フィナーレ！' : '🎉 ラストキャンディ！', bcx(), oy + G.s.H * cs * 0.36, '#ffd23f', true);
   }
 }
 const NEST_CHEERS = [
@@ -1063,6 +1064,20 @@ function updateAnts(dt, rdt) {
       }
     }
   }
+  if (typeof isSambaStage === 'function' && isSambaStage() && !G.overlay && !G.loading && !G.clearShown) {
+    G.sambaNoteT = (G.sambaNoteT || 0) - bdt;
+    if (G.sambaNoteT <= 0) {
+      G.sambaNoteT = 0.46;
+      G.parts.push({
+        x: nestX + (Math.random() - 0.5) * nestR * 1.4,
+        y: nestY - nestR * 0.45,
+        vx: (Math.random() - 0.5) * 90,
+        vy: -95 - Math.random() * 65,
+        life: 0, max: 0.55 + Math.random() * 0.25,
+        col: pick(POP), s: Math.max(2.6, antPx * 0.2), star: Math.random() < 0.65
+      });
+    }
+  }
   if (hasActiveSlotBox()) {
     if (G.combo > 0) G.comboGrace = 2.0;
   } else if (G.combo > 0) {
@@ -1111,7 +1126,15 @@ function updateParts(dt) {
 function checkEnd(rdt) {
   if (G.overlay || G.loading) return;
   if (G.pendingWin) {
-    if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) { G.endT += rdt; if (G.endT > (G.triumphOn ? 0.45 : 0.16)) showClear(); }
+    if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) {
+      if (typeof isSambaStage === 'function' && isSambaStage()) {
+        if (!G.sambaDance) startSambaDance();
+        updateSambaDance(rdt);
+        if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) { G.sambaDance = null; showClear(); }
+      } else {
+        G.endT += rdt; if (G.endT > (G.triumphOn ? 0.45 : 0.16)) showClear();
+      }
+    }
     return;
   }
   if (G.pendingJam && !G.jamDismissed) {
@@ -1402,13 +1425,17 @@ function ensureNestCache(r) {
   return nestCache;
 }
 function drawNest() {
-  const g = ctx, r = nestR, x = nestX, y = nestY, my = y + r * 0.45, b = G.nestBounce;
+  const g = ctx, r = nestR, x = nestX, y = nestY, my = y + r * 0.45;
+  const isSamba = typeof isSambaStage === 'function' && isSambaStage() && !G.overlay && !G.loading;
+  const sBeat = isSamba ? G.rt * (130 / 60) : 0;
+  const sPulse = isSamba ? Math.pow(Math.max(0, Math.sin(sBeat * Math.PI)), 2) : 0;
+  const b = Math.max(G.nestBounce, sPulse * 0.22);
   const nc = ensureNestCache(r);
   g.drawImage(nc.baseCv, x - nc.bx, my - nc.by, nc.bw, nc.bh);
   // 旗の布（ゆらめく＆フィーバーで虹色に光る）
   const fx = x + r * 1.12, ft = my - r * 1.82;
-  g.fillStyle = G.fever.t > 0 ? 'hsl(' + ((G.rt * 240) % 360) + ',90%,60%)' : '#ff6f9f';
-  g.beginPath(); g.moveTo(fx, ft + r * 0.04); g.lineTo(fx + r * 0.72, ft + r * 0.24 + Math.sin(G.rt * 6) * r * 0.06); g.lineTo(fx, ft + r * 0.46); g.closePath(); g.fill();
+  g.fillStyle = (G.fever.t > 0 || isSamba) ? 'hsl(' + ((G.rt * 260) % 360) + ',92%,58%)' : '#ff6f9f';
+  g.beginPath(); g.moveTo(fx, ft + r * 0.04); g.lineTo(fx + r * 0.72, ft + r * 0.24 + Math.sin(G.rt * (isSamba ? 13 : 6)) * r * (isSamba ? 0.11 : 0.06)); g.lineTo(fx, ft + r * 0.46); g.closePath(); g.fill();
   // おうち型の巣穴（アリが入るとぷにっと弾む）
   const sx = b > 0.001 ? 1 + 0.1 * b : 1, sy = b > 0.001 ? 1 - 0.08 * b : 1;
   if (b > 0.001) {
@@ -1425,6 +1452,43 @@ function drawNest() {
   lg.addColorStop(0, 'rgba(255,232,128,' + (0.48 * pulse).toFixed(2) + ')');
   lg.addColorStop(1, 'rgba(255,190,64,0)');
   g.fillStyle = lg; ell(g, lx, ly, r * 0.56, r * 0.56); g.fill();
+  // サンバステージ中：巣穴の左右から羽飾り付きミニアリがリズムに合わせてそわそわチラ見え
+  if (isSamba && !G.sambaDance) {
+    const mu = Math.max(5.5, r * 0.34);
+    for (let k = 0; k < 2; k++) {
+      const dir = k === 0 ? -1 : 1;
+      const ph = sBeat * Math.PI + k * Math.PI * 0.85;
+      const hop = Math.abs(Math.sin(ph)) * mu * 0.55;
+      const tilt = Math.sin(ph) * 0.22;
+      const px = x + dir * r * 1.05, py = my - r * 0.12 - hop;
+      g.save();
+      g.translate(px, py);
+      g.rotate(tilt);
+      g.scale(dir, 1);
+      // ミニ羽飾り（3色）
+      const fCols = k === 0 ? ['#ff3b5c', '#ffd23f', '#38bdf8'] : ['#f472b6', '#4ade80', '#ff9f43'];
+      for (let f = 0; f < 3; f++) {
+        const ang = -1.75 + f * 0.42;
+        g.fillStyle = fCols[f];
+        g.beginPath();
+        g.ellipse(0.32 * mu + Math.cos(ang) * 0.45 * mu, -0.58 * mu + Math.sin(ang) * 0.45 * mu, 0.32 * mu, 0.12 * mu, ang, 0, Math.PI * 2);
+        g.fill();
+      }
+      drawAntShape(g, mu, k === 0 ? 1 : 4, 0, Math.floor(sBeat * 2 + k) & 3, 'bare');
+      g.restore();
+    }
+    // 音符がふわふわ弾ける
+    g.save();
+    g.font = fnt(900, Math.max(10, r * 0.55));
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = 0; k < 2; k++) {
+      const p = (G.rt * 0.9 + k * 0.5) % 1;
+      g.globalAlpha = Math.sin(p * Math.PI) * 0.9;
+      g.fillStyle = k === 0 ? '#ff3b7a' : '#ffb800';
+      g.fillText(k === 0 ? '♪' : '♫', x + (k === 0 ? -r * 1.15 : r * 1.15) + Math.sin(p * 6) * 4, my - r * 0.8 - p * r * 1.1);
+    }
+    g.restore();
+  }
 }
 function foodStorageBox() {
   const slotBot = slotY + slotSize * 0.64, gap = trayTop - slotBot;
@@ -1782,6 +1846,14 @@ function drawSlotBoxes() {
       o.sy = (o.sy || 1) * (1 - 0.08 * Math.sin(wk * Math.PI));
     }
     if (G.jamShake > 0) x += Math.sin(G.rt * 60 + b.slot) * 3 * (G.jamShake / 0.4);
+    if (typeof isSambaStage === 'function' && isSambaStage() && b.state === 'slot' && num > 0 && !G.sambaDance) {
+      const sp = G.rt * (130 / 60) * Math.PI + b.slot * 0.9;
+      const hb = Math.abs(Math.sin(sp));
+      y -= hb * sz * 0.075;
+      x += Math.sin(sp) * sz * 0.032;
+      o.sx = (o.sx || 1) * (1 + (hb - 0.5) * 0.06);
+      o.sy = (o.sy || 1) * (1 - (hb - 0.5) * 0.05);
+    }
     o.peek = b.state === 'slot' && num > 0;
     drawBox(x, y, sz, b.c, b.state === 'fly' ? b.total : num, o);
     if (b.state === 'land' && b.t < 0.09) {
@@ -1805,6 +1877,8 @@ function drawAnts() {
   if (!len) return;
   const u = antU, csz = u * 1.3, hcsz = csz * 0.5, sw = u * 2.6, sh = u * 3.2;
   const oxR = -u * 1.25, oxL = -u * 1.35, oyA = -u * 2.0, u25 = u * 0.25;
+  const isSamba = typeof isSambaStage === 'function' && isSambaStage();
+  const sBeat = isSamba ? G.rt * (130 / 60) * Math.PI : 0;
   let dirtyTf = false;
   for (let i = 0; i < len; i++) {
     const a = ants[i];
@@ -1812,7 +1886,7 @@ function drawAnts() {
     const fr = Math.floor(a.phase) & 3;
     // 行き（手ぶら）：回転・拡縮なしのため左右キャッシュ済みスプライトを save/restore なしで1発描画
     const kidSkin = a.kid ? a.kid.skin : null;
-    if (a.state === 'out') {
+    if (a.state === 'out' && !isSamba) {
       if (dirtyTf) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); dirtyTf = false; }
       const by = -Math.abs(Math.sin(a.phase * 0.8)) * u25;
       const flip = a.face < 0;
@@ -1825,8 +1899,17 @@ function drawAnts() {
       continue;
     }
     let pose = 1, sx = 1, sy = 1, rot = 0, by = 0, lift = 1;
-    if (a.state === 'back') {
-      rot = Math.sin(a.phase * 0.9) * 0.13; by = -Math.abs(Math.sin(a.phase * 0.9)) * u * 0.12;
+    if (a.state === 'out') {
+      pose = 0; lift = -1;
+      const sp = sBeat + i * 0.65;
+      rot = Math.sin(sp) * 0.17;
+      by = -Math.abs(Math.sin(sp)) * u * 0.36;
+      sx = 1 + Math.sin(sp * 2) * 0.06;
+      sy = 1 - Math.sin(sp * 2) * 0.05;
+    } else if (a.state === 'back') {
+      const sp = isSamba ? (sBeat + i * 0.65) : (a.phase * 0.9);
+      rot = Math.sin(sp) * (isSamba ? 0.19 : 0.13);
+      by = -Math.abs(Math.sin(sp)) * u * (isSamba ? 0.24 : 0.12);
     } else if (a.state === 'pick') {
       const t = a.t / PICK;
       if (t < 0.35) { const k = Math.sin(t / 0.35 * Math.PI / 2); pose = 0; sx = 1 + 0.12 * k; sy = 1 - 0.16 * k; lift = 0; }
@@ -2719,6 +2802,30 @@ function drawSingerCostume(g, u, key, t, singing) {
     g.moveTo(0.22 * u, -0.66 * u); g.lineTo(0.26 * u, -0.96 * u); g.lineTo(0.38 * u, -0.78 * u);
     g.lineTo(0.46 * u, -1.02 * u); g.lineTo(0.54 * u, -0.78 * u); g.lineTo(0.66 * u, -0.96 * u); g.lineTo(0.7 * u, -0.66 * u);
     g.closePath(); g.fill(); g.stroke();
+  } else if (key === 'carnival_samba') {
+    // 情熱のサンバ・カーニバル衣装：7色の豪華な羽飾りファン＋金色スパンコール衣装＋レインボーフリンジ
+    const fCols = ['#ff3b5c', '#ff9f43', '#ffd23f', '#4ade80', '#38bdf8', '#a78bfa', '#f472b6'];
+    for (let f = 0; f < 7; f++) {
+      const ang = -2.35 + f * 0.36;
+      g.fillStyle = fCols[f]; g.strokeStyle = '#5a2840'; g.lineWidth = lw * 0.7;
+      g.beginPath();
+      g.ellipse(0.32 * u + Math.cos(ang) * 0.92 * u, -0.58 * u + Math.sin(ang) * 0.92 * u, 0.52 * u, 0.16 * u, ang, 0, Math.PI * 2);
+      g.fill(); g.stroke();
+    }
+    // 金色サンバベスト＆レインボー裾フリンジ
+    g.fillStyle = '#ffd23f'; g.strokeStyle = '#b45309'; g.lineWidth = lw;
+    g.beginPath();
+    g.moveTo(-0.88 * u, 0.04 * u); g.quadraticCurveTo(-0.25 * u, -0.14 * u, 0.28 * u, 0.02 * u);
+    g.lineTo(0.32 * u, 0.56 * u); g.lineTo(-0.96 * u, 0.52 * u); g.closePath();
+    g.fill(); g.stroke();
+    for (let k = 0; k < 5; k++) {
+      g.fillStyle = fCols[k % fCols.length];
+      ell(g, (-0.82 + k * 0.27) * u, 0.54 * u, 0.14 * u, 0.1 * u); g.fill();
+    }
+    // 金色ティアラ＆宝石
+    g.fillStyle = '#facc15'; g.strokeStyle = '#a16207'; g.lineWidth = lw * 0.8;
+    roundRect(g, 0.22 * u, -0.76 * u, 0.54 * u, 0.16 * u, 0.06 * u); g.fill(); g.stroke();
+    g.fillStyle = '#ff3b5c'; ell(g, 0.49 * u, -0.68 * u, 0.09 * u, 0.09 * u); g.fill();
   } else {
     // チューリップなど：きらきらポップアイドル衣装（フリルドレス＋マント＋スターティアラ）
     g.fillStyle = '#ff4fa3'; g.strokeStyle = '#8c1d5a'; g.lineWidth = lw;
@@ -2749,7 +2856,7 @@ function drawSingerCostume(g, u, key, t, singing) {
   }
 }
 const SINGER_MIC_COLS = {
-  home: '#38bdf8', result: '#facc15', queen: '#fb7185', samba_orch: '#facc15',
+  home: '#38bdf8', result: '#facc15', queen: '#fb7185', samba_orch: '#facc15', carnival_samba: '#facc15',
   sakura: '#ffd23f', katatsumuri: '#e2e8f0', kirakiraboshi: '#ffd23f', alps: '#4ecdc4', usagi: '#ffb3d1', kumasan: '#ff9f43', birthday: '#ff4f6e',
   fujinoyama: '#60a5fa', kamome: '#38bdf8', nekofunjatta: '#c084fc', minuet: '#93c5fd', konpeitou: '#f472b6', muramatsuri: '#fb7185', harugakita: '#facc15', toysoldiers: '#ef4444', jupiter: '#38bdf8',
   kaeru: '#4ade80', kisha: '#facc15', yama: '#94a3b8', kuri: '#f97316', shabondama: '#7dd3fc', gavotte: '#f9a8d4', skaters: '#bae6fd',
@@ -3134,6 +3241,170 @@ function drawStageRibbons() {
   }
   ctx.restore();
 }
+
+const SAMBA_FEATHERS = ['#ff3b5c', '#ff9f43', '#ffd23f', '#4ade80', '#38bdf8', '#a78bfa', '#f472b6'];
+const SAMBA_CHEERS = ['オーレ！💃', 'サンバで おいわいだー！🎊', 'カーニバル だいせいこう！✨', 'チャチャチャ！🎺', 'アンコール！🌟', 'シャカシャカ サイコー！🎉'];
+function startSambaDance() {
+  const cx = bcx();
+  const boardBot = G.s ? (oy + G.s.H * cs) : (CH * 0.55);
+  const cy = clamp(oy + (G.s ? G.s.H * cs * 0.54 : CH * 0.25), oy + 46, Math.min(boardBot - 16, slotY - slotSize * 0.9));
+  const span = clamp((G.s ? G.s.W * cs * 0.44 : CW * 0.38), 72, Math.min(CW * 0.44, 210));
+  const ants = [];
+  const total = 9;
+  const cols = [1, 0, 2, 3, 4, 5, 6, 7, 2];
+  for (let i = 0; i < total; i++) {
+    const isLeader = i === 0;
+    const rank = isLeader ? 0 : (i % 2 === 1 ? Math.ceil(i / 2) : -Math.ceil(i / 2));
+    const norm = rank / 4;
+    const tx = clamp(cx + norm * span, 28, CW - 28);
+    const ty = cy + Math.abs(norm) * Math.min(34, cs * 1.4) + (isLeader ? -6 : 8);
+    ants.push({
+      id: i, isLeader, c: cols[i % cols.length],
+      sx: nestX, sy: nestY, tx, ty,
+      delay: isLeader ? 0 : (0.06 + Math.abs(rank) * 0.055),
+      scale: isLeader ? 1.42 : (0.94 + (4 - Math.abs(rank)) * 0.04),
+      phaseOff: rank * 0.55,
+      face: rank < 0 ? 1 : -1
+    });
+  }
+  G.sambaDance = { t: 0, dur: 3.4, midFired: false, finaleFired: false, nextPartT: 0, cx, cy, ants };
+  G.nestBounce = 1.45;
+  Sound.nestCheer(true);
+  const r = canvas.getBoundingClientRect();
+  Fx.burst(r.left + nestX, r.top + nestY, 55, 360, ['star', 'conf', 'dot'], SAMBA_FEATHERS);
+  Fx.cannon(r.left + 16, r.top + CH * 0.85, -1.15, 0.52, 48, 560, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+  Fx.cannon(r.left + CW - 16, r.top + CH * 0.85, -Math.PI + 1.15, 0.52, 48, 560, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+  popup('💃 オーレ！サンバ・カーニバル！', cx, Math.max(48, cy - 54), '#ffd23f', true);
+  G.bubbles.push({ pos: { x: cx, y: Math.max(40, cy - 36), rise: 26 }, text: SAMBA_CHEERS[0], t: 0, life: 1.5 });
+}
+function updateSambaDance(rdt) {
+  const sd = G.sambaDance;
+  if (!sd) return;
+  sd.t += rdt;
+  sd.nextPartT -= rdt;
+  if (sd.nextPartT <= 0) {
+    sd.nextPartT = 0.09;
+    for (let q = 0; q < 2; q++) {
+      G.parts.push({
+        x: sd.cx + (Math.random() - 0.5) * Math.min(CW * 0.65, 260),
+        y: sd.cy - 20 + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 140,
+        vy: -120 - Math.random() * 130,
+        life: 0, max: 0.65 + Math.random() * 0.35,
+        col: pick(SAMBA_FEATHERS), s: Math.max(3, antPx * 0.24), star: q === 0
+      });
+    }
+  }
+  if (!sd.midFired && sd.t >= 1.35) {
+    sd.midFired = true;
+    G.nestBounce = 1.25;
+    Sound.nestCheer(false);
+    const r = canvas.getBoundingClientRect();
+    Fx.cannon(r.left + 16, r.top + CH * 0.78, -1.05, 0.55, 42, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    Fx.cannon(r.left + CW - 16, r.top + CH * 0.78, -Math.PI + 1.05, 0.55, 42, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    G.bubbles.push({ pos: { x: sd.cx - 48, y: sd.cy - 24, rise: 22 }, text: SAMBA_CHEERS[1], t: 0, life: 1.4 });
+    G.bubbles.push({ pos: { x: sd.cx + 52, y: sd.cy - 18, rise: 24 }, text: SAMBA_CHEERS[3], t: 0, life: 1.4 });
+  }
+  if (!sd.finaleFired && sd.t >= 2.45) {
+    sd.finaleFired = true;
+    Sound.nestCheer(true);
+    const r = canvas.getBoundingClientRect();
+    Fx.burst(r.left + sd.cx, r.top + sd.cy - 12, 64, 420, ['star', 'conf', 'spark4'], SAMBA_FEATHERS);
+    G.bubbles.push({ pos: { x: sd.cx, y: Math.max(36, sd.cy - 44), rise: 28 }, text: SAMBA_CHEERS[2], t: 0, life: 1.3 });
+  }
+}
+function drawSambaDancer(g, d, t, beat) {
+  const lt = t - d.delay;
+  if (lt < 0) return;
+  const leapDur = 0.42;
+  const p = clamp(lt / leapDur, 0, 1);
+  const e = 1 - Math.pow(1 - p, 3);
+  const arc = Math.sin(p * Math.PI) * (d.isLeader ? 62 : 44);
+  const x = lerp(d.sx, d.tx, e);
+  const y = lerp(d.sy, d.ty, e) - arc;
+  const dancing = p >= 1;
+  const sp = beat * Math.PI + d.phaseOff;
+  const hop = dancing ? Math.abs(Math.sin(sp)) * (d.isLeader ? 15 : 11) : 0;
+  const swayX = dancing ? Math.sin(sp) * (d.isLeader ? 7 : 5) : 0;
+  const tilt = dancing ? Math.sin(sp) * (d.isLeader ? 0.28 : 0.24) : (d.tx > d.sx ? 0.25 : -0.25) * (1 - p);
+  const u = clamp(antU * 1.18, 9.5, 16) * d.scale;
+  const lw = Math.max(1, u * 0.09);
+  const face = dancing ? (Math.sin(sp * 0.5) >= 0 ? 1 : -1) : d.face;
+  const fr = Math.floor(beat * 2.5 + d.id) & 3;
+  g.save();
+  // 足元のスポットライト影
+  g.fillStyle = d.isLeader ? 'rgba(255,210,63,0.38)' : 'rgba(90,48,25,0.22)';
+  ell(g, x + swayX, d.ty + u * 0.72, u * (d.isLeader ? 1.25 : 0.85), u * 0.24);
+  g.fill();
+  g.translate(x + swayX, y - hop);
+  g.rotate(tilt);
+  g.scale(face * (p < 1 ? (0.45 + 0.55 * easeOutBack(p)) : 1), p < 1 ? (0.45 + 0.55 * easeOutBack(p)) : 1);
+  // 羽飾り（リーダーは豪華7色ファン・仲間は3色羽冠）
+  const fCount = d.isLeader ? 7 : 3;
+  for (let f = 0; f < fCount; f++) {
+    const ang = d.isLeader ? (-2.38 + f * 0.36) : (-1.92 + f * 0.46);
+    const dist = d.isLeader ? 1.02 * u : 0.74 * u;
+    g.fillStyle = SAMBA_FEATHERS[(f + d.id) % SAMBA_FEATHERS.length];
+    g.strokeStyle = '#5a2840'; g.lineWidth = lw * 0.65;
+    g.beginPath();
+    g.ellipse(0.28 * u + Math.cos(ang) * dist, -0.58 * u + Math.sin(ang) * dist, (d.isLeader ? 0.56 : 0.38) * u, 0.16 * u, ang, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+  }
+  drawAntShape(g, u, d.c, 0, fr, 'bare');
+  if (d.isLeader) {
+    // 金色サンバ衣装＆レインボーフリンジ
+    g.fillStyle = '#ffd23f'; g.strokeStyle = '#b45309'; g.lineWidth = lw;
+    g.beginPath();
+    g.moveTo(-0.84 * u, 0.04 * u); g.quadraticCurveTo(-0.22 * u, -0.14 * u, 0.28 * u, 0.02 * u);
+    g.lineTo(0.3 * u, 0.54 * u); g.lineTo(-0.92 * u, 0.5 * u); g.closePath();
+    g.fill(); g.stroke();
+    for (let k = 0; k < 5; k++) { g.fillStyle = SAMBA_FEATHERS[k]; ell(g, (-0.78 + k * 0.26) * u, 0.52 * u, 0.13 * u, 0.09 * u); g.fill(); }
+    // 金色ティアラ
+    g.fillStyle = '#facc15'; g.strokeStyle = '#a16207'; g.lineWidth = lw * 0.8;
+    roundRect(g, 0.2 * u, -0.76 * u, 0.52 * u, 0.16 * u, 0.06 * u); g.fill(); g.stroke();
+  }
+  // 両手マラカス（シャカシャカ振る）
+  const shake = Math.sin(beat * Math.PI * 4 + d.id) * 0.22;
+  for (let m = 0; m < (d.isLeader ? 2 : 1); m++) {
+    const mx = m === 0 ? 0.96 * u : -0.74 * u;
+    const my = (m === 0 ? -0.18 : -0.12) * u + shake * u;
+    g.strokeStyle = '#7c4a21'; g.lineWidth = Math.max(1.4, u * 0.13);
+    g.beginPath(); g.moveTo(mx * 0.72, 0.18 * u); g.lineTo(mx, my); g.stroke();
+    g.fillStyle = m === 0 ? '#ff3b5c' : '#38bdf8'; g.strokeStyle = '#5a2840'; g.lineWidth = lw * 0.8;
+    ell(g, mx, my - 0.1 * u, 0.22 * u, 0.17 * u); g.fill(); g.stroke();
+    g.fillStyle = '#ffd23f'; ell(g, mx, my - 0.1 * u, 0.08 * u, 0.08 * u); g.fill();
+  }
+  g.restore();
+}
+function drawSambaDance() {
+  const sd = G.sambaDance;
+  if (!sd) return;
+  const g = ctx, beat = sd.t * (130 / 60);
+  g.save();
+  // 背景に温かなサンバ・ステージスポットライト
+  const pulse = 0.75 + 0.25 * Math.sin(beat * Math.PI * 2);
+  const rad = Math.min(CW, CH) * 0.42;
+  const lg = g.createRadialGradient(sd.cx, sd.cy, 8, sd.cx, sd.cy, rad);
+  lg.addColorStop(0, 'rgba(255,224,102,' + (0.34 * pulse).toFixed(2) + ')');
+  lg.addColorStop(0.55, 'rgba(255,107,154,' + (0.16 * pulse).toFixed(2) + ')');
+  lg.addColorStop(1, 'rgba(255,224,102,0)');
+  g.fillStyle = lg;
+  g.beginPath(); g.arc(sd.cx, sd.cy, rad, 0, Math.PI * 2); g.fill();
+  // 奥のダンサーから描画し、中央リーダーを最前面に
+  const ordered = sd.ants.slice().sort((a, b) => (a.isLeader ? 1 : 0) - (b.isLeader ? 1 : 0) || a.ty - b.ty);
+  for (const d of ordered) drawSambaDancer(g, d, sd.t, beat);
+  // 躍動するカラフル音符
+  g.font = fnt(900, clamp(antPx * 0.75, 13, 19));
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 4; i++) {
+    const np = (sd.t * 0.95 + i * 0.25) % 1;
+    g.globalAlpha = Math.sin(np * Math.PI) * 0.92;
+    g.fillStyle = SAMBA_FEATHERS[(i * 2) % SAMBA_FEATHERS.length];
+    g.fillText(i % 2 ? '♫' : '♪', sd.cx + (i - 1.5) * 48 + Math.sin(np * 6 + i) * 8, sd.cy - 26 - np * 48);
+  }
+  g.restore();
+}
+
 function draw() {
   if (G.boardDirty) renderBoard();
   else if (G.boardSoft && G.rt - (G.boardT || 0) > 0.8) updateSoilHoles();
@@ -3141,7 +3412,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(boardCv, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawFoodStorage(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawStageRibbons(); drawBgmBanner();
+  drawSpotlightAndFlashes(); drawGold(); drawFever(); drawNest(); drawFoodStorage(); drawSlots(); drawTray(); drawSlotBoxes(); drawSinger(); drawAnts(); drawSambaDance(); drawFxLocal(); drawSkillFx(); drawPopups(); drawPreview(); drawGuides(); drawStageRibbons(); drawBgmBanner();
 }
 
 /* ================= 全画面エフェクト（紙吹雪・花火・商用リッチ演出） ================= */
