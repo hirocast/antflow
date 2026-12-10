@@ -1127,13 +1127,10 @@ function checkEnd(rdt) {
   if (G.overlay || G.loading) return;
   if (G.pendingWin) {
     if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) {
-      if (typeof isSambaStage === 'function' && isSambaStage()) {
-        if (!G.sambaDance) startSambaDance();
-        updateSambaDance(rdt);
-        if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) { G.sambaDance = null; showClear(); }
-      } else {
-        G.endT += rdt; if (G.endT > (G.triumphOn ? 0.45 : 0.16)) showClear();
-      }
+      const isGrand = typeof isSambaStage === 'function' && isSambaStage();
+      if (!G.sambaDance) startSambaDance(isGrand);
+      updateSambaDance(rdt);
+      if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) { G.sambaDance = null; showClear(); }
     }
     return;
   }
@@ -3244,38 +3241,52 @@ function drawStageRibbons() {
 
 const SAMBA_FEATHERS = ['#ff3b5c', '#ff9f43', '#ffd23f', '#4ade80', '#38bdf8', '#a78bfa', '#f472b6'];
 const SAMBA_CHEERS = ['オーレ！💃', 'サンバで おいわいだー！🎊', 'カーニバル だいせいこう！✨', 'チャチャチャ！🎺', 'アンコール！🌟', 'シャカシャカ サイコー！🎉'];
-function startSambaDance() {
+const CLEAR_DANCE_CHEERS = ['ヤッター！🎉', 'みんなで おいわい！✨', 'バンザイ！🎊', 'やったね！🌟'];
+const SAMBA_ACTS = [
+  '💃 第1幕：カーニバル入場ステップ！',
+  '🌊 第2幕：ウェーブ＆クロス交差ダンス！',
+  '💫 第3幕：輪踊りサークル＆リーダーソロ！',
+  '🎆 フィナーレ：V字大ジャンプ祝砲！'
+];
+function startSambaDance(isGrand) {
+  const grand = !!isGrand;
   const cx = bcx();
   const boardBot = G.s ? (oy + G.s.H * cs) : (CH * 0.55);
-  const cy = clamp(oy + (G.s ? G.s.H * cs * 0.54 : CH * 0.25), oy + 46, Math.min(boardBot - 16, slotY - slotSize * 0.9));
-  const span = clamp((G.s ? G.s.W * cs * 0.44 : CW * 0.38), 72, Math.min(CW * 0.44, 210));
+  const cy = clamp(oy + (G.s ? G.s.H * cs * 0.54 : CH * 0.25), oy + 52, Math.min(boardBot - 16, slotY - slotSize * 0.92));
+  const span = clamp((G.s ? G.s.W * cs * (grand ? 0.47 : 0.44) : CW * 0.4), 76, Math.min(CW * 0.45, grand ? 225 : 210));
   const ants = [];
-  const total = 9;
-  const cols = [1, 0, 2, 3, 4, 5, 6, 7, 2];
+  const total = grand ? 11 : 9;
+  const halfRank = Math.floor((total - 1) / 2);
+  const cols = [1, 0, 2, 3, 4, 5, 6, 7, 2, 4, 6];
   for (let i = 0; i < total; i++) {
     const isLeader = i === 0;
     const rank = isLeader ? 0 : (i % 2 === 1 ? Math.ceil(i / 2) : -Math.ceil(i / 2));
-    const norm = rank / 4;
-    const tx = clamp(cx + norm * span, 28, CW - 28);
+    const norm = rank / halfRank;
+    const tx = clamp(cx + norm * span, 26, CW - 26);
     const ty = cy + Math.abs(norm) * Math.min(34, cs * 1.4) + (isLeader ? -6 : 8);
     ants.push({
-      id: i, isLeader, c: cols[i % cols.length],
+      id: i, isLeader, rank, norm, c: cols[i % cols.length],
       sx: nestX, sy: nestY, tx, ty,
-      delay: isLeader ? 0 : (0.06 + Math.abs(rank) * 0.055),
-      scale: isLeader ? 1.42 : (0.94 + (4 - Math.abs(rank)) * 0.04),
+      delay: isLeader ? 0 : (0.05 + Math.abs(rank) * 0.048),
+      scale: isLeader ? (grand ? 1.5 : 1.42) : (0.94 + (halfRank - Math.abs(rank)) * 0.035),
       phaseOff: rank * 0.55,
-      face: rank < 0 ? 1 : -1
+      face: rank < 0 ? 1 : -1,
+      ringIdx: isLeader ? -1 : (i - 1),
+      ringTotal: total - 1
     });
   }
-  G.sambaDance = { t: 0, dur: 3.4, midFired: false, finaleFired: false, nextPartT: 0, cx, cy, ants };
+  G.sambaDance = {
+    t: 0, dur: grand ? 10.2 : 3.4, grand,
+    cues: {}, nextPartT: 0, cx, cy, span, ants
+  };
   G.nestBounce = 1.45;
   Sound.nestCheer(true);
   const r = canvas.getBoundingClientRect();
-  Fx.burst(r.left + nestX, r.top + nestY, 55, 360, ['star', 'conf', 'dot'], SAMBA_FEATHERS);
-  Fx.cannon(r.left + 16, r.top + CH * 0.85, -1.15, 0.52, 48, 560, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
-  Fx.cannon(r.left + CW - 16, r.top + CH * 0.85, -Math.PI + 1.15, 0.52, 48, 560, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
-  popup('💃 オーレ！サンバ・カーニバル！', cx, Math.max(48, cy - 54), '#ffd23f', true);
-  G.bubbles.push({ pos: { x: cx, y: Math.max(40, cy - 36), rise: 26 }, text: SAMBA_CHEERS[0], t: 0, life: 1.5 });
+  Fx.burst(r.left + nestX, r.top + nestY, grand ? 68 : 55, grand ? 390 : 360, ['star', 'conf', 'dot'], SAMBA_FEATHERS);
+  Fx.cannon(r.left + 16, r.top + CH * 0.85, -1.15, 0.52, grand ? 56 : 48, 560, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+  Fx.cannon(r.left + CW - 16, r.top + CH * 0.85, -Math.PI + 1.15, 0.52, grand ? 56 : 48, 560, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+  popup(grand ? '💃 20面記念！サンバ・大カーニバル！' : '🎉 ステージクリア！お祝いダンス！', cx, Math.max(48, cy - 58), '#ffd23f', true);
+  G.bubbles.push({ pos: { x: cx, y: Math.max(40, cy - 36), rise: 26 }, text: grand ? SAMBA_CHEERS[0] : CLEAR_DANCE_CHEERS[0], t: 0, life: 1.5 });
 }
 function updateSambaDance(rdt) {
   const sd = G.sambaDance;
@@ -3283,62 +3294,225 @@ function updateSambaDance(rdt) {
   sd.t += rdt;
   sd.nextPartT -= rdt;
   if (sd.nextPartT <= 0) {
-    sd.nextPartT = 0.09;
-    for (let q = 0; q < 2; q++) {
+    sd.nextPartT = sd.grand ? 0.075 : 0.09;
+    const cnt = sd.grand ? 3 : 2;
+    for (let q = 0; q < cnt; q++) {
       G.parts.push({
-        x: sd.cx + (Math.random() - 0.5) * Math.min(CW * 0.65, 260),
-        y: sd.cy - 20 + (Math.random() - 0.5) * 40,
-        vx: (Math.random() - 0.5) * 140,
-        vy: -120 - Math.random() * 130,
+        x: sd.cx + (Math.random() - 0.5) * Math.min(CW * 0.72, 290),
+        y: sd.cy - 20 + (Math.random() - 0.5) * 46,
+        vx: (Math.random() - 0.5) * 150,
+        vy: -120 - Math.random() * 140,
         life: 0, max: 0.65 + Math.random() * 0.35,
         col: pick(SAMBA_FEATHERS), s: Math.max(3, antPx * 0.24), star: q === 0
       });
     }
   }
-  if (!sd.midFired && sd.t >= 1.35) {
-    sd.midFired = true;
-    G.nestBounce = 1.25;
+  const cue = (key, at, fn) => {
+    if (!sd.cues[key] && sd.t >= at) { sd.cues[key] = true; fn(); }
+  };
+  if (!sd.grand) {
+    cue('mid', 1.35, () => {
+      G.nestBounce = 1.25;
+      Sound.nestCheer(false);
+      const r = canvas.getBoundingClientRect();
+      Fx.cannon(r.left + 16, r.top + CH * 0.78, -1.05, 0.55, 42, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+      Fx.cannon(r.left + CW - 16, r.top + CH * 0.78, -Math.PI + 1.05, 0.55, 42, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+      G.bubbles.push({ pos: { x: sd.cx - 48, y: sd.cy - 24, rise: 22 }, text: CLEAR_DANCE_CHEERS[1], t: 0, life: 1.4 });
+      G.bubbles.push({ pos: { x: sd.cx + 52, y: sd.cy - 18, rise: 24 }, text: CLEAR_DANCE_CHEERS[3], t: 0, life: 1.4 });
+    });
+    cue('fin', 2.45, () => {
+      Sound.nestCheer(true);
+      const r = canvas.getBoundingClientRect();
+      Fx.burst(r.left + sd.cx, r.top + sd.cy - 12, 64, 420, ['star', 'conf', 'spark4'], SAMBA_FEATHERS);
+      G.bubbles.push({ pos: { x: sd.cx, y: Math.max(36, sd.cy - 44), rise: 28 }, text: CLEAR_DANCE_CHEERS[2], t: 0, life: 1.3 });
+    });
+    return;
+  }
+  // 20面ごと特別10秒ショー：4幕の多彩な演出キュー
+  cue('act1_mid', 1.3, () => {
+    G.nestBounce = 1.2;
+    Sound.nestCheer(false);
+    G.bubbles.push({ pos: { x: sd.cx - 56, y: sd.cy - 22, rise: 22 }, text: 'シャカシャカ！🪇', t: 0, life: 1.3 });
+    G.bubbles.push({ pos: { x: sd.cx + 56, y: sd.cy - 22, rise: 22 }, text: SAMBA_CHEERS[3], t: 0, life: 1.3 });
+  });
+  cue('act2_wave', 2.55, () => {
+    G.nestBounce = 1.3;
     Sound.nestCheer(false);
     const r = canvas.getBoundingClientRect();
-    Fx.cannon(r.left + 16, r.top + CH * 0.78, -1.05, 0.55, 42, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
-    Fx.cannon(r.left + CW - 16, r.top + CH * 0.78, -Math.PI + 1.05, 0.55, 42, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
-    G.bubbles.push({ pos: { x: sd.cx - 48, y: sd.cy - 24, rise: 22 }, text: SAMBA_CHEERS[1], t: 0, life: 1.4 });
-    G.bubbles.push({ pos: { x: sd.cx + 52, y: sd.cy - 18, rise: 24 }, text: SAMBA_CHEERS[3], t: 0, life: 1.4 });
-  }
-  if (!sd.finaleFired && sd.t >= 2.45) {
-    sd.finaleFired = true;
+    Fx.cannon(r.left + 16, r.top + CH * 0.8, -1.05, 0.5, 44, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    Fx.cannon(r.left + CW - 16, r.top + CH * 0.8, -Math.PI + 1.05, 0.5, 44, 540, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    G.bubbles.push({ pos: { x: sd.cx, y: Math.max(40, sd.cy - 44), rise: 26 }, text: 'ウェーブ！ウェーブ！🌊', t: 0, life: 1.4 });
+  });
+  cue('act2_cross', 3.9, () => {
+    Sound.nestCheer(false);
+    const r = canvas.getBoundingClientRect();
+    Fx.burst(r.left + sd.cx, r.top + sd.cy, 46, 340, ['star', 'spark4'], SAMBA_FEATHERS);
+    G.bubbles.push({ pos: { x: sd.cx - 42, y: sd.cy - 26, rise: 22 }, text: 'クロスで クルクル！✨', t: 0, life: 1.3 });
+  });
+  cue('act3_circle', 5.25, () => {
+    G.nestBounce = 1.35;
     Sound.nestCheer(true);
     const r = canvas.getBoundingClientRect();
-    Fx.burst(r.left + sd.cx, r.top + sd.cy - 12, 64, 420, ['star', 'conf', 'spark4'], SAMBA_FEATHERS);
-    G.bubbles.push({ pos: { x: sd.cx, y: Math.max(36, sd.cy - 44), rise: 28 }, text: SAMBA_CHEERS[2], t: 0, life: 1.3 });
-  }
+    Fx.cannon(r.left + 16, r.top + CH * 0.74, -0.95, 0.55, 52, 570, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    Fx.cannon(r.left + CW - 16, r.top + CH * 0.74, -Math.PI + 0.95, 0.55, 52, 570, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    G.bubbles.push({ pos: { x: sd.cx, y: Math.max(38, sd.cy - 48), rise: 26 }, text: '輪になって まわろう！💫', t: 0, life: 1.5 });
+  });
+  cue('act3_solo', 6.55, () => {
+    Sound.nestCheer(false);
+    const r = canvas.getBoundingClientRect();
+    Fx.burst(r.left + sd.cx, r.top + sd.cy - 18, 58, 390, ['star', 'spark4', 'conf'], ['#ffd23f', '#ff3b5c', '#38bdf8', '#ffffff']);
+    G.bubbles.push({ pos: { x: sd.cx + 46, y: sd.cy - 28, rise: 24 }, text: 'リーダー サイコー！👑', t: 0, life: 1.4 });
+  });
+  cue('act4_vform', 7.85, () => {
+    G.nestBounce = 1.45;
+    Sound.nestCheer(true);
+    const r = canvas.getBoundingClientRect();
+    Fx.cannon(r.left + 16, r.top + CH * 0.85, -1.15, 0.55, 58, 600, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    Fx.cannon(r.left + CW - 16, r.top + CH * 0.85, -Math.PI + 1.15, 0.55, 58, 600, ['conf', 'star', 'spark4'], SAMBA_FEATHERS);
+    if (typeof Fx.rain === 'function') Fx.rain(65, SAMBA_FEATHERS);
+    G.bubbles.push({ pos: { x: sd.cx, y: Math.max(38, sd.cy - 48), rise: 26 }, text: 'せーので 大ジャンプ！🌟', t: 0, life: 1.4 });
+  });
+  cue('act4_finale', 9.05, () => {
+    G.nestBounce = 1.6;
+    Sound.nestCheer(true);
+    const r = canvas.getBoundingClientRect();
+    Fx.burst(r.left + sd.cx - sd.span * 0.55, r.top + sd.cy - 24, 52, 410, ['star', 'conf', 'spark4'], SAMBA_FEATHERS);
+    Fx.burst(r.left + sd.cx + sd.span * 0.55, r.top + sd.cy - 24, 52, 410, ['star', 'conf', 'spark4'], SAMBA_FEATHERS);
+    Fx.burst(r.left + sd.cx, r.top + sd.cy - 32, 76, 460, ['star', 'conf', 'spark4'], SAMBA_FEATHERS);
+    popup('🎊 オーレ！大カーニバル！ 🎊', sd.cx, Math.max(46, sd.cy - 62), '#ffd23f', true);
+    G.bubbles.push({ pos: { x: sd.cx, y: Math.max(36, sd.cy - 44), rise: 28 }, text: SAMBA_CHEERS[2], t: 0, life: 1.4 });
+  });
 }
-function drawSambaDancer(g, d, t, beat) {
-  const lt = t - d.delay;
-  if (lt < 0) return;
+function evalSambaPose(d, sd, beat) {
+  const sm = v => { const c = clamp(v, 0, 1); return c * c * (3 - 2 * c); };
+  const t = sd.t, lt = t - d.delay;
+  if (lt < 0) return null;
   const leapDur = 0.42;
   const p = clamp(lt / leapDur, 0, 1);
   const e = 1 - Math.pow(1 - p, 3);
-  const arc = Math.sin(p * Math.PI) * (d.isLeader ? 62 : 44);
-  const x = lerp(d.sx, d.tx, e);
-  const y = lerp(d.sy, d.ty, e) - arc;
-  const dancing = p >= 1;
+  const arc = Math.sin(p * Math.PI) * (d.isLeader ? 64 : 46);
   const sp = beat * Math.PI + d.phaseOff;
-  const hop = dancing ? Math.abs(Math.sin(sp)) * (d.isLeader ? 15 : 11) : 0;
-  const swayX = dancing ? Math.sin(sp) * (d.isLeader ? 7 : 5) : 0;
-  const tilt = dancing ? Math.sin(sp) * (d.isLeader ? 0.28 : 0.24) : (d.tx > d.sx ? 0.25 : -0.25) * (1 - p);
+  // デフォルト（通常クリア＆第1幕）：横一列カーニバルステップ
+  let x = lerp(d.sx, d.tx, e);
+  let y = lerp(d.sy, d.ty, e) - arc;
+  const dancing = p >= 1;
+  let hop = dancing ? Math.abs(Math.sin(sp)) * (d.isLeader ? 15 : 11) : 0;
+  let swayX = dancing ? Math.sin(sp) * (d.isLeader ? 7 : 5) : 0;
+  let tilt = dancing ? Math.sin(sp) * (d.isLeader ? 0.28 : 0.24) : (d.tx > d.sx ? 0.25 : -0.25) * (1 - p);
+  let spin = 0, scaleMul = p < 1 ? (0.45 + 0.55 * easeOutBack(p)) : 1;
+  let face = dancing ? (Math.sin(sp * 0.5) >= 0 ? 1 : -1) : d.face;
+  let soloGlow = false;
+
+  if (sd.grand && dancing) {
+    const cx = sd.cx, cy = sd.cy, span = sd.span;
+    const lineX = d.tx, lineY = d.ty;
+    // 第2幕ターゲット：ウェーブ＆クロス交差
+    const waveOrd = (d.norm + 1) * 0.5; // 0(左) .. 1(右)
+    const crossT = clamp((t - 3.85) / 1.35, 0, 1);
+    const crossX = d.isLeader ? cx : clamp(lerp(lineX, cx - (lineX - cx), sm(crossT)), 26, CW - 26);
+    const crossY = d.isLeader
+      ? (cy - 12 - Math.sin(crossT * Math.PI) * 18)
+      : (cy + (d.rank > 0 ? 1 : -1) * Math.sin(crossT * Math.PI) * 28 + Math.abs(d.norm) * 14);
+    // 第3幕ターゲット：輪踊りサークル＆中央リーダーソロ
+    const rx = Math.min(span * 0.88, CW * 0.39);
+    const ry = Math.min(48, Math.max(28, cs * 2.1));
+    const orbAngle = d.isLeader ? 0 : ((d.ringIdx / d.ringTotal) * Math.PI * 2 + (t - 5.2) * 2.35);
+    const circX = d.isLeader ? cx : clamp(cx + Math.cos(orbAngle) * rx, 26, CW - 26);
+    const circY = d.isLeader ? (cy - 6) : (cy + Math.sin(orbAngle) * ry);
+    // 第4幕ターゲット：V字フォーメーション大フィナーレ
+    const vX = d.isLeader ? cx : clamp(cx + d.norm * span * 0.96, 26, CW - 26);
+    const vY = d.isLeader ? (cy + 14) : (cy + 14 - Math.abs(d.norm) * Math.min(44, cs * 1.9));
+
+    if (t < 2.5) {
+      // 第1幕：横一列サンバステップ（そのまま）
+      x = lineX; y = lineY;
+    } else if (t < 5.2) {
+      // 第2幕：前半ウェーブ(2.5〜3.85) → 後半クロス交差＆回転(3.85〜5.2)
+      const inB = sm((t - 2.5) / 0.35);
+      if (t < 3.85) {
+        x = lineX; y = lineY;
+        const wt = (t - 2.55) * 1.55;
+        const w1 = Math.max(0, 1 - Math.abs(wt - waveOrd * 1.1) * 3.8);
+        const w2 = Math.max(0, 1 - Math.abs(wt - 1.15 - (1 - waveOrd) * 1.1) * 3.8);
+        const wv = Math.max(w1, w2);
+        hop = Math.abs(Math.sin(sp)) * 8 + wv * (d.isLeader ? 42 : 34);
+        tilt = Math.sin(sp) * 0.22 + (wv > 0.2 ? Math.sin(wv * Math.PI) * 0.35 * (d.norm >= 0 ? 1 : -1) : 0);
+        scaleMul = 1 + wv * 0.16;
+      } else {
+        x = lerp(lineX, crossX, inB);
+        y = lerp(lineY, crossY, inB);
+        hop = Math.abs(Math.sin(sp * 1.25)) * 16 + Math.sin(crossT * Math.PI) * 14;
+        spin = Math.sin(crossT * Math.PI) * Math.PI * 2 * (d.rank >= 0 ? 1 : -1);
+        face = d.rank > 0 ? -1 : 1;
+        swayX = 0;
+      }
+    } else if (t < 7.8) {
+      // 第3幕：輪踊りサークル＆リーダーソロ回転
+      const tr = sm((t - 5.2) / 0.48);
+      x = lerp(crossX, circX, tr);
+      y = lerp(crossY, circY, tr);
+      swayX = 0;
+      if (d.isLeader) {
+        soloGlow = true;
+        const st = t - 5.2;
+        const soloJump = Math.pow(Math.abs(Math.sin(st * Math.PI * 1.25)), 1.3);
+        hop = 12 + soloJump * 36;
+        spin = st * Math.PI * 3.2;
+        scaleMul = 1.14 + soloJump * 0.16;
+        tilt = 0;
+      } else {
+        hop = Math.abs(Math.sin(beat * Math.PI + d.ringIdx * 0.6)) * 14;
+        face = Math.sin(orbAngle) >= 0 ? -1 : 1;
+        tilt = Math.sin(beat * Math.PI + d.ringIdx) * 0.28;
+        scaleMul = 0.88 + 0.2 * ((Math.sin(orbAngle) + 1) * 0.5);
+      }
+    } else {
+      // 第4幕：V字フォーメーション → 全員シンクロ高速キック＆大ジャンプフィナーレ
+      const tr = sm((t - 7.8) / 0.42);
+      x = lerp(circX, vX, tr);
+      y = lerp(circY, vY, tr);
+      if (t < 8.95) {
+        const kick = Math.sin((t - 7.8) * (130 / 60) * Math.PI * 2);
+        hop = Math.abs(kick) * (d.isLeader ? 20 : 15);
+        swayX = kick * 9;
+        tilt = kick * 0.34;
+        face = kick >= 0 ? 1 : -1;
+      } else {
+        const jt = clamp((t - 8.95) / 1.05, 0, 1);
+        const jumpWave = Math.abs(Math.sin(jt * Math.PI * 2));
+        hop = jumpWave * (d.isLeader ? 54 : 42);
+        spin = jt * Math.PI * 4 * (d.rank >= 0 ? 1 : -1);
+        scaleMul = 1 + jumpWave * 0.2;
+        swayX = 0;
+        soloGlow = d.isLeader;
+      }
+    }
+  }
+  return { x: x + swayX, baseY: y, y: y - hop, hop, tilt: tilt + spin, scaleMul, face, soloGlow };
+}
+function drawSambaDancer(g, d, pose, sd, beat) {
   const u = clamp(antU * 1.18, 9.5, 16) * d.scale;
   const lw = Math.max(1, u * 0.09);
-  const face = dancing ? (Math.sin(sp * 0.5) >= 0 ? 1 : -1) : d.face;
   const fr = Math.floor(beat * 2.5 + d.id) & 3;
   g.save();
   // 足元のスポットライト影
-  g.fillStyle = d.isLeader ? 'rgba(255,210,63,0.38)' : 'rgba(90,48,25,0.22)';
-  ell(g, x + swayX, d.ty + u * 0.72, u * (d.isLeader ? 1.25 : 0.85), u * 0.24);
+  g.fillStyle = d.isLeader ? 'rgba(255,210,63,0.42)' : 'rgba(90,48,25,0.22)';
+  const shScale = Math.max(0.55, 1 - pose.hop / 110);
+  ell(g, pose.x, pose.baseY + u * 0.72, u * (d.isLeader ? 1.25 : 0.85) * shScale, u * 0.24 * shScale);
   g.fill();
-  g.translate(x + swayX, y - hop);
-  g.rotate(tilt);
-  g.scale(face * (p < 1 ? (0.45 + 0.55 * easeOutBack(p)) : 1), p < 1 ? (0.45 + 0.55 * easeOutBack(p)) : 1);
+  // リーダーソロ時の黄金スターオーラ
+  if (pose.soloGlow) {
+    const gr = u * (2.2 + 0.35 * Math.sin(beat * Math.PI * 4));
+    const lg = g.createRadialGradient(pose.x, pose.y, u * 0.2, pose.x, pose.y, gr);
+    lg.addColorStop(0, 'rgba(255,235,120,0.55)');
+    lg.addColorStop(0.6, 'rgba(255,107,154,0.22)');
+    lg.addColorStop(1, 'rgba(255,235,120,0)');
+    g.fillStyle = lg;
+    g.beginPath(); g.arc(pose.x, pose.y, gr, 0, Math.PI * 2); g.fill();
+  }
+  g.translate(pose.x, pose.y);
+  g.rotate(pose.tilt);
+  g.scale(pose.face * pose.scaleMul, pose.scaleMul);
   // 羽飾り（リーダーは豪華7色ファン・仲間は3色羽冠）
   const fCount = d.isLeader ? 7 : 3;
   for (let f = 0; f < fCount; f++) {
@@ -3365,7 +3539,8 @@ function drawSambaDancer(g, d, t, beat) {
   }
   // 両手マラカス（シャカシャカ振る）
   const shake = Math.sin(beat * Math.PI * 4 + d.id) * 0.22;
-  for (let m = 0; m < (d.isLeader ? 2 : 1); m++) {
+  const mCnt = (d.isLeader || sd.grand) ? 2 : 1;
+  for (let m = 0; m < mCnt; m++) {
     const mx = m === 0 ? 0.96 * u : -0.74 * u;
     const my = (m === 0 ? -0.18 : -0.12) * u + shake * u;
     g.strokeStyle = '#7c4a21'; g.lineWidth = Math.max(1.4, u * 0.13);
@@ -3381,30 +3556,68 @@ function drawSambaDance() {
   if (!sd) return;
   const g = ctx, beat = sd.t * (130 / 60);
   g.save();
+  // 20面特別ショー：左右から揺れるレインボー・スポットライトビーム
+  if (sd.grand) {
+    const beamCols = ['rgba(255,90,140,0.16)', 'rgba(255,215,64,0.16)', 'rgba(56,189,248,0.16)'];
+    for (let b = 0; b < 3; b++) {
+      const oxb = b === 0 ? CW * 0.12 : b === 1 ? CW * 0.88 : CW * 0.5;
+      const sway = Math.sin(sd.t * (1.7 + b * 0.45) + b * 2.1) * CW * 0.24;
+      const tx = sd.cx + sway, ty = sd.cy + 36;
+      const bw = Math.min(CW * 0.16, 78);
+      const bg = g.createLinearGradient(oxb, 0, tx, ty);
+      bg.addColorStop(0, beamCols[b]);
+      bg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = bg;
+      g.beginPath();
+      g.moveTo(oxb - 8, 0); g.lineTo(oxb + 8, 0);
+      g.lineTo(tx + bw, ty); g.lineTo(tx - bw, ty);
+      g.closePath(); g.fill();
+    }
+  }
   // 背景に温かなサンバ・ステージスポットライト
   const pulse = 0.75 + 0.25 * Math.sin(beat * Math.PI * 2);
-  const rad = Math.min(CW, CH) * 0.42;
+  const rad = Math.min(CW, CH) * (sd.grand ? 0.48 : 0.42);
   const lg = g.createRadialGradient(sd.cx, sd.cy, 8, sd.cx, sd.cy, rad);
-  lg.addColorStop(0, 'rgba(255,224,102,' + (0.34 * pulse).toFixed(2) + ')');
-  lg.addColorStop(0.55, 'rgba(255,107,154,' + (0.16 * pulse).toFixed(2) + ')');
+  lg.addColorStop(0, 'rgba(255,224,102,' + ((sd.grand ? 0.4 : 0.34) * pulse).toFixed(2) + ')');
+  lg.addColorStop(0.55, 'rgba(255,107,154,' + ((sd.grand ? 0.2 : 0.16) * pulse).toFixed(2) + ')');
   lg.addColorStop(1, 'rgba(255,224,102,0)');
   g.fillStyle = lg;
   g.beginPath(); g.arc(sd.cx, sd.cy, rad, 0, Math.PI * 2); g.fill();
-  // 奥のダンサーから描画し、中央リーダーを最前面に
-  const ordered = sd.ants.slice().sort((a, b) => (a.isLeader ? 1 : 0) - (b.isLeader ? 1 : 0) || a.ty - b.ty);
-  for (const d of ordered) drawSambaDancer(g, d, sd.t, beat);
+  // ポーズを計算して奥行き順（Y座標順）に描画
+  const items = [];
+  for (const d of sd.ants) {
+    const pose = evalSambaPose(d, sd, beat);
+    if (pose) items.push({ d, pose });
+  }
+  items.sort((a, b) => a.pose.baseY - b.pose.baseY || (a.d.isLeader ? 1 : 0) - (b.d.isLeader ? 1 : 0));
+  for (const it of items) drawSambaDancer(g, it.d, it.pose, sd, beat);
   // 躍動するカラフル音符
   g.font = fnt(900, clamp(antPx * 0.75, 13, 19));
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let i = 0; i < 4; i++) {
-    const np = (sd.t * 0.95 + i * 0.25) % 1;
+  const nCnt = sd.grand ? 6 : 4;
+  for (let i = 0; i < nCnt; i++) {
+    const np = (sd.t * 0.95 + i / nCnt) % 1;
     g.globalAlpha = Math.sin(np * Math.PI) * 0.92;
     g.fillStyle = SAMBA_FEATHERS[(i * 2) % SAMBA_FEATHERS.length];
-    g.fillText(i % 2 ? '♫' : '♪', sd.cx + (i - 1.5) * 48 + Math.sin(np * 6 + i) * 8, sd.cy - 26 - np * 48);
+    g.fillText(i % 2 ? '♫' : '♪', sd.cx + (i - (nCnt - 1) / 2) * 44 + Math.sin(np * 6 + i) * 9, sd.cy - 28 - np * 52);
+  }
+  g.globalAlpha = 1;
+  // 20面特別ショー：現在の演目（第1〜4幕）リボンバナー
+  if (sd.grand) {
+    const actIdx = sd.t < 2.5 ? 0 : sd.t < 5.2 ? 1 : sd.t < 7.8 ? 2 : 3;
+    const lbl = SAMBA_ACTS[actIdx];
+    const fs = clamp(CW * 0.032, 11, 13.5);
+    g.font = fnt(900, fs);
+    const bw = Math.min(CW - 20, g.measureText(lbl).width + 26), bh = fs * 1.95;
+    const bx = sd.cx - bw / 2, by = Math.max(oy + 6, sd.cy - Math.min(92, CH * 0.14));
+    g.fillStyle = 'rgba(42, 18, 48, 0.86)';
+    roundRect(g, bx, by, bw, bh, bh / 2); g.fill();
+    g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#fff9d6';
+    g.fillText(lbl, sd.cx, by + bh / 2 + 0.5, bw - 14);
   }
   g.restore();
 }
-
 function draw() {
   if (G.boardDirty) renderBoard();
   else if (G.boardSoft && G.rt - (G.boardT || 0) > 0.8) updateSoilHoles();
