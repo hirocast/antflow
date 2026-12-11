@@ -840,6 +840,7 @@ function pickCube(a) {
     G.triumphOn = true;
     G.triumphCheerT = 0.75;
     G.triumphPartT = 0;
+    G.endT = 0;
     G.nestBounce = 1.25;
     const isSamba = typeof isSambaStage === 'function' && isSambaStage();
     if (!isSamba) Sound.setScene('triumph');
@@ -1000,7 +1001,7 @@ function updateAnts(dt, rdt) {
   const smallComboBoost = (activeBox || G.comboGrace > 0) ? Math.min(0.24, Math.floor(G.combo / 15) * 0.03) : 0;
   const comboMul = (comboSteps > 0 ? 1 + comboSteps * 0.1 + (G.perk ? G.perk.combo : 0) : 1) + smallComboBoost + dCombo;
   if (G.clearBoostT > 0) G.clearBoostT = Math.max(0, G.clearBoostT - dt);
-  const triumphPace = (G.triumphOn && G.pendingWin) ? 0.78 : (G.allBoxesOut ? 1.65 : 1);
+  const triumphPace = (G.triumphOn && G.pendingWin) ? 1.65 : (G.allBoxesOut ? 1.65 : 1);
   const fm = (G.fever.t > 0 ? 1.3 : 1) * (G.skill && G.skill.boostT > 0 ? 1.45 : 1) * (G.clearBoostT > 0 ? 1.25 : 1) * triumphPace * comboMul * dSpd, gap = gapCells();
   _antVbs.length = 0;
   for (let k = 0, len = G.ants.length; k < len; k++) {
@@ -1172,9 +1173,14 @@ function checkEnd(rdt) {
     return;
   }
   if (G.pendingWin) {
-    if (!G.clearShown && G.ants.length === 0 && G.vboxes.length === 0) {
-      const isGrand = typeof isSambaStage === 'function' && isSambaStage();
-      if (!G.sambaDance) startSambaDance(isGrand);
+    if (!G.clearShown && G.triumphOn) {
+      if (!G.sambaDance) {
+        if (G.slowmo > 0) return;
+        G.endT += rdt;
+        if (G.endT < 0.28) return;
+        const isGrand = typeof isSambaStage === 'function' && isSambaStage();
+        startSambaDance(isGrand);
+      }
       updateSambaDance(rdt);
       if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) { G.sambaDance = null; showClear(); }
     }
