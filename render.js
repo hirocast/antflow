@@ -885,31 +885,68 @@ function nextNestCheer() {
   }
   return _nestCheerBag.pop();
 }
+function sambaDanceZone() {
+  if (G.sambaDance) {
+    const sd = G.sambaDance;
+    return { cx: sd.cx, cy: sd.cy, span: sd.span, top: sd.cy - 76, bot: sd.cy + 58 };
+  }
+  const grand = typeof isSambaStage === 'function' && isSambaStage();
+  const cx = bcx();
+  const boardBot = G.s ? (oy + G.s.H * cs) : (CH * 0.55);
+  const cy = clamp(oy + (G.s ? G.s.H * cs * 0.54 : CH * 0.25), oy + 52, Math.min(boardBot - 16, slotY - slotSize * 0.92));
+  const span = clamp((G.s ? G.s.W * cs * (grand ? 0.47 : 0.44) : CW * 0.4), 76, Math.min(CW * 0.45, grand ? 225 : 210));
+  return { cx, cy, span, top: cy - 76, bot: cy + 58 };
+}
 function spawnNestCheer(count = 1) {
   const boardW = G.s ? G.s.W * cs : CW * 0.7;
   const boardH = G.s ? G.s.H * cs : CH * 0.5;
   const minX = Math.max(58, Math.min(ox + 20, CW * 0.14));
   const maxX = Math.min(CW - 58, Math.max(ox + boardW - 20, CW * 0.86));
-  const minY = Math.max(48, oy + boardH * 0.14);
-  const maxY = Math.min(CH - 26, Math.max(oy + boardH * 0.92, nestY - nestR * 0.35));
+  const minY = Math.max(46, oy + 12);
+  const maxY = Math.min(CH - 24, Math.max(oy + boardH * 0.96, nestY + nestR * 0.25));
   const spanX = Math.max(40, maxX - minX);
-  const spanY = Math.max(60, maxY - minY);
+  const dz = sambaDanceZone();
+  const topMaxY = Math.min(maxY, dz.top - 10);
+  const botMinY = Math.max(minY, dz.bot + 30);
   const normX = Math.max(105, CW * 0.26);
   const normY = 44;
   for (let i = 0; i < count; i++) {
     if (G.bubbles.length >= 4) break;
     const cands = [];
-    for (let r = 0; r < 3; r++) {
+    if (topMaxY > minY + 8) {
       for (let c = 0; c < 3; c++) {
         const fx = (c + 0.15 + Math.random() * 0.7) / 3;
-        const fy = (r + 0.15 + Math.random() * 0.7) / 3;
-        cands.push({ x: minX + fx * spanX, y: minY + fy * spanY });
+        const fy = 0.2 + Math.random() * 0.65;
+        cands.push({ x: minX + fx * spanX, y: minY + fy * (topMaxY - minY) });
       }
     }
-    cands.push({
-      x: clamp(nestX + (Math.random() - 0.5) * Math.max(nestR * 3.2, spanX * 0.45), minX, maxX),
-      y: clamp(nestY - nestR * (0.55 + Math.random() * 0.55), minY, maxY)
-    });
+    if (maxY > botMinY + 8) {
+      for (let c = 0; c < 3; c++) {
+        const fx = (c + 0.15 + Math.random() * 0.7) / 3;
+        const fy = 0.15 + Math.random() * 0.7;
+        cands.push({ x: minX + fx * spanX, y: botMinY + fy * (maxY - botMinY) });
+      }
+    }
+    const leftMaxX = dz.cx - dz.span - 44;
+    if (leftMaxX > minX + 16) {
+      cands.push({ x: minX + Math.random() * (leftMaxX - minX), y: clamp(dz.cy + (Math.random() - 0.5) * 60, minY, maxY) });
+    }
+    const rightMinX = dz.cx + dz.span + 44;
+    if (maxX > rightMinX + 16) {
+      cands.push({ x: rightMinX + Math.random() * (maxX - rightMinX), y: clamp(dz.cy + (Math.random() - 0.5) * 60, minY, maxY) });
+    }
+    const nestCandY = clamp(nestY - nestR * (0.4 + Math.random() * 0.45), minY, maxY);
+    if (nestCandY <= topMaxY || nestCandY >= botMinY) {
+      cands.push({
+        x: clamp(nestX + (Math.random() - 0.5) * Math.max(nestR * 3.0, spanX * 0.42), minX, maxX),
+        y: nestCandY
+      });
+    }
+    if (!cands.length) {
+      cands.push({ x: minX + Math.random() * spanX, y: minY });
+      cands.push({ x: minX + Math.random() * spanX, y: maxY });
+    }
+    const dL = dz.cx - dz.span - 28, dR = dz.cx + dz.span + 28;
     const scored = cands.map(p => {
       let minD = 999;
       for (let j = 0; j < G.bubbles.length; j++) {
@@ -919,7 +956,8 @@ function spawnNestCheer(count = 1) {
         const d = Math.hypot((p.x - bw.x) / normX, (p.y - bw.y) / normY);
         if (d < minD) minD = d;
       }
-      return { p, d: minD };
+      const inDance = p.x > dL && p.x < dR && p.y > dz.top - 8 && p.y < dz.bot + 28;
+      return { p, d: minD - (inDance ? 10 : 0) };
     });
     scored.sort((a, b) => b.d - a.d);
     const chosen = scored[Math.random() < 0.7 ? 0 : Math.min(1, scored.length - 1)].p;
@@ -1980,9 +2018,16 @@ function drawFxLocal() {
     const cx = CW > bw + 12 ? clamp(w.x, 6 + bw / 2, CW - 6 - bw / 2) : CW / 2;
     const minYY = 6 - by, maxYY = Math.max(minYY, CH - 8);
     let yy = clamp(b.pos ? w.y : (w.y - antU * 1.9), minYY, maxYY);
+    const danceHit = (l, r, t, bot) => {
+      if (!G.sambaDance || !b.special) return null;
+      const sd = G.sambaDance;
+      const dL = sd.cx - sd.span - 24, dR = sd.cx + sd.span + 24;
+      const dT = sd.cy - 76, dB = sd.cy + 58;
+      return (l < dR && r > dL && t < dB && bot > dT) ? { l: dL, r: dR, t: dT, b: dB } : null;
+    };
     for (let tries = 0; tries < 8; tries++) {
       const l = cx - bw / 2, r = cx + bw / 2, t = yy + by, bot = t + bh;
-      const hit = placed.find(p => l < p.r + 6 && r > p.l - 6 && t < p.b + 6 && bot > p.t - 6);
+      const hit = danceHit(l, r, t, bot) || placed.find(p => l < p.r + 6 && r > p.l - 6 && t < p.b + 6 && bot > p.t - 6);
       if (!hit) break;
       const upY = hit.t - (by + bh) - 6;
       if (upY >= minYY) yy = upY;
