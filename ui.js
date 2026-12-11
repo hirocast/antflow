@@ -3493,7 +3493,7 @@ function loadLevel(id, opts) {
   if (!(opts && opts.rival)) G.rivalChallenge = null;
   if (!(opts && opts.exp)) G.expedition = null;
   if (typeof stopDevDancePreview === 'function') stopDevDancePreview(true);
-  G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = false;
+  G.loading = true; G.rewindTok++; G.clearShown = true; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.triumphDanceDone = false; G.pendingJam = false;
   if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
   G.heartPaid = !(opts && opts.boot);
   const tok = ++G.loadTok;
@@ -3732,7 +3732,7 @@ function resetVisual() {
   G.waitIds = new Set([...G.waitIds].filter(id => G.s.boxes.some(b => b.id === id)));
   G.trayOff = new Array(G.s.cols.length).fill(0);
   if (typeof stopDevDancePreview === 'function') stopDevDancePreview(true);
-  G.vleft = G.s.left; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = isJam(G.s); G.jamDismissed = false; G.endT = 0;
+  G.vleft = G.s.left; G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.triumphDanceDone = false; G.pendingJam = isJam(G.s); G.jamDismissed = false; G.endT = 0;
   if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
   G.hintCol = -1; G.preview = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0; G.clearBoostT = 0; G.allBoxesOut = false; G.saidOnce = false;
   G.rc = reachableCounts(G.s);
@@ -3993,7 +3993,7 @@ function abandonRunOnHome() {
     G.ants = []; G.parts = []; G.bubbles = []; G.popups = []; G.parades = []; G.storedCandies = [];
     G.assignFlashes = []; G.skillFx = []; G.skillBanner = null;
     G.queued = null; G.auto = false; G.autoPath = null;
-    G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.pendingJam = false; G.jamDismissed = false;
+    G.pendingWin = false; G.triumphOn = false; G.sambaDance = null; G.triumphDanceDone = false; G.pendingJam = false; G.jamDismissed = false;
     if (typeof Sound.setScene === 'function' && Sound.sceneKey === 'triumph') Sound.setScene(null);
     G.skill = null; G.combo = 0; G.comboGrace = 0; G.slowmo = 0;
     endFever();
@@ -8642,7 +8642,7 @@ function devInstantClear() {
   G.boardDirty = true;
   G.ants = []; G.vboxes = [];
   G.vslots = new Array(SLOT_COUNT).fill(null);
-  G.vleft = 0; G.pendingWin = true; G.triumphOn = true; G.clearShown = false; G.sambaDance = null; G.endT = 0; G.hudDirty = true;
+  G.vleft = 0; G.pendingWin = true; G.triumphOn = true; G.clearShown = false; G.sambaDance = null; G.triumphDanceDone = false; G.endT = 0; G.hudDirty = true;
   const isSmb = typeof isSambaStage === 'function' && isSambaStage();
   if (typeof Sound.setScene === 'function') Sound.setScene(isSmb ? null : 'triumph');
   if (save.settings.bgm !== false && !Sound.bgmTimer && typeof Sound.startBgm === 'function') Sound.startBgm();

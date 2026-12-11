@@ -396,7 +396,7 @@ const G = {
   // pgrid：アリが向かっている途中のマスも「空き」とみなした盤面（まとめて出発させるための道さがし用）
   pgrid: null, pver: 0, pcache: new Map(), pcacheVer: -1,
   vboxes: [], vslots: [], ants: [], parts: [], bubbles: [], popups: [], trayOff: [],
-  vleft: 0, pendingWin: false, triumphOn: false, triumphCheerT: 0, triumphPartT: 0, sambaDance: null, sambaNoteT: 0, pendingJam: false, jamDismissed: false, endT: 0, clearShown: false, clearTok: 0, nextBusy: false,
+  vleft: 0, pendingWin: false, triumphOn: false, triumphCheerT: 0, triumphPartT: 0, sambaDance: null, triumphDanceDone: false, sambaNoteT: 0, pendingJam: false, jamDismissed: false, endT: 0, clearShown: false, clearTok: 0, nextBusy: false,
   hintCol: -1, preview: null, press: null, shake: null, queued: null, slotFreed: false,
   combo: 0, comboGrace: 0, comboT: -9, slowmo: 0, time: 0, rt: 0, speed: 1, antSpeed: 8,
   nestBounce: 0, slotFlash: 0, jamShake: 0, overlay: 'title', reveal: null, saidOnce: false,
@@ -837,6 +837,7 @@ function pickCube(a) {
     Fx.burst(r.left + nestX, r.top + nestY, 40, 300, ['star', 'conf', 'dot']);
     Sound.lastPickGrand();
     G.triumphOn = true;
+    G.triumphDanceDone = false;
     G.triumphCheerT = 0.75;
     G.triumphPartT = 0;
     G.endT = 0;
@@ -1173,12 +1174,20 @@ function checkEnd(rdt) {
   }
   if (G.pendingWin) {
     if (!G.clearShown && G.triumphOn) {
-      if (!G.sambaDance) {
+      if (!G.sambaDance && !G.triumphDanceDone) {
         const isGrand = typeof isSambaStage === 'function' && isSambaStage();
         startSambaDance(isGrand);
       }
-      updateSambaDance(rdt);
-      if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) { G.sambaDance = null; showClear(); }
+      if (G.sambaDance) {
+        updateSambaDance(rdt);
+        if (G.sambaDance && G.sambaDance.t >= G.sambaDance.dur) {
+          G.sambaDance = null;
+          G.triumphDanceDone = true;
+        }
+      }
+      if (G.triumphDanceDone && G.ants.length === 0 && G.vboxes.length === 0) {
+        showClear();
+      }
     }
     return;
   }
