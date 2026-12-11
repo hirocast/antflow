@@ -838,12 +838,12 @@ function pickCube(a) {
     Fx.burst(r.left + nestX, r.top + nestY, 40, 300, ['star', 'conf', 'dot']);
     Sound.lastPickGrand();
     G.triumphOn = true;
-    G.triumphCheerT = 0.35;
+    G.triumphCheerT = 0.75;
     G.triumphPartT = 0;
     G.nestBounce = 1.25;
     const isSamba = typeof isSambaStage === 'function' && isSambaStage();
     if (!isSamba) Sound.setScene('triumph');
-    spawnNestCheer(2);
+    spawnNestCheer(1);
     popup(isSamba ? '💃 サンバ・フィナーレ！' : '🎉 ラストキャンディ！', bcx(), oy + G.s.H * cs * 0.36, '#ffd23f', true);
   }
 }
@@ -897,7 +897,7 @@ function spawnNestCheer(count = 1) {
   const normX = Math.max(105, CW * 0.26);
   const normY = 44;
   for (let i = 0; i < count; i++) {
-    if (G.bubbles.length >= 8) break;
+    if (G.bubbles.length >= 4) break;
     const cands = [];
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
@@ -927,7 +927,7 @@ function spawnNestCheer(count = 1) {
       pos: { x: chosen.x, y: chosen.y, rise: 18 + Math.random() * 14 },
       text: nextNestCheer(),
       t: 0,
-      life: 1.55 + Math.random() * 0.45,
+      life: 3.1 + Math.random() * 0.9,
       special: true
     });
   }
@@ -1029,7 +1029,7 @@ function updateAnts(dt, rdt) {
         maybeSay(a, 'home', 0.03);
         if (G.triumphOn && G.ants.every(x => x.state === 'enter')) {
           Sound.nestCheer(true);
-          spawnNestCheer(2);
+          spawnNestCheer(1);
           G.nestBounce = 1.3;
           const r = canvas.getBoundingClientRect();
           Fx.burst(r.left + nestX, r.top + nestY, 42, 290, ['star', 'conf', 'dot']);
@@ -1041,9 +1041,9 @@ function updateAnts(dt, rdt) {
   if (G.triumphOn && G.pendingWin && !G.clearShown) {
     G.triumphCheerT -= bdt;
     if (G.triumphCheerT <= 0) {
-      G.triumphCheerT = 0.65 + Math.random() * 0.32;
+      G.triumphCheerT = 1.1 + Math.random() * 0.5;
       Sound.nestCheer(false);
-      spawnNestCheer(1 + (Math.random() < 0.45 ? 1 : 0));
+      spawnNestCheer(1);
       G.nestBounce = Math.max(G.nestBounce, 0.78);
     }
     G.triumphPartT -= bdt;
