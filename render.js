@@ -832,7 +832,6 @@ function pickCube(a) {
     popup(posOf(G.levelId) === 1 ? '✨ もうすぐ完成！' : '✨ あと少し！', bcx(), oy + G.s.H * cs * 0.32, '#ffd23f');
   }
   if (G.vleft === 0 && G.pendingWin) {
-    G.slowmo = 0.24;
     const r = canvas.getBoundingClientRect();
     Fx.burst(r.left + bcx(), r.top + oy + G.s.H * cs / 2, 72, 460, ['star', 'conf', 'dot']);
     Fx.burst(r.left + nestX, r.top + nestY, 40, 300, ['star', 'conf', 'dot']);
@@ -845,7 +844,7 @@ function pickCube(a) {
     const isSamba = typeof isSambaStage === 'function' && isSambaStage();
     if (!isSamba) Sound.setScene('triumph');
     spawnNestCheer(1);
-    popup(isSamba ? '💃 サンバ・フィナーレ！' : '🎉 ラストキャンディ！', bcx(), oy + G.s.H * cs * 0.36, '#ffd23f', true);
+    if (!G.sambaDance) startSambaDance(isSamba);
   }
 }
 const NEST_CHEERS = [
@@ -1175,9 +1174,6 @@ function checkEnd(rdt) {
   if (G.pendingWin) {
     if (!G.clearShown && G.triumphOn) {
       if (!G.sambaDance) {
-        if (G.slowmo > 0) return;
-        G.endT += rdt;
-        if (G.endT < 0.28) return;
         const isGrand = typeof isSambaStage === 'function' && isSambaStage();
         startSambaDance(isGrand);
       }
