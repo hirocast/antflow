@@ -694,8 +694,20 @@ function tryDispatch(b) {
 }
 function moveAlong(a, dist) {
   const p = a.pts, last = p.length - 1;
+  const checkBlock = a.state === 'out' && G.s && G.vgrid;
+  const W = checkBlock ? G.s.W : 0, H = checkBlock ? G.s.H : 0;
   while (dist > 0 && a.i < last) {
-    const A = p[a.i], B = p[a.i + 1], dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy) || 1e-6, rem = L - a.d;
+    const A = p[a.i], B = p[a.i + 1], dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy) || 1e-6;
+    if (checkBlock && B.x >= 1 && B.x <= W && B.y >= 1 && B.y <= H) {
+      const bCell = (B.y - 1) * W + (B.x - 1);
+      if (bCell !== a.cell && G.vgrid[bCell] >= 0) {
+        const cap = Math.max(0, L - 0.55);
+        if (a.d < cap) a.d = Math.min(cap, a.d + dist);
+        dist = 0;
+        break;
+      }
+    }
+    const rem = L - a.d;
     if (dist < rem) { a.d += dist; dist = 0; } else { dist -= rem; a.i++; a.d = 0; }
   }
   if (a.i >= last) { a.x = p[last].x; a.y = p[last].y; return true; }
