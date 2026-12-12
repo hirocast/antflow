@@ -5,19 +5,31 @@
 function paintCandy(g, x, y, px, ci) {
   const hex = HEX[ci], sh = SHADE[ci];
   if (px < 9) {
-    g.fillStyle = sh.d; g.fillRect(x, y, px, px);
-    g.fillStyle = hex; g.fillRect(x, y, px, Math.max(1, px * 0.88));
-    g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x + px * 0.16, y + px * 0.14, Math.max(1, px * 0.22), Math.max(1, px * 0.12));
+    g.fillStyle = shade(hex, -0.32); g.fillRect(x, y, px, px);
+    g.fillStyle = hex; g.fillRect(x, y, px, Math.max(1, px * 0.82));
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x, y, px, Math.max(1, px * 0.12));
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + px * 0.16, y + px * 0.16, Math.max(1, px * 0.2), Math.max(1, px * 0.12));
     return;
   }
-  const p = Math.max(0.35, px * 0.014), s = px - p * 2, r = s * 0.13, top = s * 0.87, X = x + p, Y = y + p;
-  g.fillStyle = sh.d; roundRect(g, X, Y, s, s, r); g.fill();
-  const gr = g.createLinearGradient(0, Y, 0, Y + top * 0.35);
-  gr.addColorStop(0, shade(hex, 0.13)); gr.addColorStop(1, hex);
-  g.fillStyle = gr; roundRect(g, X, Y, s, top, r); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.55)';
-  roundRect(g, X + s * 0.15, Y + s * 0.12, s * 0.22, s * 0.085, s * 0.042); g.fill();
-  g.globalAlpha = 0.18; g.strokeStyle = sh.ol; g.lineWidth = Math.max(0.8, px * 0.025);
+  const p = Math.max(0.3, px * 0.012), s = px - p * 2, r = s * 0.08, top = s * 0.82, X = x + p, Y = y + p;
+  // 前面（手前の厚み）
+  g.fillStyle = shade(hex, -0.32); roundRect(g, X, Y, s, s, r); g.fill();
+  // 天面（上面）
+  g.save();
+  roundRect(g, X, Y, s, top, r); g.clip();
+  g.fillStyle = hex; g.fillRect(X, Y, s, top);
+  // 天面の立体ベベル（上・左に光、右にわずかな影）
+  g.fillStyle = 'rgba(255,255,255,.20)'; g.fillRect(X, Y, s, Math.max(1, s * 0.085));
+  g.fillStyle = 'rgba(255,255,255,.11)'; g.fillRect(X, Y, Math.max(1, s * 0.065), top);
+  g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(X + s - Math.max(1, s * 0.065), Y, Math.max(1, s * 0.065), top);
+  // 天面と前面の折れ目（稜線ハイライト）
+  g.fillStyle = 'rgba(255,255,255,.26)'; g.fillRect(X, Y + top - Math.max(0.8, s * 0.045), s, Math.max(0.8, s * 0.045));
+  // 左上の控えめなツヤ
+  g.fillStyle = 'rgba(255,255,255,.45)';
+  roundRect(g, X + s * 0.14, Y + s * 0.13, s * 0.18, s * 0.07, s * 0.035); g.fill();
+  g.restore();
+  // 輪郭線（ごく薄く）
+  g.globalAlpha = 0.2; g.strokeStyle = sh.ol; g.lineWidth = Math.max(0.8, px * 0.024);
   roundRect(g, X, Y, s, s, r); g.stroke(); g.globalAlpha = 1;
 }
 // 横向きのアリ（右向き）。pose 0=歩く 1=運ぶ（腕を上げる） 2=持ち上げ中。skin＝きせかえ（SKINS の k / 'bare'=帽子なし）
@@ -757,11 +769,22 @@ function popup(text, x, y, col, big) {
   G.popups.push({ text, x, y, col: col || '#fff', t: 0, life: big ? 1.3 : 0.95, big: !!big });
   if (G.popups.length > 8) G.popups.shift();
 }
+function drawCellShadow(g, x, y) {
+  const shH = Math.max(1.5, cs * 0.18);
+  g.fillStyle = 'rgba(100,56,22,.22)';
+  g.fillRect(ox + x * cs, oy + (y + 1) * cs, cs, shH);
+}
 function eraseCell(i) {
-  const W = G.s.W, x = i % W, y = (i - x) / W;
+  const W = G.s.W, H = G.s.H, x = i % W, y = (i - x) / W;
   boardG.setTransform(dpr, 0, 0, dpr, 0, 0);
   boardG.fillStyle = SOIL;
   boardG.fillRect(ox + x * cs - 0.3, oy + y * cs - 0.3, cs + 0.6, cs + 0.6);
+  if (y > 0 && G.vgrid[(y - 1) * W + x] >= 0) drawCellShadow(boardG, x, y - 1);
+  if (y === H - 1 || G.vgrid[(y + 1) * W + x] < 0) {
+    const shH = Math.max(1.5, cs * 0.18);
+    boardG.fillStyle = (y < H - 1 && G.soilDark && G.soilDark[(y + 1) * W + x]) ? '#ecd2ae' : SOIL;
+    boardG.fillRect(ox + x * cs - 0.2, oy + (y + 1) * cs - 0.1, cs + 0.4, shH + 0.3);
+  }
 }
 const COMBO_MARK = [5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500];
 function startFever() {
@@ -1274,6 +1297,10 @@ function renderBoard() {
   const wash = save.settings.wash;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, v = G.vgrid[i];
+    if (v >= 0 && (y === H - 1 || G.vgrid[(y + 1) * W + x] < 0)) drawCellShadow(g, x, y);
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, v = G.vgrid[i];
     if (v >= 0) g.drawImage(wash && G.s.grid[i] < 0 ? cubeRes[v] : cubeSpr[v], ox + x * cs, oy + y * cs, cs, cs);
   }
 }
@@ -1290,6 +1317,7 @@ function updateSoilHoles() {
       G.soilDark[i] = dark;
       g.fillStyle = dark ? '#ecd2ae' : SOIL;
       g.fillRect(ox + x * cs - 0.2, oy + y * cs - 0.2, cs + 0.5, cs + 0.5);
+      if (y > 0 && G.vgrid[(y - 1) * W + x] >= 0) drawCellShadow(g, x, y - 1);
     }
   }
 }
