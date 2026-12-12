@@ -1349,13 +1349,23 @@ function updateSoilHoles() {
 // 金のキャンディ：ピカピカ光らせる
 function drawGold() {
   if (!G.gold.size) return;
-  const W = G.s.W, tw = 0.5 + 0.5 * Math.sin(G.rt * 6);
+  const W = G.s.W, t = G.rt * 3.8;
   for (const i of G.gold) {
     if (G.vgrid[i] < 0) continue;
-    const x = ox + (i % W + 0.5) * cs, y = oy + (Math.floor(i / W) + 0.5) * cs, r = Math.max(4, cs * 0.5);
-    ctx.fillStyle = 'rgba(255,215,64,' + (0.35 + 0.3 * tw) + ')'; ctx.fillRect(x - cs / 2, y - cs / 2, cs, cs);
-    ctx.strokeStyle = '#fff2a0'; ctx.lineWidth = Math.max(1, cs * 0.12); ctx.strokeRect(x - cs / 2 + 0.5, y - cs / 2 + 0.5, cs - 1, cs - 1);
-    ctx.fillStyle = '#fff'; starPath(ctx, x, y, r * (0.7 + 0.3 * tw), r * 0.3, 4); ctx.fill();
+    const pulse = Math.pow(0.5 + 0.5 * Math.sin(t + (i * 1.73)), 3);
+    const x = ox + (i % W + 0.5) * cs, y = oy + (Math.floor(i / W) + 0.5) * cs;
+    // 絵の色を潰さないごく薄いゴールドのシマー
+    ctx.fillStyle = 'rgba(255,216,72,' + (0.08 + 0.16 * pulse).toFixed(3) + ')';
+    ctx.fillRect(x - cs / 2, y - cs / 2, cs, cs);
+    // 右上寄りに小さく上品に瞬く黄金のキラ星
+    const sx = x + cs * 0.22, sy = y - cs * 0.22;
+    const r = Math.max(2.2, cs * (0.20 + 0.16 * pulse));
+    ctx.globalAlpha = 0.55 + 0.45 * pulse;
+    ctx.fillStyle = '#ffd23f';
+    starPath(ctx, sx, sy, r, r * 0.34, 4); ctx.fill();
+    ctx.fillStyle = '#fffef0';
+    starPath(ctx, sx, sy, r * 0.62, r * 0.22, 4); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 }
 function drawFever() {
