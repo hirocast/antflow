@@ -6,22 +6,18 @@ function paintCandy(g, x, y, px, ci) {
   const hex = HEX[ci], sh = SHADE[ci];
   if (px < 9) {
     g.fillStyle = sh.d; g.fillRect(x, y, px, px);
-    g.fillStyle = hex; g.fillRect(x, y, px, Math.max(1, px * 0.8));
-    g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + px * 0.2, y + px * 0.15, Math.max(1, px * 0.35), Math.max(1, px * 0.15));
+    g.fillStyle = hex; g.fillRect(x, y, px, Math.max(1, px * 0.88));
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x + px * 0.16, y + px * 0.14, Math.max(1, px * 0.22), Math.max(1, px * 0.12));
     return;
   }
-  const p = px * 0.035, s = px - p * 2, r = s * 0.26, top = s * 0.8, X = x + p, Y = y + p;
+  const p = Math.max(0.35, px * 0.014), s = px - p * 2, r = s * 0.13, top = s * 0.87, X = x + p, Y = y + p;
   g.fillStyle = sh.d; roundRect(g, X, Y, s, s, r); g.fill();
-  const gr = g.createLinearGradient(0, Y, 0, Y + top);
-  gr.addColorStop(0, sh.l2); gr.addColorStop(1, hex);
+  const gr = g.createLinearGradient(0, Y, 0, Y + top * 0.35);
+  gr.addColorStop(0, shade(hex, 0.13)); gr.addColorStop(1, hex);
   g.fillStyle = gr; roundRect(g, X, Y, s, top, r); g.fill();
-  const rg = g.createRadialGradient(X + s * 0.3, Y + s * 0.25, 0, X + s * 0.3, Y + s * 0.25, s * 0.6);
-  rg.addColorStop(0, 'rgba(255,255,255,.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = rg; roundRect(g, X, Y, s, top, r); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.25)'; roundRect(g, X + s * 0.22, Y + top + s * 0.055, s * 0.56, s * 0.06, s * 0.03); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.9)'; roundRect(g, X + s * 0.15, Y + s * 0.11, s * 0.38, s * 0.13, s * 0.065); g.fill();
-  g.beginPath(); g.arc(X + s * 0.68, Y + s * 0.17, s * 0.065, 0, Math.PI * 2); g.fill();
-  g.globalAlpha = 0.35; g.strokeStyle = sh.ol; g.lineWidth = Math.max(1, px * 0.035);
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  roundRect(g, X + s * 0.15, Y + s * 0.12, s * 0.22, s * 0.085, s * 0.042); g.fill();
+  g.globalAlpha = 0.18; g.strokeStyle = sh.ol; g.lineWidth = Math.max(0.8, px * 0.025);
   roundRect(g, X, Y, s, s, r); g.stroke(); g.globalAlpha = 1;
 }
 // 横向きのアリ（右向き）。pose 0=歩く 1=運ぶ（腕を上げる） 2=持ち上げ中。skin＝きせかえ（SKINS の k / 'bare'=帽子なし）
