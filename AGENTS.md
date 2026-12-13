@@ -6,14 +6,8 @@
 
 ## 1. 編集・新規チャット開始時の必須確認（公式世界観バイブル）
 
-最新の進捗・キャラクター設定・連載プロット・漫画ネーム・漫画制作バイブルは、プライベートリポジトリ **`hirocast/antflow-private`** に集約されている。
-作業に入る前に、必ず以下のファイルを参照すること（GitHub MCP 経由、またはローカル同期済みの隣接ディレクトリから参照）。
-
-1. `hirocast/antflow-private` : `docs/SESSION_HANDOFF.md`（最新進捗・決定事項・引き継ぎマスター）
-2. `hirocast/antflow-private` : `docs/world_lore.md`（世界観コア・サンバ文化・セリフ作成の4つの黄金ルール）
-3. `hirocast/antflow-private` : `docs/characters.md`（ひだまり王国の登場人物・4気質・世界のライバル強豪図鑑・口調表）
-4. `hirocast/antflow-private` : `docs/series_plot.md`（全5部・公式連載プロット）
-5. `hirocast/antflow-private` : `docs/samba_tournaments.md` / `docs/manga_craft_guide.md`（大会構造・漫画制作バイブル）
+最新の進捗・キャラクター設定・連載プロット・漫画ネーム・漫画制作バイブルは、関連するプライベートリポジトリに集約されている。
+作業に入る前に、ローカルの `AGENTS.local.md`（Git管理外）またはプライベート管理メモに記載された最新ドキュメント（進捗ハンドオフ・世界観コア・キャラクター設定・連載プロット・大会構造/制作ガイド）を参照すること。
 
 ---
 
