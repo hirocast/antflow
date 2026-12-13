@@ -6557,44 +6557,72 @@ function openShop(from, cat) {
 function buyCoinUseItem(kind) {
   if (!save) return;
   const shortToast = (need) => {
+    Sound.deny(); haptic(14);
     toast('🪙 コインがあと ' + Math.max(1, need - (save.coins || 0)).toLocaleString() + ' 足りないよ（ステージクリアで貯まるよ）', 2800);
   };
   if (kind === 'hint') {
     const cost = priceOf('hint');
-    if ((save.coins || 0) < cost) { shortToast(cost); return; }
-    save.coins -= cost;
-    save.hintT = (save.hintT || 0) + 1;
-    persist();
-    Sound.coin(); haptic(12);
-    updateCoins(true); updateTip();
-    renderShop();
-    toast('💡 ヒント券 ×1 をゲット！（所持：' + save.hintT + '枚）', 2400);
+    const curC = save.coins || 0;
+    if (curC < cost) { shortToast(cost); return; }
+    confirmSpend({
+      title: '🪙 コイン交換：💡 ヒント券 ×1',
+      desc: 'パズル中に迷ったとき、1回無料でヒントが使えます。\n（所持：💡 ' + (save.hintT || 0) + '枚 → ' + ((save.hintT || 0) + 1) + '枚）',
+      costText: '🪙 ' + cost.toLocaleString() + ' コイン（所持：🪙' + curC.toLocaleString() + ' → ' + (curC - cost).toLocaleString() + '）',
+      okLabel: '🪙 交換する'
+    }, () => {
+      if ((save.coins || 0) < cost) { shortToast(cost); return; }
+      save.coins -= cost;
+      save.hintT = (save.hintT || 0) + 1;
+      persist();
+      Sound.coin(); haptic(12);
+      updateCoins(true); updateTip();
+      renderShop();
+      toast('💡 ヒント券 ×1 をゲット！（所持：' + save.hintT + '枚）', 2400);
+    });
     return;
   }
   if (kind === 'scan') {
     const cost = PRICE.scan;
-    if ((save.coins || 0) < cost) { shortToast(cost); return; }
-    save.coins -= cost;
-    save.scanT = (save.scanT || 0) + 1;
-    persist();
-    Sound.coin(); haptic(12);
-    updateCoins(true); updateTip();
-    renderShop();
-    toast('🔍 全部みる券 ×1 をゲット！（所持：' + save.scanT + '枚）', 2400);
+    const curC = save.coins || 0;
+    if (curC < cost) { shortToast(cost); return; }
+    confirmSpend({
+      title: '🪙 コイン交換：🔍 全部みる券 ×1',
+      desc: 'パズル中に隠れた色をぜんぶ見通せます。\n（所持：🔍 ' + (save.scanT || 0) + '枚 → ' + ((save.scanT || 0) + 1) + '枚）',
+      costText: '🪙 ' + cost.toLocaleString() + ' コイン（所持：🪙' + curC.toLocaleString() + ' → ' + (curC - cost).toLocaleString() + '）',
+      okLabel: '🪙 交換する'
+    }, () => {
+      if ((save.coins || 0) < cost) { shortToast(cost); return; }
+      save.coins -= cost;
+      save.scanT = (save.scanT || 0) + 1;
+      persist();
+      Sound.coin(); haptic(12);
+      updateCoins(true); updateTip();
+      renderShop();
+      toast('🔍 全部みる券 ×1 をゲット！（所持：' + save.scanT + '枚）', 2400);
+    });
     return;
   }
   if (kind === 'assistSet') {
     const reg = priceOf('hint') * 3 + PRICE.scan * 2;
     const cost = Math.round(reg * 0.85 / 10) * 10;
-    if ((save.coins || 0) < cost) { shortToast(cost); return; }
-    save.coins -= cost;
-    save.hintT = (save.hintT || 0) + 3;
-    save.scanT = (save.scanT || 0) + 2;
-    persist();
-    Sound.coin(); haptic(14);
-    updateCoins(true); updateTip();
-    renderShop();
-    toast('✨ お助けセット交換！（💡×3・🔍×2 をゲット！）', 2600);
+    const curC = save.coins || 0;
+    if (curC < cost) { shortToast(cost); return; }
+    confirmSpend({
+      title: '🪙 コイン交換：✨ お助けお得セット',
+      desc: '内容：💡 ヒント券 ×3 ／ 🔍 全部みる券 ×2',
+      costText: '🪙 ' + cost.toLocaleString() + ' コイン（所持：🪙' + curC.toLocaleString() + ' → ' + (curC - cost).toLocaleString() + '）',
+      okLabel: '🪙 交換する'
+    }, () => {
+      if ((save.coins || 0) < cost) { shortToast(cost); return; }
+      save.coins -= cost;
+      save.hintT = (save.hintT || 0) + 3;
+      save.scanT = (save.scanT || 0) + 2;
+      persist();
+      Sound.coin(); haptic(14);
+      updateCoins(true); updateTip();
+      renderShop();
+      toast('✨ お助けセット交換！（💡×3・🔍×2 をゲット！）', 2600);
+    });
     return;
   }
   if (kind === 'box') {
